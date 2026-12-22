@@ -1,6 +1,6 @@
 # 경영 대시보드·분석 (DX)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 경영 대시보드(/dx)와 업무 관리 리포트의 KPI·차트·퍼널 집계 모델을 다룹니다.
 
@@ -30,12 +30,12 @@
 | 사용 화면(앱) | DX — UI 파일 1개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `mockInsights` (3건) @ `lib/mock-data-dashboard.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `icon` | `string` | ● |
-| `title` | `string` | ● |
-| `description` | `string` | ● |
-| `type` | `'bottleneck' \| 'opportunity' \| 'action'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `icon` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `description` |  | `string` | ● |  |
+| `type` |  | `'bottleneck' \| 'opportunity' \| 'action'` | ● |  |
 
 ### MyTask
 
@@ -46,10 +46,10 @@
 | 목업 데이터 | `buildMyTasks()` @ `lib/dashboard.ts` |
 | 참조 엔티티 | [CooSysOrder](03-order.md#coosysorder) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `order` | `CooSysOrder` | ● |
-| `reason` | `MyTaskReason = '担当設定' / '自分が受付' / '操作済み'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `order` |  | `CooSysOrder` | ● |  |
+| `reason` |  | `MyTaskReason = '担当設定' / '自分が受付' / '操作済み'` | ● |  |
 
 ### PriorityTask
 
@@ -60,12 +60,12 @@
 | 목업 데이터 | `buildPriorityTasks()` @ `lib/dashboard.ts` |
 | 참조 엔티티 | [CooSysOrder](03-order.md#coosysorder) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `order` | `CooSysOrder` | ● |
-| `kind` | `PriorityTaskKind = 'urgent' / 'ready'` | ● |
-| `isMine` | `boolean` | ● |
-| `reason` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `order` |  | `CooSysOrder` | ● |  |
+| `kind` |  | `PriorityTaskKind = 'urgent' / 'ready'` | ● |  |
+| `isMine` |  | `boolean` | ● |  |
+| `reason` |  | `string` | ● |  |
 
 ### CertificateIssueRecord
 
@@ -76,14 +76,14 @@
 | 상태 저장소 | `useDocumentLogStore` (localStorage: `biz-document-log`) |
 | 피참조 | [AuditSources](09-system.md#auditsources) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `rowId` | `string` | ● |
-| `memberNo` | `string` | ● |
-| `memberName` | `string` | ● |
-| `certificateName` | `string` | ● |
-| `by` | `string` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `rowId` |  | `string` | ● |  |
+| `memberNo` | 会員番号 | `string` | ● | DB 사전 `member_no` |
+| `memberName` |  | `string` | ● |  |
+| `certificateName` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### CertificateType
 
@@ -93,12 +93,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `CERTIFICATE_TYPES` (5건) @ `lib/biz-reporting.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `name` | `string` | ● |
-| `issuer` | `CertificateIssuer = 'biz-team' / 'self-print'` | ● |
-| `requestRoute` | `string` | ● |
-| `note` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `name` |  | `string` | ● |  |
+| `issuer` |  | `CertificateIssuer = 'biz-team' / 'self-print'` | ● |  |
+| `requestRoute` |  | `string` | ● |  |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
 
 ### DxNavGroup
 
@@ -109,10 +109,10 @@
 | 목업 데이터 | `DX_NAV_GROUPS` (4건) @ `lib/dx-nav.ts` |
 | 참조 엔티티 | [DxNavItem](#dxnavitem) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `title` | `string` | ● |
-| `items` | `DxNavItem[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `title` |  | `string` | ● |  |
+| `items` |  | `DxNavItem[]` | ● |  |
 
 ### MyInquiries
 
@@ -123,11 +123,11 @@
 | 목업 데이터 | `buildMyInquiries()` @ `lib/dashboard.ts` |
 | 참조 엔티티 | [Inquiry](07-communication.md#inquiry) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `handedOver` | `Inquiry[]` | ● |
-| `staleRows` | `Inquiry[]` | ● |
-| `staleCount` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `handedOver` |  | `Inquiry[]` | ● |  |
+| `staleRows` |  | `Inquiry[]` | ● |  |
+| `staleCount` |  | `number` | ● |  |
 
 ### SalesCorrection
 
@@ -139,16 +139,16 @@
 | 피참조 | [AccountingFormInput](05-billing.md#accountingforminput), [SalesCorrectionCauseRow](#salescorrectioncauserow) |
 | ID 참조 (추정) | `odrno` → [CooSysOrder](03-order.md#coosysorder).odrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `category` | `string` | ● |
-| `amount` | `number` | ● |
-| `reason` | `string` | ● |
-| `cause` | `SalesCorrectionCause = 'payment-error' / 'overbilling' / 'coupon-missed' / 'expired-ticket'` |  |
-| `source` | `'kintone' \| 'ps-red-black'` |  |
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` |  |
-| `reasonBody` | `string` |  |
-| `recognitionMonth` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `category` |  | `string` | ● |  |
+| `amount` |  | `number` | ● |  |
+| `reason` |  | `string` | ● |  |
+| `cause` |  | `SalesCorrectionCause = 'payment-error' / 'overbilling' / 'coupon-missed' / 'expired-ticket'` |  |  |
+| `source` |  | `'kintone' \| 'ps-red-black'` |  |  |
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` |  |  |
+| `reasonBody` |  | `string` |  |  |
+| `recognitionMonth` |  | `string` |  |  |
 
 ### SalesRow
 
@@ -158,11 +158,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `buildSalesRows()` @ `lib/mock-data-biz.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `category` | `string` | ● |
-| `systemSales` | `number` | ● |
-| `payment` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `category` | サービス区分 | `string` | ● | 화면 `biz-saved-views.ts` |
+| `systemSales` | システム売上 | `number` | ● | 화면 `biz-saved-views.ts` |
+| `payment` | 支払 | `number` | ● | 화면 `biz-saved-views.ts` |
 
 ## 기타 타입 (뷰 모델·계산 결과·입력 폼 등)
 

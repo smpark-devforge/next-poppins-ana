@@ -1,6 +1,6 @@
 # 회원·가족 (ユーザー/会員)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 사용자 앱(/ai-agent)의 회원·가족 프로필, 자녀, 장소, 회원 상태·탈퇴, 회원이 보는 의뢰·예약 뷰 모델을 다룹니다.
 
@@ -85,29 +85,29 @@
 | ID 참조 (추정) | `clientId` → [AdminClient](03-order.md#adminclient).id<br>`odrno` → [CooSysOrder](03-order.md#coosysorder).odrno<br>`memberTypeCode` → [MemberServiceType](06-master.md#memberservicetype).code |
 | ID로 피참조 (추정) | [MemberRequestAction](#memberrequestaction).requestId, [RequestThread](#requestthread).requestId — [관계 목록](12-relations.md#servicerequest-id) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `nannyPreferenceMode` | `"ranked" \| "fill_priority"` |  |
-| `requestedNannies` | `RequestedNanny[]` |  |
-| `id` | `string` | ● |
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |
-| `requestedDate` | `string` | ● |
-| `timeSlot` | `string` | ● |
-| `childNames` | `string[]` | ● |
-| `requirements` | `string[]` | ● |
-| `status` | `ServiceRequestStatus = 'pending' / 'confirmed' / 'in_progress' / 'completed' / 'cancelled'` | ● |
-| `matchedNannyName` | `string` |  |
-| `secondMatchedNannyName` | `string` |  |
-| `requiredNannyCount` | `1 \| 2` |  |
-| `createdAt` | `string` | ● |
-| `note` | `string` |  |
-| `pendingAction` | `RequestPendingAction` |  |
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` |  |
-| `receivedMethod` | `ReceivedMethod = 'WEB' / '電話' / 'アプリ' / 'LINE' / 'メール' / 'MyPage'` |  |
-| `memberTypeCode` 🔗 [MemberServiceType](06-master.md#memberservicetype).code | `string` |  |
-| `keepSearching` | `boolean` |  |
-| `orderEvents` | `MemberOrderEvents` |  |
-| `resourceIds` | `string[]` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `nannyPreferenceMode` | ナニー希望方式 | `"ranked" \| "fill_priority"` |  | DB 사전 `nanny_preference_mode` |
+| `requestedNannies` |  | `RequestedNanny[]` |  |  |
+| `id` |  | `string` | ● |  |
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `requestedDate` |  | `string` | ● |  |
+| `timeSlot` |  | `string` | ● |  |
+| `childNames` |  | `string[]` | ● |  |
+| `requirements` |  | `string[]` | ● |  |
+| `status` | 状態 | `ServiceRequestStatus = 'pending' / 'confirmed' / 'in_progress' / 'completed' / 'cancelled'` | ● | DB 사전 `status` |
+| `matchedNannyName` |  | `string` |  |  |
+| `secondMatchedNannyName` |  | `string` |  |  |
+| `requiredNannyCount` |  | `1 \| 2` |  |  |
+| `createdAt` | 作成日時 | `string` | ● | DB 사전 `created_at` |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
+| `pendingAction` |  | `RequestPendingAction` |  |  |
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` |  |  |
+| `receivedMethod` |  | `ReceivedMethod = 'WEB' / '電話' / 'アプリ' / 'LINE' / 'メール' / 'MyPage'` |  |  |
+| `memberTypeCode` 🔗 [MemberServiceType](06-master.md#memberservicetype).code |  | `string` |  |  |
+| `keepSearching` |  | `boolean` |  |  |
+| `orderEvents` |  | `MemberOrderEvents` |  |  |
+| `resourceIds` |  | `string[]` |  |  |
 
 ### ChildInfo
 
@@ -117,18 +117,18 @@
 | 사용 화면(앱) | 사용자 — UI 파일 4개, 데이터 계층 참조 3개 |
 | 피참조 | [FamilyProfile](#familyprofile) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `name` | `string` | ● |
-| `age` | `string` | ● |
-| `birthDate` | `string` |  |
-| `gender` | `'M' \| 'F' \| 'unknown'` |  |
-| `placeholder` | `boolean` |  |
-| `allergies` | `string[]` | ● |
-| `specialNeeds` | `string[]` | ● |
-| `interests` | `string[]` | ● |
-| `photo` | `ChildPhoto` |  |
-| `photoCleared` | `boolean` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `name` |  | `string` | ● |  |
+| `age` |  | `string` | ● |  |
+| `birthDate` | 生年月日 | `string` |  | DB 사전 `birth_date` |
+| `gender` | 性別 | `'M' \| 'F' \| 'unknown'` |  | DB 사전 `gender` |
+| `placeholder` |  | `boolean` |  |  |
+| `allergies` |  | `string[]` | ● |  |
+| `specialNeeds` |  | `string[]` | ● |  |
+| `interests` |  | `string[]` | ● |  |
+| `photo` |  | `ChildPhoto` |  |  |
+| `photoCleared` |  | `boolean` |  |  |
 
 ### VisitRecord ⚠️동명 타입 있음
 
@@ -142,25 +142,25 @@
 | ID 참조 (추정) | `clientId` → [AdminClient](03-order.md#adminclient).id<br>`nannyId` → [AdminNanny](03-order.md#adminnanny).id |
 | ID로 피참조 (추정) | [NannyLetter](#nannyletter).visitId, [MediaRecord](07-communication.md#mediarecord).visitId — [관계 목록](12-relations.md#visitrecord-id) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |
-| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id | `string` | ● |
-| `date` | `string` | ● |
-| `timeSlot` | `string` | ● |
-| `nannyName` | `string` | ● |
-| `childNames` | `string[]` | ● |
-| `activities` | `string[]` | ● |
-| `nannyComment` | `string` | ● |
-| `parentRating` | `number` |  |
-| `parentComment` | `string` |  |
-| `hasLetter` | `boolean` | ● |
-| `arrivalTime` | `string` |  |
-| `departureTime` | `string` |  |
-| `childCondition` | `{ temperature?: number; mealAmount?: '完食' \| 'ほぼ完食' \| '半分' \| '少量' \| '食べず'; napDuration?: number; mood?: 'good'…` |  |
-| `safetyChecklist` | `{ item: string; checked: boolean }[]` |  |
-| `photoCount` | `number` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id |  | `string` | ● |  |
+| `date` |  | `string` | ● |  |
+| `timeSlot` |  | `string` | ● |  |
+| `nannyName` | ナニー名 | `string` | ● | 화면 라벨(공통) |
+| `childNames` |  | `string[]` | ● |  |
+| `activities` |  | `string[]` | ● |  |
+| `nannyComment` |  | `string` | ● |  |
+| `parentRating` |  | `number` |  |  |
+| `parentComment` |  | `string` |  |  |
+| `hasLetter` |  | `boolean` | ● |  |
+| `arrivalTime` |  | `string` |  |  |
+| `departureTime` |  | `string` |  |  |
+| `childCondition` |  | `{ temperature?: number; mealAmount?: '完食' \| 'ほぼ完食' \| '半分' \| '少量' \| '食べず'; napDuration?: number; mood?: 'good'…` |  |  |
+| `safetyChecklist` |  | `{ item: string; checked: boolean }[]` |  |  |
+| `photoCount` |  | `number` |  |  |
 
 ### FamilyProfile
 
@@ -173,25 +173,25 @@
 | 참조 엔티티 | [ParentPhoto](#parentphoto), [SavedPlace](#savedplace), [ChildInfo](#childinfo), [ProfilingCategory](#profilingcategory) |
 | ID 참조 (추정) | `clientId` → [AdminClient](03-order.md#adminclient).id (1:1)<br>`memberId` → [CooSysClient](03-order.md#coosysclient).mbrno<br>`corpCode` → [CorpContract](03-order.md#corpcontract).copno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |
-| `memberId` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` | ● |
-| `memberType` | `MemberType = 'regular' / 'premium' / 'corporate'` | ● |
-| `corpCode` 🔗 [CorpContract](03-order.md#corpcontract).copno | `string` |  |
-| `familyName` | `string` | ● |
-| `parentName` | `string` | ● |
-| `avatarId` | `string` |  |
-| `parentPhoto` | `ParentPhoto` |  |
-| `parentPhotoCleared` | `boolean` |  |
-| `area` | `string` | ● |
-| `homeTownAddress` | `string` |  |
-| `savedPlaces` | `SavedPlace[]` |  |
-| `children` | `ChildInfo[]` | ● |
-| `profilingCategories` | `ProfilingCategory[]` | ● |
-| `overallCompletionRate` | `number` | ● |
-| `createdAt` | `string` | ● |
-| `lastInteractionAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `memberId` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` | ● |  |
+| `memberType` |  | `MemberType = 'regular' / 'premium' / 'corporate'` | ● |  |
+| `corpCode` 🔗 [CorpContract](03-order.md#corpcontract).copno |  | `string` |  |  |
+| `familyName` |  | `string` | ● |  |
+| `parentName` |  | `string` | ● |  |
+| `avatarId` |  | `string` |  |  |
+| `parentPhoto` |  | `ParentPhoto` |  |  |
+| `parentPhotoCleared` |  | `boolean` |  |  |
+| `area` |  | `string` | ● |  |
+| `homeTownAddress` |  | `string` |  |  |
+| `savedPlaces` |  | `SavedPlace[]` |  |  |
+| `children` | お子様 | `ChildInfo[]` | ● | 화면 라벨(공통) |
+| `profilingCategories` |  | `ProfilingCategory[]` | ● |  |
+| `overallCompletionRate` |  | `number` | ● |  |
+| `createdAt` | 作成日時 | `string` | ● | DB 사전 `created_at` |
+| `lastInteractionAt` |  | `string` | ● |  |
 
 ### SavedPlace
 
@@ -201,16 +201,16 @@
 | 사용 화면(앱) | 사용자 — UI 파일 3개, 데이터 계층 참조 5개 |
 | 피참조 | [FamilyProfile](#familyprofile), [PlaceEditContext](#placeeditcontext), [MemberCareLocationInput](#membercarelocationinput) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `label` | `string` | ● |
-| `kind` | `'home' \| 'parents' \| 'other'` | ● |
-| `address` | `string` | ● |
-| `nearestStation` | `string` |  |
-| `note` | `string` |  |
-| `effectiveFrom` | `string` |  |
-| `previous` | `{ address: string; nearestStation?: string }` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `kind` |  | `'home' \| 'parents' \| 'other'` | ● |  |
+| `address` |  | `string` | ● |  |
+| `nearestStation` | 最寄駅名 | `string` |  | DB 사전 `nearest_station` |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
+| `effectiveFrom` | 適用開始日 | `string` |  | DB 사전 `effective_from` |
+| `previous` |  | `{ address: string; nearestStation?: string }` |  |  |
 
 ### MemberNotice
 
@@ -221,16 +221,16 @@
 | 목업 데이터 | `buildMemberNotices()` @ `lib/member-app-notice.ts` |
 | 피참조 | [CalendarAttentionInput](#calendarattentioninput) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `important` | `boolean` |  |
-| `id` | `string` | ● |
-| `kind` | `MemberNoticeKind = 'confirmed' / 'report' / 'reply' / 'autoCancel' / 'announcement' / 'received' / 'cancelled' / 'policy'` | ● |
-| `at` | `string` | ● |
-| `title` | `string` | ● |
-| `body` | `string` | ● |
-| `linkTo` | `string` |  |
-| `typeCode` | `number` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `important` |  | `boolean` |  |  |
+| `id` |  | `string` | ● |  |
+| `kind` |  | `MemberNoticeKind = 'confirmed' / 'report' / 'reply' / 'autoCancel' / 'announcement' / 'received' / 'cancelled' / 'policy'` | ● |  |
+| `at` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `body` | 本文 | `string` | ● | DB 사전 `body` |
+| `linkTo` |  | `string` |  |  |
+| `typeCode` |  | `number` |  |  |
 
 ### NannyNoticeDetail
 
@@ -240,11 +240,11 @@
 | 사용 화면(앱) | 내니 — UI 파일 2개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `NANNY_NOTICE_KIND_LABEL` (3건) @ `lib/member-request.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `noticeKind` | `'retirement' \| 'leave' \| 'work_condition'` | ● |
-| `desiredDate` | `string` | ● |
-| `note` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `noticeKind` | 通知種別 | `'retirement' \| 'leave' \| 'work_condition'` | ● | DB 사전 `notice_kind` |
+| `desiredDate` |  | `string` | ● |  |
+| `note` | 備考 | `string` | ● | DB 사전 `note` |
 
 ### RequestThread
 
@@ -256,14 +256,14 @@
 | 참조 엔티티 | [RequestThreadMessage](#requestthreadmessage) |
 | ID 참조 (추정) | `requestId` → [ServiceRequest](#servicerequest).id<br>`odrno` → [CooSysOrder](03-order.md#coosysorder).odrno<br>`clientId` → [AdminClient](03-order.md#adminclient).id<br>`mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `string` | ● |
-| `requestId` 🔗 [ServiceRequest](#servicerequest).id | `string` | ● |
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` |  |
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` |  |
-| `messages` | `RequestThreadMessage[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `string` | ● |  |
+| `requestId` 🔗 [ServiceRequest](#servicerequest).id |  | `string` | ● |  |
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` |  |  |
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` |  |  |
+| `messages` |  | `RequestThreadMessage[]` | ● |  |
 
 ### ChatMessage
 
@@ -274,14 +274,14 @@
 | 피참조 | [Conversation](#conversation) |
 | ID 참조 (추정) | `profilingItemId` → [ProfilingItem](#profilingitem).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `role` | `'user' \| 'assistant' \| 'system'` | ● |
-| `content` | `string` | ● |
-| `timestamp` | `string` | ● |
-| `profilingItemId` 🔗 [ProfilingItem](#profilingitem).id | `string` |  |
-| `status` | `'sending' \| 'sent' \| 'failed'` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `role` |  | `'user' \| 'assistant' \| 'system'` | ● |  |
+| `content` |  | `string` | ● |  |
+| `timestamp` |  | `string` | ● |  |
+| `profilingItemId` 🔗 [ProfilingItem](#profilingitem).id |  | `string` |  |  |
+| `status` | 状態 | `'sending' \| 'sent' \| 'failed'` |  | DB 사전 `status` |
 
 ### FunnelRow
 
@@ -292,18 +292,18 @@
 | 목업 데이터 | `buildFunnelRows()` @ `lib/member-funnel.ts` |
 | ID 참조 (추정) | `mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` | ● |
-| `name` | `string` | ● |
-| `nameKana` | `string` | ● |
-| `branchName` | `string` | ● |
-| `joinStatus` | `JoinStatusCode \| undefined` | ● |
-| `stage` | `FunnelStageKey` | ● |
-| `enteredAt` | `string` | ● |
-| `daysInStage` | `number` | ● |
-| `isStalled` | `boolean` | ● |
-| `route` | `FunnelRoute = 'LINE' / '窓口受付' / '電話' / 'WEB' / 'アプリ' / 'メール' / 'MyPage' / '—'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
+| `nameKana` |  | `string` | ● |  |
+| `branchName` | 支店名 | `string` | ● | DB 사전 `branch_name` |
+| `joinStatus` |  | `JoinStatusCode \| undefined` | ● |  |
+| `stage` | 督促段階名 | `FunnelStageKey` | ● | DB 사전 `stage` |
+| `enteredAt` |  | `string` | ● |  |
+| `daysInStage` |  | `number` | ● |  |
+| `isStalled` |  | `boolean` | ● |  |
+| `route` |  | `FunnelRoute = 'LINE' / '窓口受付' / '電話' / 'WEB' / 'アプリ' / 'メール' / 'MyPage' / '—'` | ● |  |
 
 ### FunnelStage ⚠️동명 타입 있음
 
@@ -314,13 +314,13 @@
 | 목업 데이터 | `FUNNEL_STAGES` (9건) @ `lib/member-funnel.ts`<br>`FUNNEL_STAGES` (8건) @ `lib/mock-data-recruiting.ts`<br>`recruitingFunnel` (8건) @ `lib/mock-data-recruiting.ts` |
 | 피참조 | [Applicant](02-nanny.md#applicant) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `FunnelStageKey` | ● |
-| `label` | `string` | ● |
-| `codes` | `JoinStatusCode[]` | ● |
-| `kind` | `'in-progress' \| 'active' \| 'branch' \| 'terminal'` | ● |
-| `order` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `FunnelStageKey` | ● |  |
+| `label` |  | `string` | ● |  |
+| `codes` |  | `JoinStatusCode[]` | ● |  |
+| `kind` |  | `'in-progress' \| 'active' \| 'branch' \| 'terminal'` | ● |  |
+| `order` |  | `number` | ● |  |
 
 ### NannyLetter
 
@@ -331,17 +331,17 @@
 | 목업 데이터 | `mockNannyLetters` (4건) @ `lib/mock-data-ai-agent.ts` |
 | ID 참조 (추정) | `visitId` → [VisitRecord](#visitrecord).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `visitId` 🔗 [VisitRecord](#visitrecord).id | `string` | ● |
-| `nannyName` | `string` | ● |
-| `date` | `string` | ● |
-| `childName` | `string` | ● |
-| `title` | `string` | ● |
-| `excerpt` | `string` | ● |
-| `mood` | `'happy' \| 'playful' \| 'calm' \| 'sleepy'` | ● |
-| `highlights` | `string[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `visitId` 🔗 [VisitRecord](#visitrecord).id |  | `string` | ● |  |
+| `nannyName` | ナニー名 | `string` | ● | 화면 라벨(공통) |
+| `date` |  | `string` | ● |  |
+| `childName` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `excerpt` |  | `string` | ● |  |
+| `mood` | 雰囲気区分 | `'happy' \| 'playful' \| 'calm' \| 'sleepy'` | ● | DB 사전 `mood` |
+| `highlights` | 当日要点 | `string[]` | ● | DB 사전 `highlights` |
 
 ### NavGroup
 
@@ -352,11 +352,11 @@
 | 목업 데이터 | `MEMBER_MENU_GROUPS` (3건) @ `lib/member-app-nav.ts`<br>`MEMBER_SIDEBAR_GROUPS` (3건) @ `lib/member-app-nav.ts` |
 | 참조 엔티티 | [NavItem](#navitem) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `title` | `string` | ● |
-| `items` | `NavItem[]` | ● |
-| `main` | `true` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `title` |  | `string` | ● |  |
+| `items` |  | `NavItem[]` | ● |  |
+| `main` |  | `true` |  |  |
 
 ### NavItem
 
@@ -367,15 +367,15 @@
 | 목업 데이터 | `MEMBER_MY_PAGE_ITEMS` (6건) @ `lib/member-app-nav.ts` |
 | 피참조 | [NavGroup](#navgroup) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `string` | ● |
-| `label` | `string` | ● |
-| `testKey` | `string` |  |
-| `path` | `string` |  |
-| `icon` | `string` | ● |
-| `note` | `string` |  |
-| `badge` | `NavBadgeKind = 'unread' / 'unanswered' / 'awaitingReply'` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `testKey` |  | `string` |  |  |
+| `path` |  | `string` |  |  |
+| `icon` |  | `string` | ● |  |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
+| `badge` |  | `NavBadgeKind = 'unread' / 'unanswered' / 'awaitingReply'` |  |  |
 
 ### ParentPhoto
 
@@ -385,10 +385,10 @@
 | 사용 화면(앱) | 사용자 — UI 파일 1개, 데이터 계층 참조 2개 |
 | 피참조 | [FamilyProfile](#familyprofile) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `kind` | `'device'` | ● |
-| `id` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `kind` |  | `'device'` | ● |  |
+| `id` |  | `string` | ● |  |
 
 ### ProfilingItem
 
@@ -400,16 +400,16 @@
 | ID 참조 (추정) | `categoryId` → [ProfilingCategory](#profilingcategory).id |
 | ID로 피참조 (추정) | [ChatMessage](#chatmessage).profilingItemId — [관계 목록](12-relations.md#profilingitem-id) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `categoryId` 🔗 [ProfilingCategory](#profilingcategory).id | `ProfilingCategoryId = 'family_structure' / 'childcare_philosophy' / 'schedule_needs' / 'special_requirements' / 'communication_preferences' / 'nanny_preferences'` | ● |
-| `question` | `string` | ● |
-| `options` | `string[]` |  |
-| `answer` | `string` |  |
-| `extractedAt` | `string` |  |
-| `confidence` | `number` |  |
-| `proxyInput` | `{ by: string; at: string }` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `categoryId` 🔗 [ProfilingCategory](#profilingcategory).id | サービス区分ID | `ProfilingCategoryId = 'family_structure' / 'childcare_philosophy' / 'schedule_needs' / 'special_requirements' / 'communication_preferences' / 'nanny_preferences'` | ● | DB 사전 `category_id` |
+| `question` |  | `string` | ● |  |
+| `options` |  | `string[]` |  |  |
+| `answer` |  | `string` |  |  |
+| `extractedAt` | 抽出日時 | `string` |  | DB 사전 `extracted_at` |
+| `confidence` |  | `number` |  |  |
+| `proxyInput` |  | `{ by: string; at: string }` |  |  |
 
 ### RequestedNanny
 
@@ -419,11 +419,11 @@
 | 사용 화면(앱) | 사용자 — UI 파일 1개, 데이터 계층 참조 1개 |
 | 피참조 | [ServiceRequest](#servicerequest) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `uid` | `number` | ● |
-| `name` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `uid` |  | `number` | ● |  |
+| `name` |  | `string` | ● |  |
 
 ### CancelReasonOption
 
@@ -433,10 +433,10 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `CANCEL_REASON_OPTIONS` (5건) @ `lib/member-app-cancel-rules.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `code` | `string` | ● |
-| `label` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `code` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
 
 ### ChildPatchLogEntry
 
@@ -447,15 +447,15 @@
 | 상태 저장소 | `useClientOverlayStore` (localStorage: `client-overlay-storage`) |
 | ID 참조 (추정) | `mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno<br>`usrno` → [CooSysChild](03-order.md#coosyschild).usrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` | ● |
-| `usrno` 🔗 [CooSysChild](03-order.md#coosyschild).usrno | `string` | ● |
-| `field` | `keyof ChildPatch` | ● |
-| `from` | `string` | ● |
-| `to` | `string` | ● |
-| `by` | `string` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` | ● |  |
+| `usrno` 🔗 [CooSysChild](03-order.md#coosyschild).usrno |  | `string` | ● |  |
+| `field` |  | `keyof ChildPatch` | ● |  |
+| `from` |  | `string` | ● |  |
+| `to` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### ChildPhotoSample
 
@@ -465,11 +465,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `CHILD_PHOTO_SAMPLES` @ `lib/member-child-photos.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `label` | `string` | ● |
-| `file` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `file` |  | `string` | ● |  |
 
 ### ChildTagDrafts
 
@@ -479,11 +479,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `EMPTY_CHILD_TAG_DRAFTS` (3건) @ `lib/child-tag-drafts.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `allergy` | `string` | ● |
-| `special` | `string` | ● |
-| `interest` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `allergy` |  | `string` | ● |  |
+| `special` |  | `string` | ● |  |
+| `interest` |  | `string` | ● |  |
 
 ### ClientOverlay
 
@@ -495,16 +495,16 @@
 | 참조 엔티티 | [CooSysChild](03-order.md#coosyschild), [ContractEvent](#contractevent), [ContractDocument](04-corporate.md#contractdocument), [DirectSuspension](03-order.md#directsuspension) |
 | 피참조 | [CalcMastersState](06-master.md#calcmastersstate) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `addedChildren` | `CooSysChild[]` | ● |
-| `contractEvents` | `ContractEvent[]` | ● |
-| `childPatches` | `Record<string, ChildPatch>` |  |
-| `memberPatch` | `MemberPatch` |  |
-| `childOrder` | `string[]` |  |
-| `billingPatch` | `BillingInfoPatch` |  |
-| `contractDocuments` | `Record<string, Record<string, ContractDocument>>` |  |
-| `directSuspended` | `DirectSuspension` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `addedChildren` |  | `CooSysChild[]` | ● |  |
+| `contractEvents` |  | `ContractEvent[]` | ● |  |
+| `childPatches` |  | `Record<string, ChildPatch>` |  |  |
+| `memberPatch` |  | `MemberPatch` |  |  |
+| `childOrder` |  | `string[]` |  |  |
+| `billingPatch` |  | `BillingInfoPatch` |  |  |
+| `contractDocuments` |  | `Record<string, Record<string, ContractDocument>>` |  |  |
+| `directSuspended` |  | `DirectSuspension` |  |  |
 
 ### ClientProfilingOverview
 
@@ -515,16 +515,16 @@
 | 목업 데이터 | `mockClientProfilingOverviews` (7건) @ `lib/mock-data-ai-agent.ts` |
 | ID 참조 (추정) | `clientId` → [AdminClient](03-order.md#adminclient).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |
-| `clientName` | `string` | ● |
-| `overallCompletion` | `number` | ● |
-| `categoryCompletions` | `{ categoryId: ProfilingCategoryId; label: string; completion: number }[]` | ● |
-| `totalConversations` | `number` | ● |
-| `lastInteraction` | `string` | ● |
-| `aiInsights` | `string[]` | ● |
-| `status` | `'new' \| 'in_progress' \| 'profiled'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `clientName` |  | `string` | ● |  |
+| `overallCompletion` |  | `number` | ● |  |
+| `categoryCompletions` |  | `{ categoryId: ProfilingCategoryId; label: string; completion: number }[]` | ● |  |
+| `totalConversations` |  | `number` | ● |  |
+| `lastInteraction` |  | `string` | ● |  |
+| `aiInsights` |  | `string[]` | ● |  |
+| `status` | 状態 | `'new' \| 'in_progress' \| 'profiled'` | ● | DB 사전 `status` |
 
 ### ConciergeExample
 
@@ -534,11 +534,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `CONCIERGE_EXAMPLES` (5건) @ `lib/concierge-replies.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `label` | `string` | ● |
-| `text` | `string` | ● |
-| `reply` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `label` |  | `string` | ● |  |
+| `text` |  | `string` | ● |  |
+| `reply` |  | `string` | ● |  |
 
 ### ConsentRecord
 
@@ -548,11 +548,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 4개 |
 | 상태 저장소 | `useConsentStore` (memory) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `policyVersion` | `string` | ● |
-| `aiAssist` | `boolean` | ● |
-| `consentedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `policyVersion` | 同意文言版 | `string` | ● | DB 사전 `policy_version` |
+| `aiAssist` |  | `boolean` | ● |  |
+| `consentedAt` |  | `string` | ● |  |
 
 ### ContractServiceLine
 
@@ -563,13 +563,13 @@
 | 목업 데이터 | `buildContractServiceLines()` @ `lib/client-summary.ts` |
 | ID 참조 (추정) | `memberTypeCode` → [MemberServiceType](06-master.md#memberservicetype).code |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `memberTypeCode` 🔗 [MemberServiceType](06-master.md#memberservicetype).code | `string` | ● |
-| `serviceName` | `string` | ● |
-| `contractorLabel` | `string` | ● |
-| `costSummary` | `string` | ● |
-| `membershipRequired` | `boolean` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `memberTypeCode` 🔗 [MemberServiceType](06-master.md#memberservicetype).code |  | `string` | ● |  |
+| `serviceName` |  | `string` | ● |  |
+| `contractorLabel` |  | `string` | ● |  |
+| `costSummary` |  | `string` | ● |  |
+| `membershipRequired` | 会員限定フラグ | `boolean` | ● | DB 사전 `membership_required` |
 
 ### Conversation
 
@@ -584,16 +584,16 @@
 | 피참조 | [InteractionSources](#interactionsources) |
 | ID 참조 (추정) | `clientId` → [AdminClient](03-order.md#adminclient).id |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`conversations`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |  |
-| `messages` | `ChatMessage[]` | ● |  |
-| `status` | `'active' \| 'completed'` | ● |  |
-| `startedAt` | `string` | ● |  |
-| `lastMessageAt` | `string` | ● |  |
-| `profilingItemsExtracted` | `number` | ● |  |
-| `summary` | `string` |  | 要約 |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `messages` |  | `ChatMessage[]` | ● |  |
+| `status` | 状態 | `'active' \| 'completed'` | ● | DB 사전 `status` |
+| `startedAt` | 開始日時 | `string` | ● | DB 사전 `started_at` |
+| `lastMessageAt` |  | `string` | ● |  |
+| `profilingItemsExtracted` |  | `number` | ● |  |
+| `summary` | 要約 | `string` |  | DB `conversations.summary` |
 
 ### CostSharingRule
 
@@ -604,14 +604,14 @@
 | 차기 DB 후보 (추정) | `cost_sharing_rules` — 일치 컬럼: method, value, cap_amount |
 | 참조 엔티티 | [Sponsor](#sponsor), [Period](#period) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`cost_sharing_rules`) |
-|---|---|:-:|---|
-| `sponsor` | `Sponsor` | ● |  |
-| `method` | `'rate' \| 'fixed' \| 'cap-amount'` | ● | 按分方法 [仮置き] |
-| `value` | `number` |  | 按分率または金額 |
-| `capAmount` | `number` |  | 上限金額 |
-| `period` | `Period` |  |  |
-| `note` | `string` |  |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `sponsor` |  | `Sponsor` | ● |  |
+| `method` | 按分方法 | `'rate' \| 'fixed' \| 'cap-amount'` | ● | DB `cost_sharing_rules.method` |
+| `value` | 按分率または金額 | `number` |  | DB `cost_sharing_rules.value` |
+| `capAmount` | 上限金額 | `number` |  | DB `cost_sharing_rules.cap_amount` |
+| `period` |  | `Period` |  |  |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
 
 ### DirectSuspendLogEntry
 
@@ -622,13 +622,13 @@
 | 상태 저장소 | `useClientOverlayStore` (localStorage: `client-overlay-storage`) |
 | ID 참조 (추정) | `mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` | ● |
-| `action` | `'stop' \| 'resume'` | ● |
-| `at` | `string` | ● |
-| `by` | `string` | ● |
-| `reason` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` | ● |  |
+| `action` |  | `'stop' \| 'resume'` | ● |  |
+| `at` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
+| `reason` |  | `string` | ● |  |
 
 ### DocumentHistory
 
@@ -638,13 +638,13 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 상태 저장소 | `useMemberDocumentStore` (sessionStorage: `member-document-downloads`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `memberNo` | `string` | ● |
-| `number` | `string` | ● |
-| `title` | `string` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `memberNo` | 会員番号 | `string` | ● | DB 사전 `member_no` |
+| `number` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### EmployeePersonInfo
 
@@ -654,12 +654,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 참조 엔티티 | [PersonRef](#personref), [Relationship](#relationship), [Membership](#membership) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `person` | `PersonRef` | ● |
-| `employment` | `Relationship` | ● |
-| `customerMembership` | `Membership` |  |
-| `customerNote` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `person` |  | `PersonRef` | ● |  |
+| `employment` |  | `Relationship` | ● |  |
+| `customerMembership` |  | `Membership` |  |  |
+| `customerNote` |  | `string` |  |  |
 
 ### EnrollmentFacts
 
@@ -671,11 +671,11 @@
 | 참조 엔티티 | [CorporateDecisionRecord](#corporatedecisionrecord), [EnrollmentFactRecord](#enrollmentfactrecord) |
 | 피참조 | [AuditSources](09-system.md#auditsources) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `corporateApproval` | `CorporateDecisionRecord` |  |
-| `corporateRejection` | `CorporateDecisionRecord` |  |
-| `payment` | `EnrollmentFactRecord` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `corporateApproval` |  | `CorporateDecisionRecord` |  |  |
+| `corporateRejection` |  | `CorporateDecisionRecord` |  |  |
+| `payment` |  | `EnrollmentFactRecord` |  |  |
 
 ### EnrollmentRecord
 
@@ -685,13 +685,13 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 상태 저장소 | `useBizMemberRequestStore` (localStorage: `biz-member-requests`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `corpInternalCode` | `string` | ● |
-| `joinDate` | `string` | ● |
-| `feeClaimYen` | `number` |  |
-| `at` | `string` | ● |
-| `by` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `corpInternalCode` |  | `string` | ● |  |
+| `joinDate` |  | `string` | ● |  |
+| `feeClaimYen` |  | `number` |  |  |
+| `at` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
 
 ### Entitlement
 
@@ -703,14 +703,14 @@
 | 차기 DB 후보 (추정) | `entitlements` — 일치 컬럼: scope, unit, granted |
 | 참조 엔티티 | [Period](#period) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`entitlements`) |
-|---|---|:-:|---|
-| `scope` | `EntitlementScope = 'corporate' / 'employee' / 'child'` | ● | 枠対象区分 |
-| `holderName` | `string` | ● |  |
-| `unit` | `'hours' \| 'count' \| 'amount'` | ● | 枠単位区分 |
-| `granted` | `number` | ● | 付与数 |
-| `consumed` | `number` | ● |  |
-| `period` | `Period` |  |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `scope` | 枠対象区分 | `EntitlementScope = 'corporate' / 'employee' / 'child'` | ● | DB `entitlements.scope` |
+| `holderName` |  | `string` | ● |  |
+| `unit` | 枠単位区分 | `'hours' \| 'count' \| 'amount'` | ● | DB `entitlements.unit` |
+| `granted` | 付与数 | `number` | ● | DB `entitlements.granted` |
+| `consumed` |  | `number` | ● |  |
+| `period` |  | `Period` |  |  |
 
 ### FunnelTransition
 
@@ -720,11 +720,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 상태 저장소 | `useMemberFunnelStore` (localStorage: `member-funnel`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `joinStatus` | `JoinStatusCode` | ● |
-| `at` | `string` | ● |
-| `by` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `joinStatus` |  | `JoinStatusCode` | ● |  |
+| `at` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
 
 ### MemberAppServiceDef
 
@@ -735,11 +735,11 @@
 | 목업 데이터 | `MEMBER_APP_SERVICE_DEFS` (6건) @ `lib/member-app-services.ts` |
 | ID 참조 (추정) | `memberTypeCode` → [MemberServiceType](06-master.md#memberservicetype).code |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `kind` | `MemberAppServiceKind = 'standard' / 'premium' / 'corporate' / 'kyotaku' / 'tokyo-bs-taiki' / 'tokyo-bs-ichiji'` | ● |
-| `memberTypeCode` 🔗 [MemberServiceType](06-master.md#memberservicetype).code | `string` | ● |
-| `label` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `kind` |  | `MemberAppServiceKind = 'standard' / 'premium' / 'corporate' / 'kyotaku' / 'tokyo-bs-taiki' / 'tokyo-bs-ichiji'` | ● |  |
+| `memberTypeCode` 🔗 [MemberServiceType](06-master.md#memberservicetype).code |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
 
 ### MemberAvatar
 
@@ -749,11 +749,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `MEMBER_AVATARS` (8건) @ `lib/member-avatars.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `label` | `string` | ● |
-| `src` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `src` |  | `string` | ● |  |
 
 ### MemberChangeRequest
 
@@ -765,20 +765,20 @@
 | 차기 DB 후보 (추정) | `member_change_requests` — 일치 컬럼: request_type, channel, received_by, received_at, payload |
 | 피참조 | [ReceiveInput](#receiveinput) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`member_change_requests`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `requestType` | `MemberRequestType` | ● | 依頼種別 [仮置き] |
-| `changeType` | `string` | ● |  |
-| `subject` | `{ memberNo: string; memberName: string }` | ● |  |
-| `requester` | `{ kind: RequesterKind; name: string }` | ● |  |
-| `channel` | `RequestChannel` | ● | 受付経路区分 [仮置き] |
-| `receivedBy` | `string` | ● | 受付者 |
-| `receivedAt` | `string` | ● | 受付日時 |
-| `note` | `string` | ● |  |
-| `payload` | `Record<string, string>` |  | 依頼内容 [要配慮] |
-| `links` | `{ inquiryId?: string; odrno?: string }` |  |  |
-| `seeded` | `true` |  |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `requestType` | 依頼種別 | `MemberRequestType` | ● | DB `member_change_requests.request_type` |
+| `changeType` |  | `string` | ● |  |
+| `subject` | 対象区分 | `{ memberNo: string; memberName: string }` | ● | DB 사전 `subject` |
+| `requester` |  | `{ kind: RequesterKind; name: string }` | ● |  |
+| `channel` | 受付経路区分 | `RequestChannel` | ● | DB `member_change_requests.channel` |
+| `receivedBy` | 受付者 | `string` | ● | DB `member_change_requests.received_by` |
+| `receivedAt` | 受付日時 | `string` | ● | DB `member_change_requests.received_at` |
+| `note` | 備考 | `string` | ● | DB 사전 `note` |
+| `payload` | 依頼内容 | `Record<string, string>` |  | DB `member_change_requests.payload` |
+| `links` |  | `{ inquiryId?: string; odrno?: string }` |  |  |
+| `seeded` |  | `true` |  |  |
 
 ### MemberDebitApplication
 
@@ -789,13 +789,13 @@
 | 상태 저장소 | `useMemberPaymentRegistrationStore` (memory) |
 | 피참조 | [ClosingExceptionsInput](05-billing.md#closingexceptionsinput) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `memberNo` | `string` | ● |
-| `method` | `'direct-debit'` | ● |
-| `status` | `'applied'` | ● |
-| `appliedAt` | `string` | ● |
-| `supersedesRequestId` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `memberNo` | 会員番号 | `string` | ● | DB 사전 `member_no` |
+| `method` |  | `'direct-debit'` | ● |  |
+| `status` | 状態 | `'applied'` | ● | DB 사전 `status` |
+| `appliedAt` |  | `string` | ● |  |
+| `supersedesRequestId` |  | `string` |  |  |
 
 ### MemberEntryContractExample
 
@@ -805,11 +805,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `MEMBER_ENTRY_CONTRACT_EXAMPLES` (4건) @ `lib/member-entry-content.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `contractId` | `string` | ● |
-| `name` | `string` | ● |
-| `tag` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `contractId` | 契約ID | `string` | ● | DB 사전 `contract_id` |
+| `name` |  | `string` | ● |  |
+| `tag` |  | `string` |  |  |
 
 ### MemberEntryState
 
@@ -819,11 +819,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `MEMBER_ENTRY_INITIAL_STATE` (3건) @ `lib/member-entry-gate.ts`<br>`MEMBER_ENTRY_COMPLETED_STATE` (3건) @ `lib/member-entry-gate.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `signedIn` | `boolean` | ● |
-| `service` | `MemberEntryService \| null = 'nanny'` | ● |
-| `completed` | `boolean` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `signedIn` |  | `boolean` | ● |  |
+| `service` | サービス | `MemberEntryService \| null = 'nanny'` | ● | 화면 라벨(공통) |
+| `completed` |  | `boolean` | ● |  |
 
 ### MemberNavItem
 
@@ -833,12 +833,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `MEMBER_NAV_ITEMS` (6건) @ `lib/member-app-nav.ts`<br>`MEMBER_MENU_MAIN_ITEMS` @ `lib/member-app-nav.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `MemberNavKey = 'home' / 'nannies' / 'requests' / 'direct' / 'reports' / 'menu'` | ● |
-| `icon` | `string` | ● |
-| `label` | `string` | ● |
-| `path` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `MemberNavKey = 'home' / 'nannies' / 'requests' / 'direct' / 'reports' / 'menu'` | ● |  |
+| `icon` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `path` |  | `string` | ● |  |
 
 ### MemberOrderEvents
 
@@ -848,11 +848,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 피참조 | [ServiceRequest](#servicerequest) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `confirmedAt` | `string` |  |
-| `cancelled` | `{ at: string; notify: 'normal' \| 'forced'; byMember?: { category: 'normal' \| 'day-before' \| 'same-day'; charg…` |  |
-| `reportedAt` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `confirmedAt` | 確定日時 | `string` |  | DB 사전 `confirmed_at` |
+| `cancelled` |  | `{ at: string; notify: 'normal' \| 'forced'; byMember?: { category: 'normal' \| 'day-before' \| 'same-day'; charg…` |  |  |
+| `reportedAt` | 報告日時 | `string` |  | DB 사전 `reported_at` |
 
 ### MemberRequestAction
 
@@ -863,16 +863,16 @@
 | 상태 저장소 | `useMemberRequestActionStore` (sessionStorage: `member-request-action-storage`) |
 | ID 참조 (추정) | `requestId` → [ServiceRequest](#servicerequest).id<br>`odrno` → [CooSysOrder](03-order.md#coosysorder).odrno<br>`clientId` → [AdminClient](03-order.md#adminclient).id<br>`mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `string` | ● |
-| `requestId` 🔗 [ServiceRequest](#servicerequest).id | `string` | ● |
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` |  |
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` | ● |
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` |  |
-| `type` | `RequestActionType = 'change' / 'cancel' / 'extension'` | ● |
-| `reason` | `string` | ● |
-| `requestedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `string` | ● |  |
+| `requestId` 🔗 [ServiceRequest](#servicerequest).id |  | `string` | ● |  |
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` |  |  |
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` | ● |  |
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` |  |  |
+| `type` |  | `RequestActionType = 'change' / 'cancel' / 'extension'` | ● |  |
+| `reason` |  | `string` | ● |  |
+| `requestedAt` | 依頼日時 | `string` | ● | DB 사전 `requested_at` |
 
 ### MemberRequestTrack
 
@@ -883,11 +883,11 @@
 | 상태 저장소 | `useBizMemberRequestStore` (localStorage: `biz-member-requests`) |
 | 참조 엔티티 | [RequestHistoryEntry](#requesthistoryentry) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `status` | `MemberRequestStatus = 'received' / 'in_progress' / 'on_hold' / 'done' / 'rejected' / 'cancelled' / 'deleted'` | ● |
-| `history` | `RequestHistoryEntry[]` | ● |
-| `completion` | `{ at: string; by: string; summary: string }` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `status` | 状態 | `MemberRequestStatus = 'received' / 'in_progress' / 'on_hold' / 'done' / 'rejected' / 'cancelled' / 'deleted'` | ● | DB 사전 `status` |
+| `history` |  | `RequestHistoryEntry[]` | ● |  |
+| `completion` |  | `{ at: string; by: string; summary: string }` |  |  |
 
 ### MemberSelection
 
@@ -899,15 +899,15 @@
 | 상태 저장소 | `useMemberSelectionStore` (sessionStorage: `member-nanny-selection`) |
 | 참조 엔티티 | [MemberRequestDraft](#memberrequestdraft) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `nannyPreferenceMode` | `"ranked" \| "fill_priority"` |  |
-| `ids` | `string[]` | ● |
-| `date` | `string` | ● |
-| `start` | `string` | ● |
-| `end` | `string` | ● |
-| `skills` | `string[]` | ● |
-| `draft` | `MemberRequestDraft` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `nannyPreferenceMode` | ナニー希望方式 | `"ranked" \| "fill_priority"` |  | DB 사전 `nanny_preference_mode` |
+| `ids` |  | `string[]` | ● |  |
+| `date` |  | `string` | ● |  |
+| `start` |  | `string` | ● |  |
+| `end` |  | `string` | ● |  |
+| `skills` |  | `string[]` | ● |  |
+| `draft` | 下書き | `MemberRequestDraft` |  | 화면 라벨(공통) |
 
 ### Membership
 
@@ -919,13 +919,13 @@
 | 참조 엔티티 | [Period](#period) |
 | 피참조 | [EmployeePersonInfo](#employeepersoninfo) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`memberships`) |
-|---|---|:-:|---|
-| `companyCode` | `string` | ● |  |
-| `companyName` | `string` | ● |  |
-| `memberNo` | `string` | ● | 会員番号 |
-| `status` | `MembershipStatus = 'active' / 'pending' / 'suspended' / 'withdrawn'` | ● | 状態 [仮置き] |
-| `period` | `Period` | ● |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `companyCode` |  | `string` | ● |  |
+| `companyName` |  | `string` | ● |  |
+| `memberNo` | 会員番号 | `string` | ● | DB `memberships.member_no` |
+| `status` | 状態 | `MembershipStatus = 'active' / 'pending' / 'suspended' / 'withdrawn'` | ● | DB `memberships.status` |
+| `period` |  | `Period` | ● |  |
 
 ### MonthGrid
 
@@ -936,11 +936,11 @@
 | 목업 데이터 | `buildTwoMonthGrids()` @ `lib/date-range-picker.ts` |
 | 참조 엔티티 | [MonthCell](#monthcell) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `year` | `number` | ● |
-| `month` | `number` | ● |
-| `weeks` | `MonthCell[][]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `year` |  | `number` | ● |  |
+| `month` |  | `number` | ● |  |
+| `weeks` |  | `MonthCell[][]` | ● |  |
 
 ### NannyRecommendation
 
@@ -952,15 +952,15 @@
 | 상태 저장소 | `useAiAgentStore` (memory) |
 | ID 참조 (추정) | `nannyId` → [AdminNanny](03-order.md#adminnanny).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id | `string` | ● |
-| `nannyName` | `string` | ● |
-| `matchScore` | `number` | ● |
-| `matchReasons` | `string[]` | ● |
-| `tier` | `string` | ● |
-| `rating` | `number` | ● |
-| `skills` | `string[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id |  | `string` | ● |  |
+| `nannyName` | ナニー名 | `string` | ● | 화면 라벨(공통) |
+| `matchScore` |  | `number` | ● |  |
+| `matchReasons` |  | `string[]` | ● |  |
+| `tier` |  | `string` | ● |  |
+| `rating` | ナニー評価区分 | `number` | ● | DB 사전 `rating` |
+| `skills` |  | `string[]` | ● |  |
 
 ### NominationCandidate
 
@@ -970,10 +970,10 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 2개 |
 | 목업 데이터 | `buildNominationCandidates()` @ `lib/member-app-nomination.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `name` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
 
 ### NonMemberPerson
 
@@ -984,14 +984,14 @@
 | 목업 데이터 | `NON_MEMBER_PERSONS` (3건) @ `lib/mock-data-person.ts` |
 | 참조 엔티티 | [PersonRef](#personref) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `person` | `PersonRef` | ● |
-| `nameKana` | `string` | ● |
-| `phone` | `string` | ● |
-| `source` | `'ホテル利用' \| '自治体支援'` | ● |
-| `firstUseDate` | `string` | ● |
-| `useCount` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `person` |  | `PersonRef` | ● |  |
+| `nameKana` |  | `string` | ● |  |
+| `phone` |  | `string` | ● |  |
+| `source` |  | `'ホテル利用' \| '自治体支援'` | ● |  |
+| `firstUseDate` |  | `string` | ● |  |
+| `useCount` |  | `number` | ● |  |
 
 ### PreferenceProfile
 
@@ -1001,13 +1001,13 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `EMPTY_PREFERENCE` (4건) @ `lib/member-preference-match.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `ageBand` | `string` |  |
-| `approaches` | `string[]` | ● |
-| `wantsAllergyCare` | `boolean` | ● |
-| `wantsEnglish` | `boolean` | ● |
-| `unmatched` | `string[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `ageBand` | 年齢帯コード | `string` |  | DB 사전 `age_band` |
+| `approaches` |  | `string[]` | ● |  |
+| `wantsAllergyCare` |  | `boolean` | ● |  |
+| `wantsEnglish` |  | `boolean` | ● |  |
+| `unmatched` |  | `string[]` | ● |  |
 
 ### PreferenceProxyLogEntry
 
@@ -1018,17 +1018,17 @@
 | 목업 데이터 | `buildPreferenceProxyChanges()` @ `lib/client-profile-card.ts` |
 | ID 참조 (추정) | `mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno<br>`categoryId` → [ProfilingCategory](#profilingcategory).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` | ● |
-| `categoryId` 🔗 [ProfilingCategory](#profilingcategory).id | `ProfilingCategoryId = 'family_structure' / 'childcare_philosophy' / 'schedule_needs' / 'special_requirements' / 'communication_preferences' / 'nanny_preferences'` | ● |
-| `categoryLabel` | `string` | ● |
-| `itemId` | `string` | ● |
-| `question` | `string` | ● |
-| `from` | `string` | ● |
-| `to` | `string` | ● |
-| `by` | `string` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` | ● |  |
+| `categoryId` 🔗 [ProfilingCategory](#profilingcategory).id | サービス区分ID | `ProfilingCategoryId = 'family_structure' / 'childcare_philosophy' / 'schedule_needs' / 'special_requirements' / 'communication_preferences' / 'nanny_preferences'` | ● | DB 사전 `category_id` |
+| `categoryLabel` |  | `string` | ● |  |
+| `itemId` |  | `string` | ● |  |
+| `question` |  | `string` | ● |  |
+| `from` |  | `string` | ● |  |
+| `to` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### ProfilingCategory
 
@@ -1041,13 +1041,13 @@
 | 피참조 | [FamilyProfile](#familyprofile) |
 | ID로 피참조 (추정) | [ProfilingItem](#profilingitem).categoryId, [PreferenceProxyLogEntry](#preferenceproxylogentry).categoryId — [관계 목록](12-relations.md#profilingcategory-id) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `ProfilingCategoryId = 'family_structure' / 'childcare_philosophy' / 'schedule_needs' / 'special_requirements' / 'communication_preferences' / 'nanny_preferences'` | ● |
-| `label` | `string` | ● |
-| `icon` | `string` | ● |
-| `description` | `string` | ● |
-| `items` | `ProfilingItem[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `ProfilingCategoryId = 'family_structure' / 'childcare_philosophy' / 'schedule_needs' / 'special_requirements' / 'communication_preferences' / 'nanny_preferences'` | ● |  |
+| `label` |  | `string` | ● |  |
+| `icon` |  | `string` | ● |  |
+| `description` |  | `string` | ● |  |
+| `items` |  | `ProfilingItem[]` | ● |  |
 
 ### ReceiveInput
 
@@ -1058,18 +1058,18 @@
 | 차기 DB 후보 (추정) | `member_change_requests` — 일치 컬럼: received_at, received_by, channel, payload |
 | 참조 엔티티 | [MemberChangeRequest](#memberchangerequest) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`member_change_requests`) |
-|---|---|:-:|---|
-| `memberNo` | `string` | ● |  |
-| `memberName` | `string` | ● |  |
-| `changeType` | `string` | ● |  |
-| `note` | `string` | ● |  |
-| `receivedAt` | `string` | ● | 受付日時 |
-| `receivedBy` | `string` | ● | 受付者 |
-| `channel` | `RequestChannel` | ● | 受付経路区分 [仮置き] |
-| `requester` | `{ kind: RequesterKind; name: string }` |  |  |
-| `payload` | `MemberChangeRequest['payload']` |  | 依頼内容 [要配慮] |
-| `links` | `MemberChangeRequest['links']` |  |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `memberNo` | 会員番号 | `string` | ● | DB 사전 `member_no` |
+| `memberName` |  | `string` | ● |  |
+| `changeType` |  | `string` | ● |  |
+| `note` | 備考 | `string` | ● | DB 사전 `note` |
+| `receivedAt` | 受付日時 | `string` | ● | DB `member_change_requests.received_at` |
+| `receivedBy` | 受付者 | `string` | ● | DB `member_change_requests.received_by` |
+| `channel` | 受付経路区分 | `RequestChannel` | ● | DB `member_change_requests.channel` |
+| `requester` |  | `{ kind: RequesterKind; name: string }` |  |  |
+| `payload` | 依頼内容 | `MemberChangeRequest['payload']` |  | DB `member_change_requests.payload` |
+| `links` |  | `MemberChangeRequest['links']` |  |  |
 
 ### RequestPendingAction
 
@@ -1079,11 +1079,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 피참조 | [ServiceRequest](#servicerequest) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `type` | `RequestActionType = 'change' / 'cancel' / 'extension'` | ● |
-| `reason` | `string` | ● |
-| `requestedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `type` |  | `RequestActionType = 'change' / 'cancel' / 'extension'` | ● |  |
+| `reason` |  | `string` | ● |  |
+| `requestedAt` | 依頼日時 | `string` | ● | DB 사전 `requested_at` |
 
 ### RequestThreadMessage
 
@@ -1093,14 +1093,14 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 3개 |
 | 피참조 | [RequestThread](#requestthread) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `sender` | `ThreadMessageSender = 'client' / 'concierge'` | ● |
-| `scope` | `'this_request' \| 'other'` | ● |
-| `category` | `ThreadCategory = 'items' / 'pickup' / 'medicine' / 'entry' / 'schedule' / 'other'` |  |
-| `text` | `string` | ● |
-| `timestamp` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `sender` |  | `ThreadMessageSender = 'client' / 'concierge'` | ● |  |
+| `scope` |  | `'this_request' \| 'other'` | ● |  |
+| `category` |  | `ThreadCategory = 'items' / 'pickup' / 'medicine' / 'entry' / 'schedule' / 'other'` |  |  |
+| `text` |  | `string` | ● |  |
+| `timestamp` |  | `string` | ● |  |
 
 ### SilverApp
 
@@ -1111,19 +1111,19 @@
 | 목업 데이터 | `SILVER_APPS` (3건) @ `lib/silver-skeleton.ts` |
 | 참조 엔티티 | [SilverSkeletonGroup](#silverskeletongroup) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `SilverAppKey = 'admin' / 'staff' / 'family'` | ● |
-| `path` | `string` | ● |
-| `title` | `string` | ● |
-| `label` | `string` | ● |
-| `icon` | `string` | ● |
-| `audience` | `string` | ● |
-| `summary` | `string` | ● |
-| `description` | `string` | ● |
-| `tags` | `string[]` | ● |
-| `asIs` | `string[]` | ● |
-| `groups` | `SilverSkeletonGroup[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `SilverAppKey = 'admin' / 'staff' / 'family'` | ● |  |
+| `path` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `icon` |  | `string` | ● |  |
+| `audience` | 公開先区分 | `string` | ● | DB 사전 `audience` |
+| `summary` |  | `string` | ● |  |
+| `description` |  | `string` | ● |  |
+| `tags` |  | `string[]` | ● |  |
+| `asIs` |  | `string[]` | ● |  |
+| `groups` |  | `SilverSkeletonGroup[]` | ● |  |
 
 ### ThreadCategoryMeta
 
@@ -1133,11 +1133,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `THREAD_CATEGORIES` (6건) @ `lib/member-app-thread.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `label` | `string` | ● |
-| `icon` | `string` | ● |
-| `hint` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `label` |  | `string` | ● |  |
+| `icon` |  | `string` | ● |  |
+| `hint` |  | `string` | ● |  |
 
 ## 기타 타입 (뷰 모델·계산 결과·입력 폼 등)
 

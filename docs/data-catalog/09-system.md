@@ -1,6 +1,6 @@
 # 운영·시스템 공통
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 인증·권한·승인 워크플로·외부 연계 잡·감사 로그·데이터 삭제·저장 뷰·네비게이션 등 공통 기반을 다룹니다.
 
@@ -43,33 +43,33 @@
 | 피참조 | [AuditSources](#auditsources), [ControlInput](#controlinput), [ResolveCorporateInput](04-corporate.md#resolvecorporateinput), [CorporateFeeSources](06-master.md#corporatefeesources), [CalcMastersState](06-master.md#calcmastersstate), [SubmitInput](#submitinput) |
 | ID로 피참조 (추정) | [RedBlackPair](05-billing.md#redblackpair).approvalId, [AccountingFormRow](05-billing.md#accountingformrow).approvalId, [CorrectionDocument](05-billing.md#correctiondocument).approvalId — [관계 목록](12-relations.md#approvalrequest-id) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`approval_requests`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `externalRef` | `string` |  | 外部承認参照 |
-| `kind` | `ApprovalKind` | ● |  |
-| `targetKey` | `string` | ● |  |
-| `targetLabel` | `string` | ● |  |
-| `field` | `string` | ● |  |
-| `from` | `string` | ● |  |
-| `to` | `string` | ● |  |
-| `reason` | `string` | ● |  |
-| `evidence` | `string` |  |  |
-| `requestedBy` | `string` | ● | 依頼者 |
-| `requestedAt` | `string` | ● | 依頼日時 |
-| `status` | `ApprovalStatus = 'pending' / 'approved' / 'rejected' / 'returned' / 'withdrawn' / 'reverted'` | ● | 状態 |
-| `decidedBy` | `string` |  |  |
-| `decidedAt` | `string` |  |  |
-| `comment` | `string` |  |  |
-| `withdrawnBy` | `string` |  |  |
-| `withdrawnAt` | `string` |  |  |
-| `revertOf` | `string` |  |  |
-| `revertedBy` | `string` |  |  |
-| `revertedAt` | `string` |  |  |
-| `wageRevision` | `{ effectiveFrom: string; newWage: number; staffCodes: string[]; }` |  |  |
-| `masterVersion` | `{ kind: 'dunning' \| 'journal' \| 'reward' \| 'contract-service' \| 'work-attribute' \| 'membership-fee' \| 'price-…` |  |  |
-| `corporateRegistration` | `{ contractNo: string; costBearers: CostBearerRule[]; entitlements: ProductEntitlement[]; overrides: PriceOver…` |  |  |
-| `monthlyPayout` | `{ unit: 'month'; totals: PayoutMonthTotals; }` |  |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `externalRef` | 外部承認参照 | `string` |  | DB `approval_requests.external_ref` |
+| `kind` | 申請種別 | `ApprovalKind` | ● | 화면 `kintone-approval.ts` |
+| `targetKey` |  | `string` | ● |  |
+| `targetLabel` |  | `string` | ● |  |
+| `field` | 項目 | `string` | ● | 화면 `kintone-approval.ts` |
+| `from` | 変更前 | `string` | ● | 화면 `kintone-approval.ts` |
+| `to` | 変更後 | `string` | ● | 화면 `kintone-approval.ts` |
+| `reason` | 理由 | `string` | ● | 화면 `kintone-approval.ts` |
+| `evidence` |  | `string` |  |  |
+| `requestedBy` | 依頼者 | `string` | ● | DB `approval_requests.requested_by` |
+| `requestedAt` | 依頼日時 | `string` | ● | DB `approval_requests.requested_at` |
+| `status` | 状態 | `ApprovalStatus = 'pending' / 'approved' / 'rejected' / 'returned' / 'withdrawn' / 'reverted'` | ● | DB `approval_requests.status` |
+| `decidedBy` | 判断者 | `string` |  | DB 사전 `decided_by` |
+| `decidedAt` | 判断日時 | `string` |  | DB 사전 `decided_at` |
+| `comment` |  | `string` |  |  |
+| `withdrawnBy` |  | `string` |  |  |
+| `withdrawnAt` |  | `string` |  |  |
+| `revertOf` |  | `string` |  |  |
+| `revertedBy` |  | `string` |  |  |
+| `revertedAt` |  | `string` |  |  |
+| `wageRevision` |  | `{ effectiveFrom: string; newWage: number; staffCodes: string[]; }` |  |  |
+| `masterVersion` |  | `{ kind: 'dunning' \| 'journal' \| 'reward' \| 'contract-service' \| 'work-attribute' \| 'membership-fee' \| 'price-…` |  |  |
+| `corporateRegistration` |  | `{ contractNo: string; costBearers: CostBearerRule[]; entitlements: ProductEntitlement[]; overrides: PriceOver…` |  |  |
+| `monthlyPayout` |  | `{ unit: 'month'; totals: PayoutMonthTotals; }` |  |  |
 
 ### CsvColumn
 
@@ -80,10 +80,10 @@
 | 목업 데이터 | `ADDRESSEE_INVOICE_CSV_COLUMNS` (12건) @ `lib/addressee-invoice.ts`<br>`INVOICE_CSV_COLUMNS` (9건) @ `lib/biz-billing-system.ts`<br>`DATA_CHECK_CSV_COLUMNS` (7건) @ `lib/biz-data-check.ts`<br>`ACCOUNTING_FORM_CSV_COLUMNS` @ `lib/biz-red-black.ts`<br>`CORP_USAGE_CSV_COLUMNS` (10건) @ `lib/corp-portal.ts`<br>`CORP_USAGE_DATA_COLUMNS` @ `lib/corp-usage-data.ts`<br>`ENROLLMENT_LIST_CSV_COLUMNS` (7건) @ `lib/corporate-enrollment.ts`<br>`COUPON_ISSUER_CODE_CSV_COLUMNS` (9건) @ `lib/coupon-issuer-invoice.ts`<br>`DATA_DELETION_CSV_COLUMNS` (4건) @ `lib/data-deletion.ts`<br>`EMPLOYEE_DISCOUNT_CSV_COLUMNS` (8건) @ `lib/employee-discount.ts`<br>`JOURNAL_SUMMARY_CSV_COLUMNS` @ `lib/journal-summary.ts`<br>`KINTONE_APPROVAL_EXPORT_COLUMNS` (10건) @ `lib/kintone-approval.ts`<br>`PAYMENT_STOP_CSV_COLUMNS` (11건) @ `lib/payment-stop-request.ts`<br>`PAYOUT_SUMMARY_CSV_COLUMNS` @ `lib/payout-summary.ts`<br>`VONE_CHANGE_REQUEST_COLUMNS` (10건) @ `lib/receivable-change-request.ts` |
 | 피참조 | [SavedViewDefinition](#savedviewdefinition) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `string` | ● |
-| `label` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
 
 함수 멤버: `value`
 
@@ -98,19 +98,19 @@
 | 참조 엔티티 | [IntegrationJobRow](#integrationjobrow) |
 | ID로 피참조 (추정) | [ElectronicVoucherObservation](05-billing.md#electronicvoucherobservation).jobId, [MunicipalInvoicePaymentAllocation](04-corporate.md#municipalinvoicepaymentallocation).jobId, [PaymentNotification](05-billing.md#paymentnotification).jobId, [RewardLineAuditRecord](05-billing.md#rewardlineauditrecord).jobId, [ClearingImportAuditRecord](05-billing.md#clearingimportauditrecord).jobId — [관계 목록](12-relations.md#integrationjob-id) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`integration_jobs`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `kind` | `IntegrationKind` | ● | 取込種別 |
-| `filename` | `string` | ● |  |
-| `importedAt` | `string` | ● |  |
-| `importedBy` | `string` | ● |  |
-| `totalCount` | `number` | ● |  |
-| `importedCount` | `number` | ● |  |
-| `duplicateCount` | `number` | ● |  |
-| `failureCount` | `number` | ● |  |
-| `status` | `IntegrationJobStatus = 'success' / 'partial' / 'failed' / 'duplicate'` | ● | 状態 |
-| `rows` | `IntegrationJobRow[]` | ● |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `kind` | 取込種別 | `IntegrationKind` | ● | DB `integration_jobs.kind` |
+| `filename` |  | `string` | ● |  |
+| `importedAt` |  | `string` | ● |  |
+| `importedBy` |  | `string` | ● |  |
+| `totalCount` |  | `number` | ● |  |
+| `importedCount` |  | `number` | ● |  |
+| `duplicateCount` |  | `number` | ● |  |
+| `failureCount` |  | `number` | ● |  |
+| `status` | 状態 | `IntegrationJobStatus = 'success' / 'partial' / 'failed' / 'duplicate'` | ● | DB `integration_jobs.status` |
+| `rows` |  | `IntegrationJobRow[]` | ● |  |
 
 ### SavedViewDefinition
 
@@ -121,11 +121,11 @@
 | 목업 데이터 | `SAVED_VIEW_DEFINITIONS` (5건) @ `lib/biz-saved-views.ts` |
 | 참조 엔티티 | [CsvColumn](#csvcolumn), [SavedViewContext](#savedviewcontext) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `purpose` | `string` | ● |
-| `fileStem` | `string` | ● |
-| `columns` | `CsvColumn<SavedViewRow>[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `purpose` | 関係種別 | `string` | ● | DB 사전 `purpose` |
+| `fileStem` |  | `string` | ● |  |
+| `columns` |  | `CsvColumn<SavedViewRow>[]` | ● |  |
 
 함수 멤버: `rows`
 
@@ -138,10 +138,10 @@
 | 목업 데이터 | `BIZ_NAV_GROUPS` (8건) @ `lib/biz-nav.ts` |
 | 참조 엔티티 | [BizNavItem](#biznavitem) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `title` | `string` | ● |
-| `items` | `BizNavItem[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `title` |  | `string` | ● |  |
+| `items` |  | `BizNavItem[]` | ● |  |
 
 ### ControlDefinition
 
@@ -151,14 +151,14 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `CONTROL_CATALOG` (7건) @ `lib/biz-controls.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `code` | `ControlExceptionCode = 'payment-without-result' / 'minus-without-work' / 'result-without-invoice' / 'invoice-mismatch' / 'cleared-without-invoice' / 'reward-amount-mismatch' / 'unapproved-tariff-change'` | ● |
-| `objective` | `ControlObjective = '実在性' / '網羅性' / '正確性' / '承認・職務分掌' / '監査証跡' / '期間帰属'` | ● |
-| `kind` | `ControlKind = 'preventive' / 'detective'` | ● |
-| `label` | `string` | ● |
-| `description` | `string` | ● |
-| `path` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `code` |  | `ControlExceptionCode = 'payment-without-result' / 'minus-without-work' / 'result-without-invoice' / 'invoice-mismatch' / 'cleared-without-invoice' / 'reward-amount-mismatch' / 'unapproved-tariff-change'` | ● |  |
+| `objective` |  | `ControlObjective = '実在性' / '網羅性' / '正確性' / '承認・職務分掌' / '監査証跡' / '期間帰属'` | ● |  |
+| `kind` |  | `ControlKind = 'preventive' / 'detective'` | ● |  |
+| `label` |  | `string` | ● |  |
+| `description` |  | `string` | ● |  |
+| `path` |  | `string` | ● |  |
 
 ### DataCheckAssignment
 
@@ -169,13 +169,13 @@
 | 상태 저장소 | `useBizDataCheckStore` (localStorage: `biz-data-check`) |
 | 피참조 | [ClosingExceptionsInput](05-billing.md#closingexceptionsinput) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `status` | `DataCheckStatus = 'open' / 'in-progress' / 'resolved'` | ● |
-| `assignee` | `string` |  |
-| `dueDate` | `string` |  |
-| `note` | `string` |  |
-| `updatedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `status` | 対応状態 | `DataCheckStatus = 'open' / 'in-progress' / 'resolved'` | ● | 화면 `biz-data-check.ts` |
+| `assignee` | 担当 | `string` |  | 화면 `biz-data-check.ts` |
+| `dueDate` | 期限 | `string` |  | 화면 `biz-data-check.ts` |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
+| `updatedAt` |  | `string` | ● |  |
 
 ### DataCheckCsvRow
 
@@ -185,15 +185,15 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `DATA_CHECK_CSV_COLUMNS` (7건) @ `lib/biz-data-check.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `errorCode` | `string` | ● |
-| `tableName` | `string` | ● |
-| `message` | `string` | ● |
-| `count` | `number` | ● |
-| `status` | `string` | ● |
-| `assignee` | `string` | ● |
-| `dueDate` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `errorCode` | エラーコード | `string` | ● | 화면 `biz-data-check.ts` |
+| `tableName` | テーブル名 | `string` | ● | 화면 `biz-data-check.ts` |
+| `message` | エラー内容 | `string` | ● | 화면 `biz-data-check.ts` |
+| `count` | 件数 | `number` | ● | 화면 `biz-data-check.ts` |
+| `status` | 対応状態 | `string` | ● | 화면 `biz-data-check.ts` |
+| `assignee` | 担当 | `string` | ● | 화면 `biz-data-check.ts` |
+| `dueDate` | 期限 | `string` | ● | 화면 `biz-data-check.ts` |
 
 ### DataDeletionRecord
 
@@ -204,17 +204,17 @@
 | 상태 저장소 | `useDataDeletionStore` (localStorage: `biz-data-deletions`) |
 | 피참조 | [AuditSources](#auditsources) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `scope` | `DataDeletionScope = 'member' / 'corporate'` | ● |
-| `key` | `string` | ● |
-| `memberNos` | `string[]` | ● |
-| `before` | `DataDeletionCounts` | ● |
-| `after` | `DataDeletionCounts` | ● |
-| `reason` | `string` | ● |
-| `at` | `string` | ● |
-| `by` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `scope` |  | `DataDeletionScope = 'member' / 'corporate'` | ● |  |
+| `key` |  | `string` | ● |  |
+| `memberNos` |  | `string[]` | ● |  |
+| `before` |  | `DataDeletionCounts` | ● |  |
+| `after` |  | `DataDeletionCounts` | ● |  |
+| `reason` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
 
 ### DataDeletionReportRow
 
@@ -224,12 +224,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `DATA_DELETION_CSV_COLUMNS` (4건) @ `lib/data-deletion.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `category` | `DataDeletionCategory` | ● |
-| `before` | `number` | ● |
-| `after` | `number` | ● |
-| `deleted` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `category` | 区分 | `DataDeletionCategory` | ● | 화면 `data-deletion.ts` |
+| `before` | 削除前の件数 | `number` | ● | 화면 `data-deletion.ts` |
+| `after` | 削除後の件数 | `number` | ● | 화면 `data-deletion.ts` |
+| `deleted` | 削除した件数 | `number` | ● | 화면 `data-deletion.ts` |
 
 ### DocPage
 
@@ -239,12 +239,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `ALL_DOC_PAGES` (0건) @ `tier/app/export-pages.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `path` | `string` | ● |
-| `title` | `string` | ● |
-| `Component` | `ComponentType` | ● |
-| `archived` | `boolean` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `path` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `Component` |  | `ComponentType` | ● |  |
+| `archived` |  | `boolean` |  |  |
 
 ### DocsArchiveSection
 
@@ -255,11 +255,11 @@
 | 목업 데이터 | `TIER_ARCHIVE_SECTIONS` (0건) @ `tier/app/nav.ts` |
 | 참조 엔티티 | [DocsArchiveRow](#docsarchiverow) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `title` | `string` | ● |
-| `rows` | `DocsArchiveRow[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `rows` |  | `DocsArchiveRow[]` | ● |  |
 
 ### DocsNavGroup
 
@@ -270,12 +270,12 @@
 | 목업 데이터 | `DOCS_NAV` (0건) @ `tier/app/nav.ts` |
 | 참조 엔티티 | [DocsNavItem](#docsnavitem) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `title` | `string` | ● |
-| `desc` | `string` |  |
-| `items` | `DocsNavItem[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `desc` |  | `string` |  |  |
+| `items` |  | `DocsNavItem[]` | ● |  |
 
 ### ExtractRequestRecord
 
@@ -286,17 +286,17 @@
 | 상태 저장소 | `useBizSavedViewsStore` (localStorage: `biz-saved-views`) |
 | 피참조 | [AuditSources](#auditsources) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `requestedBy` | `string` | ● |
-| `purpose` | `string` | ● |
-| `condition` | `string` | ● |
-| `frequency` | `ExtractRequestFrequency = 'routine' / 'adhoc'` | ● |
-| `desiredOn` | `string` | ● |
-| `by` | `string` | ● |
-| `at` | `string` | ● |
-| `withdrawn` | `{ at: string; by: string }` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `requestedBy` | 依頼者 | `string` | ● | DB 사전 `requested_by` |
+| `purpose` | 関係種別 | `string` | ● | DB 사전 `purpose` |
+| `condition` | 適用条件 | `string` | ● | DB 사전 `condition` |
+| `frequency` |  | `ExtractRequestFrequency = 'routine' / 'adhoc'` | ● |  |
+| `desiredOn` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
+| `withdrawn` |  | `{ at: string; by: string }` |  |  |
 
 ### ForbiddenTerm
 
@@ -306,10 +306,10 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `MEMBER_FORBIDDEN_TERMS` (6건) @ `lib/member-app-terms.ts`<br>`PORTAL_FORBIDDEN_TERMS` (16건) @ `lib/portal-terms.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `term` | `string` | ● |
-| `pattern` | `RegExp` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `term` |  | `string` | ● |  |
+| `pattern` |  | `RegExp` | ● |  |
 
 ### IntegrationJobRow
 
@@ -320,10 +320,10 @@
 | 차기 DB 후보 (추정) | `integration_jobs` — 일치 컬럼: status |
 | 피참조 | [IntegrationJob](#integrationjob) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`integration_jobs`) |
-|---|---|:-:|---|
-| `status` | `IntegrationJobRowStatus = 'imported' / 'duplicate' / 'failed'` | ● | 状態 |
-| `reason` | `string` |  |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `status` | 状態 | `IntegrationJobRowStatus = 'imported' / 'duplicate' / 'failed'` | ● | DB `integration_jobs.status` |
+| `reason` |  | `string` |  |  |
 
 ### SavedViewRecord
 
@@ -333,11 +333,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 상태 저장소 | `useBizSavedViewsStore` (localStorage: `biz-saved-views`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `purpose` | `string` | ● |
-| `savedBy` | `string` | ● |
-| `savedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `purpose` | 関係種別 | `string` | ● | DB 사전 `purpose` |
+| `savedBy` |  | `string` | ● |  |
+| `savedAt` |  | `string` | ● |  |
 
 ## 기타 타입 (뷰 모델·계산 결과·입력 폼 등)
 

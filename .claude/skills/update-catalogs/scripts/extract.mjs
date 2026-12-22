@@ -198,5 +198,114 @@ for (const e of entities) {
   e.dbCandidates = cands.slice(0, 3);
 }
 
+// ---- logical names (論理名) for entity fields
+// The mockup source carries no comments, so logical names are resolved from, in order:
+//  glossary (field-glossary.json, manual) > DB candidate table column comment > screen label maps
+//  used with the entity > DB column-comment dictionary (dominant meaning only) > screen label agreed by 2+ label maps. Unresolved fields stay blank.
+const HAS_JA = /[ぁ-んァ-ヶ一-龠ー々]/;
+const cleanLogical = (s) => s.replace(/\s*\[[^\]]*\]\s*/g, '').replace(/（要確認）/g, '').trim();
+const KEYISH = new Set(['key', 'field', 'accessor', 'accessorKey', 'dataIndex', 'id', 'name', 'column', 'prop', 'col']);
+const LABELISH = ['label', 'header', 'headerName', 'title', 'text', 'name'];
+const strVal = (n) => n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) ? n.text : null;
+const propName = (p) => p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : null;
+// a label: short Japanese noun phrase, no digits or sentence punctuation (filters out sample data values)
+const isLabel = (v) => !!v && HAS_JA.test(v) && v.length <= 24 && !/[0-9０-９。！？!?]/.test(v);
+const labelMaps = []; // { file, text, map: Map(key -> label) }
+for (const file of allFiles) {
+  const code = fs.readFileSync(file, 'utf8');
+  if (!HAS_JA.test(code)) continue;
+  const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const visit = (n) => {
+    if (ts.isObjectLiteralExpression(n)) {
+      // { clientName: '会員名', ... } or { clientName: { label: '会員名' }, ... }
+      const props = n.properties.filter(ts.isPropertyAssignment);
+      const map = new Map();
+      for (const p of props) {
+        const k = propName(p); if (!k || !/^[A-Za-z_]\w*$/.test(k)) continue;
+        let v = strVal(p.initializer);
+        if (!v && ts.isObjectLiteralExpression(p.initializer)) {
+          for (const lk of ['label', 'header', 'headerName', 'title']) { const q = p.initializer.properties.find((x) => ts.isPropertyAssignment(x) && propName(x) === lk); if (q && strVal(q.initializer)) { v = strVal(q.initializer); break; } }
+        }
+        if (isLabel(v)) map.set(k, v);
+      }
+      // a label map is homogeneous (every entry is a label) and is not a data row inside an array
+      if (map.size >= 3 && map.size === n.properties.length && !ts.isArrayLiteralExpression(n.parent) && !LABELISH.some((l) => map.has(l))) labelMaps.push({ file: rel(file), text: code, map });
+    }
+    if (ts.isArrayLiteralExpression(n)) {
+      // [{ key: 'clientName', label: '会員名' }, ...]
+      const map = new Map();
+      for (const el of n.elements) {
+        if (!ts.isObjectLiteralExpression(el)) continue;
+        const ps = el.properties.filter(ts.isPropertyAssignment);
+        const kp = ps.find((p) => KEYISH.has(propName(p)) && /^[A-Za-z_]\w*$/.test(strVal(p.initializer) || ''));
+        if (!kp) continue;
+        const lp = LABELISH.map((l) => ps.find((p) => p !== kp && propName(p) === l)).find((p) => p && HAS_JA.test(strVal(p.initializer) || ''));
+        if (lp && isLabel(strVal(lp.initializer))) map.set(strVal(kp.initializer), strVal(lp.initializer));
+      }
+      if (map.size >= 2) labelMaps.push({ file: rel(file), text: code, map });
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+}
+// DB column-comment dictionary: column -> Map(logical -> count)
+// global screen labels: field key -> Map(label -> number of label maps using it)
+const uiGlobal = new Map();
+for (const lm of labelMaps) for (const [k, v] of lm.map) { if (!uiGlobal.has(k)) uiGlobal.set(k, new Map()); const m = uiGlobal.get(k); m.set(v, (m.get(v) || 0) + 1); }
+const dbDict = new Map();
+for (const [, info] of Object.entries(tables)) for (const [col, lg] of Object.entries(info.logical)) {
+  const v = cleanLogical(lg); if (!v) continue;
+  if (!dbDict.has(col)) dbDict.set(col, new Map());
+  const m = dbDict.get(col); m.set(v, (m.get(v) || 0) + 1);
+}
+const dominant = (m, minShare) => {
+  if (!m) return null;
+  const arr = [...m.entries()].sort((a, b) => b[1] - a[1]);
+  const total = arr.reduce((s, x) => s + x[1], 0);
+  return arr[0][1] / total >= minShare ? arr[0][0] : null;
+};
+const GLOSSARY_FILE = new URL('../field-glossary.json', import.meta.url);
+const glossary = fs.existsSync(GLOSSARY_FILE) ? JSON.parse(fs.readFileSync(GLOSSARY_FILE, 'utf8')) : {};
+const gEntity = glossary.entities || {}; const gFields = glossary.fields || {};
+const logicalStats = { fields: 0, resolved: 0, bySource: {} };
+for (const e of entities) {
+  const fieldNames = new Set(e.fields.filter((f) => !f.isFunction).map((f) => f.name));
+  const nameRe = new RegExp(`\\b${e.name}\\b`);
+  // label maps used with this entity: enough overlap with its fields, and same file mentions the entity (or strong overlap)
+  const maps = labelMaps.map((lm) => {
+    const ov = [...lm.map.keys()].filter((k) => fieldNames.has(k)).length;
+    return { lm, ov, ratio: ov / lm.map.size };
+  }).filter((x) => x.ov >= 2 && x.ratio >= 0.4 && (nameRe.test(x.lm.text) || (x.ov >= 3 && x.ratio >= 0.6)))
+    .sort((a, b) => b.ov - a.ov || b.ratio - a.ratio);
+  const top = e.dbCandidates[0];
+  for (const f of e.fields) {
+    if (f.isFunction || f.name === '[index]') continue;
+    logicalStats.fields++;
+    const s = snake(f.name);
+    let name = null; let source = null;
+    const ge = gEntity[e.name]?.[f.name];
+    if (ge) { name = ge; source = 'glossary'; }
+    else if (top && tables[top.table].logical[s]) { name = cleanLogical(tables[top.table].logical[s]); source = `db:${top.table}.${s}`; }
+    else {
+      const hit = maps.find((x) => x.lm.map.has(f.name));
+      if (hit) { name = hit.lm.map.get(f.name); source = `screen:${hit.lm.file}`; }
+      else if (gFields[f.name]) { name = gFields[f.name]; source = 'glossary'; }
+      else {
+        const d = dbDict.get(s);
+        const total = d ? [...d.values()].reduce((a, b) => a + b, 0) : 0;
+        const dv = dominant(d, total >= 3 ? 0.6 : 1);
+        if (dv && !(GENERIC.has(s) && total < 3)) { name = dv; source = `dbdict:${s}`; }
+        else {
+          // consensus only: one label, used by 2+ separate label maps
+          const u = uiGlobal.get(f.name);
+          if (u && u.size === 1 && [...u.values()][0] >= 2 && !GENERIC.has(s)) { name = [...u.keys()][0]; source = 'screen:*'; }
+        }
+      }
+    }
+    if (name) { f.logicalName = name; f.logicalSource = source; logicalStats.resolved++; const k = source.split(':')[0]; logicalStats.bySource[k] = (logicalStats.bySource[k] || 0) + 1; }
+  }
+}
+console.log('logical names', logicalStats);
+
 fs.writeFileSync(OUT, JSON.stringify({ generatedFrom: 'poppins-code-and-docs/frontend/src', counts: { files: dataFiles.length, entities: entities.length, enums: enums.length, aliases: aliases.length, datasets: datasets.length, stores: stores.length, tables: Object.keys(tables).length }, entities, enums, aliases, datasets, stores, tables }, null, 1));
 console.log({ files: dataFiles.length, entities: entities.length, enums: enums.length, aliases: aliases.length, datasets: datasets.length, stores: stores.length, tables: Object.keys(tables).length });

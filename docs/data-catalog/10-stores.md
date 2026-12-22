@@ -1,6 +1,6 @@
 # 상태 저장소 (Zustand store)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 목업은 서버 대신 Zustand store에 데이터를 들고 있으며, 일부는 브라우저 저장소에 영속화합니다. 차기 시스템에서 API·DB로 옮겨야 할 "쓰기 데이터"의 후보 목록으로 읽을 수 있습니다.
 

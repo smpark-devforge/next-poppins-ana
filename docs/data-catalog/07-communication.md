@@ -1,6 +1,6 @@
 # 커뮤니케이션·콘텐츠 (お知らせ/連絡/お礼)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 공지·연락·문의·고객의 소리·감사 메시지·다이렉트 메시지·재해 연락·서류·미디어를 다룹니다.
 
@@ -50,14 +50,14 @@
 | 상태 저장소 | `useFollowupConversationStore` (sessionStorage: `followup-conversations`) |
 | 참조 엔티티 | [FollowupMessage](#followupmessage) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `caseId` | `string` | ● |
-| `audience` | `'family' \| 'nanny'` | ● |
-| `recipient` | `string` | ● |
-| `subject` | `string` | ● |
-| `messages` | `FollowupMessage[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `caseId` | イレギュラー案件ID | `string` | ● | DB 사전 `case_id` |
+| `audience` | 公開先区分 | `'family' \| 'nanny'` | ● | DB 사전 `audience` |
+| `recipient` |  | `string` | ● |  |
+| `subject` | 対象区分 | `string` | ● | DB 사전 `subject` |
+| `messages` |  | `FollowupMessage[]` | ● |  |
 
 ### Inquiry
 
@@ -70,27 +70,27 @@
 | 피참조 | [InteractionSources](01-member.md#interactionsources), [MyInquiries](08-dashboard.md#myinquiries) |
 | ID 참조 (추정) | `clientId` → [AdminClient](03-order.md#adminclient).id<br>`mbrno` → [CooSysClient](03-order.md#coosysclient).mbrno<br>`odrno` → [CooSysOrder](03-order.md#coosysorder).odrno |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id | `string` |  |
-| `messages` | `{ from: "member" \| "coordinator"; text: string; at: string }[]` |  |
-| `id` | `string` | ● |
-| `receivedAt` | `string` | ● |
-| `source` | `InquirySource = 'CTI(電話)' / 'メール' / 'WEB' / 'アプリ' / 'LINE'` | ● |
-| `fromType` | `'member' \| 'staff'` | ● |
-| `fromName` | `string` | ● |
-| `fromId` | `string` |  |
-| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno | `string` |  |
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` |  |
-| `category` | `InquiryCategory = '料金' / '利用方法' / 'オーダー変更' / '支払い' / 'クレーム' / '退会希望' / '研修' / 'その他'` | ● |
-| `content` | `string` | ● |
-| `status` | `InquiryStatus = 'open' / 'in_progress' / 'transferred' / 'resolved' / 'closed'` | ● |
-| `assignedTo` | `string` |  |
-| `ctiCallDurationSec` | `number` |  |
-| `resolvedAt` | `string` |  |
-| `hasTransfer` | `boolean` | ● |
-| `note` | `string` |  |
-| `history` | `string[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `clientId` 🔗 [AdminClient](03-order.md#adminclient).id |  | `string` |  |  |
+| `messages` |  | `{ from: "member" \| "coordinator"; text: string; at: string }[]` |  |  |
+| `id` |  | `string` | ● |  |
+| `receivedAt` |  | `string` | ● |  |
+| `source` |  | `InquirySource = 'CTI(電話)' / 'メール' / 'WEB' / 'アプリ' / 'LINE'` | ● |  |
+| `fromType` |  | `'member' \| 'staff'` | ● |  |
+| `fromName` |  | `string` | ● |  |
+| `fromId` |  | `string` |  |  |
+| `mbrno` 🔗 [CooSysClient](03-order.md#coosysclient).mbrno |  | `string` |  |  |
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` |  |  |
+| `category` |  | `InquiryCategory = '料金' / '利用方法' / 'オーダー変更' / '支払い' / 'クレーム' / '退会希望' / '研修' / 'その他'` | ● |  |
+| `content` |  | `string` | ● |  |
+| `status` | 状態 | `InquiryStatus = 'open' / 'in_progress' / 'transferred' / 'resolved' / 'closed'` | ● | DB 사전 `status` |
+| `assignedTo` |  | `string` |  |  |
+| `ctiCallDurationSec` |  | `number` |  |  |
+| `resolvedAt` | 解消日時 | `string` |  | DB 사전 `resolved_at` |
+| `hasTransfer` |  | `boolean` | ● |  |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
+| `history` |  | `string[]` | ● |  |
 
 ### FeedbackCase
 
@@ -103,23 +103,23 @@
 | 참조 엔티티 | [FeedbackSource](#feedbacksource) |
 | 피참조 | [FollowupUpdate](#followupupdate), [FollowupRefinement](#followuprefinement) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`feedback_cases`) |
-|---|---|:-:|---|
-| `demo` | `boolean` |  |  |
-| `id` | `string` | ● |  |
-| `publicId` | `string` | ● |  |
-| `source` | `FeedbackSource` | ● |  |
-| `at` | `string` | ● |  |
-| `status` | `'new' \| 'active' \| 'closed'` | ● | 状態 |
-| `owner` | `string` | ● |  |
-| `due` | `string` | ● |  |
-| `priority` | `FeedbackPriority = 'unassessed' / 'standard' / 'priority' / 'immediate'` |  | 優先度区分 |
-| `acceptedAt` | `string` |  |  |
-| `nextAction` | `string` |  |  |
-| `waitingFor` | `FeedbackWaitingFor = 'none' / 'family' / 'nanny' / 'internal'` |  | 待ち先区分 |
-| `intakeChannel` | `FeedbackIntakeChannel = 'phone' / 'email' / 'line' / 'staff' / 'other'` |  |  |
-| `intakeKind` | `FeedbackIntakeKind = 'concern' / 'praise' / 'general'` |  |  |
-| `history` | `{ at: string; actor: string; kind: string; note: string }[]` | ● |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `demo` |  | `boolean` |  |  |
+| `id` |  | `string` | ● |  |
+| `publicId` |  | `string` | ● |  |
+| `source` |  | `FeedbackSource` | ● |  |
+| `at` |  | `string` | ● |  |
+| `status` | 状態 | `'new' \| 'active' \| 'closed'` | ● | DB `feedback_cases.status` |
+| `owner` |  | `string` | ● |  |
+| `due` |  | `string` | ● |  |
+| `priority` | 優先度区分 | `FeedbackPriority = 'unassessed' / 'standard' / 'priority' / 'immediate'` |  | DB `feedback_cases.priority` |
+| `acceptedAt` |  | `string` |  |  |
+| `nextAction` |  | `string` |  |  |
+| `waitingFor` | 待ち先区分 | `FeedbackWaitingFor = 'none' / 'family' / 'nanny' / 'internal'` |  | DB `feedback_cases.waiting_for` |
+| `intakeChannel` |  | `FeedbackIntakeChannel = 'phone' / 'email' / 'line' / 'staff' / 'other'` |  |  |
+| `intakeKind` |  | `FeedbackIntakeKind = 'concern' / 'praise' / 'general'` |  |  |
+| `history` |  | `{ at: string; actor: string; kind: string; note: string }[]` | ● |  |
 
 ### MediaRecord
 
@@ -132,25 +132,25 @@
 | 참조 엔티티 | [MediaVisibility](#mediavisibility) |
 | ID 참조 (추정) | `odrno` → [CooSysOrder](03-order.md#coosysorder).odrno<br>`visitId` → [VisitRecord](01-member.md#visitrecord).id<br>`nannyUid` → [CooSysNanny](03-order.md#coosysnanny).employeeUid |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `kind` | `MediaKind = 'care-report' / 'direct' / 'letter' / 'resource' / 'profile' / 'receipt'` | ● |
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` |  |
-| `visitId` 🔗 [VisitRecord](01-member.md#visitrecord).id | `string` |  |
-| `memberNo` | `string` |  |
-| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid | `number` |  |
-| `blobRef` | `string` | ● |
-| `title` | `string` |  |
-| `createdAt` | `string` | ● |
-| `createdBy` | `MediaCreatedBy = 'member' / 'nanny' / 'cdn'` | ● |
-| `visibility` | `MediaVisibility` | ● |
-| `retentionUntil` | `string \| null` | ● |
-| `deletedAt` | `string` |  |
-| `deleteReason` | `string` |  |
-| `deletedBy` | `string` |  |
-| `publishedAt` | `string` |  |
-| `publishedBy` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `kind` |  | `MediaKind = 'care-report' / 'direct' / 'letter' / 'resource' / 'profile' / 'receipt'` | ● |  |
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` |  |  |
+| `visitId` 🔗 [VisitRecord](01-member.md#visitrecord).id |  | `string` |  |  |
+| `memberNo` | 会員番号 | `string` |  | DB 사전 `member_no` |
+| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid |  | `number` |  |  |
+| `blobRef` |  | `string` | ● |  |
+| `title` |  | `string` |  |  |
+| `createdAt` | 作成日時 | `string` | ● | DB 사전 `created_at` |
+| `createdBy` | 作成者 | `MediaCreatedBy = 'member' / 'nanny' / 'cdn'` | ● | DB 사전 `created_by` |
+| `visibility` |  | `MediaVisibility` | ● |  |
+| `retentionUntil` | 保持期限日 | `string \| null` | ● | DB 사전 `retention_until` |
+| `deletedAt` | 削除日時 | `string` |  | DB 사전 `deleted_at` |
+| `deleteReason` |  | `string` |  |  |
+| `deletedBy` |  | `string` |  |  |
+| `publishedAt` | 公開日時 | `string` |  | DB 사전 `published_at` |
+| `publishedBy` | 公開者 | `string` |  | DB 사전 `published_by` |
 
 ### NoticeAttachment
 
@@ -160,12 +160,12 @@
 | 사용 화면(앱) | 코디네이트, 내니 — UI 파일 2개, 데이터 계층 참조 3개 |
 | 피참조 | [NannyNotice](#nannynotice), [CompanyNews](02-nanny.md#companynews), [PostedNotice](#postednotice), [StaffNoticeReading](#staffnoticereading) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `name` | `string` | ● |
-| `mimeType` | `string` | ● |
-| `size` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
+| `mimeType` | MIME種別 | `string` | ● | DB 사전 `mime_type` |
+| `size` |  | `number` | ● |  |
 
 ### PostedNotice
 
@@ -176,23 +176,23 @@
 | 상태 저장소 | `useNoticeStore` (localStorage: `notice-posting`) |
 | 참조 엔티티 | [NoticeAttachment](#noticeattachment) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `important` | `boolean` |  |
-| `id` | `string` | ● |
-| `audience` | `NoticeAudience = 'nanny' / 'member' / 'both'` | ● |
-| `title` | `string` | ● |
-| `body` | `string` | ● |
-| `startDate` | `string` | ● |
-| `endDate` | `string` | ● |
-| `status` | `NoticeStatus = 'draft' / 'requested' / 'published'` | ● |
-| `postedBy` | `string` | ● |
-| `postedAt` | `string` | ● |
-| `publishedBy` | `string` |  |
-| `publishedAt` | `string` |  |
-| `category` | `string` |  |
-| `staffAudience` | `StaffAudience = '全スタッフ' / 'コーディネータ' / 'ナニー'` |  |
-| `attachments` | `NoticeAttachment[]` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `important` |  | `boolean` |  |  |
+| `id` |  | `string` | ● |  |
+| `audience` | 公開先区分 | `NoticeAudience = 'nanny' / 'member' / 'both'` | ● | DB 사전 `audience` |
+| `title` |  | `string` | ● |  |
+| `body` | 本文 | `string` | ● | DB 사전 `body` |
+| `startDate` |  | `string` | ● |  |
+| `endDate` |  | `string` | ● |  |
+| `status` | 状態 | `NoticeStatus = 'draft' / 'requested' / 'published'` | ● | DB 사전 `status` |
+| `postedBy` |  | `string` | ● |  |
+| `postedAt` | 計上日時 | `string` | ● | DB 사전 `posted_at` |
+| `publishedBy` | 公開者 | `string` |  | DB 사전 `published_by` |
+| `publishedAt` | 公開日時 | `string` |  | DB 사전 `published_at` |
+| `category` |  | `string` |  |  |
+| `staffAudience` |  | `StaffAudience = '全スタッフ' / 'コーディネータ' / 'ナニー'` |  |  |
+| `attachments` |  | `NoticeAttachment[]` |  |  |
 
 ### ThanksMessage
 
@@ -206,20 +206,20 @@
 | 참조 엔티티 | [ThanksSender](#thankssender) |
 | ID 참조 (추정) | `recipientNannyId` → [AdminNanny](03-order.md#adminnanny).id<br>`templateId` → [ThanksTemplate](#thankstemplate).id |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`thanks_messages`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `sender` | `ThanksSender` | ● |  |
-| `recipientNannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id | `string` | ● |  |
-| `recipientNannyName` | `string` | ● |  |
-| `message` | `string` | ● |  |
-| `templateId` 🔗 [ThanksTemplate](#thankstemplate).id | `string` |  |  |
-| `emoji` | `string` |  | 絵文字 |
-| `relatedJobId` | `string` |  |  |
-| `relatedClientName` | `string` |  |  |
-| `relatedDate` | `string` |  |  |
-| `createdAt` | `string` | ● | 作成日時 |
-| `isRead` | `boolean` | ● |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `sender` |  | `ThanksSender` | ● |  |
+| `recipientNannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id |  | `string` | ● |  |
+| `recipientNannyName` |  | `string` | ● |  |
+| `message` |  | `string` | ● |  |
+| `templateId` 🔗 [ThanksTemplate](#thankstemplate).id |  | `string` |  |  |
+| `emoji` | 絵文字 | `string` |  | DB `thanks_messages.emoji` |
+| `relatedJobId` |  | `string` |  |  |
+| `relatedClientName` |  | `string` |  |  |
+| `relatedDate` |  | `string` |  |  |
+| `createdAt` | 作成日時 | `string` | ● | DB `thanks_messages.created_at` |
+| `isRead` |  | `boolean` | ● |  |
 
 ### ConsultationCriteria
 
@@ -230,18 +230,18 @@
 | 목업 데이터 | `EMPTY_CRITERIA` (10건) @ `lib/consultation-search.ts` |
 | 피참조 | [ConsultationDraft](#consultationdraft) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `date` | `string` | ● |
-| `endDate` | `string` | ● |
-| `start` | `string` | ● |
-| `end` | `string` | ● |
-| `station` | `string` | ● |
-| `months` | `string` | ● |
-| `qualification` | `string` | ● |
-| `newborn` | `Preference = 'off' / 'required' / 'preferred'` | ● |
-| `tokyoBs` | `Preference = 'off' / 'required' / 'preferred'` | ● |
-| `night` | `Preference = 'off' / 'required' / 'preferred'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `date` |  | `string` | ● |  |
+| `endDate` |  | `string` | ● |  |
+| `start` |  | `string` | ● |  |
+| `end` |  | `string` | ● |  |
+| `station` |  | `string` | ● |  |
+| `months` |  | `string` | ● |  |
+| `qualification` |  | `string` | ● |  |
+| `newborn` |  | `Preference = 'off' / 'required' / 'preferred'` | ● |  |
+| `tokyoBs` |  | `Preference = 'off' / 'required' / 'preferred'` | ● |  |
+| `night` |  | `Preference = 'off' / 'required' / 'preferred'` | ● |  |
 
 ### ContactTemplate
 
@@ -251,13 +251,13 @@
 | 사용 화면(앱) | 업무관리 — UI 파일 1개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `CONTACT_TEMPLATES` (13건) @ `lib/customer-contact.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `label` | `string` | ● |
-| `purpose` | `ContactPurpose` | ● |
-| `subject` | `string` | ● |
-| `body` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `purpose` | 関係種別 | `ContactPurpose` | ● | DB 사전 `purpose` |
+| `subject` | 対象区分 | `string` | ● | DB 사전 `subject` |
+| `body` | 本文 | `string` | ● | DB 사전 `body` |
 
 ### FeedbackInput
 
@@ -267,13 +267,13 @@
 | 사용 화면(앱) | 사용자 — UI 파일 1개, 데이터 계층 참조 1개 |
 | 상태 저장소 | `useCustomerFeedbackStore` (sessionStorage: `customer-feedback-intake`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `positive` | `string` | ● |
-| `concern` | `string` | ● |
-| `rating` | `number` |  |
-| `contact` | `boolean` | ● |
-| `sharePraise` | `boolean` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `positive` | ポジティブ | `string` | ● | 화면 라벨(공통) |
+| `concern` |  | `string` | ● |  |
+| `rating` | ナニー評価区分 | `number` |  | DB 사전 `rating` |
+| `contact` |  | `boolean` | ● |  |
+| `sharePraise` |  | `boolean` | ● |  |
 
 ### LwMessage
 
@@ -283,12 +283,12 @@
 | 사용 화면(앱) | 코디네이트 — UI 파일 1개, 데이터 계층 참조 3개 |
 | 피참조 | [LwTalk](#lwtalk) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `sender` | `'client' \| 'concierge'` | ● |
-| `text` | `string` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `sender` |  | `'client' \| 'concierge'` | ● |  |
+| `text` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### NannyEvent
 
@@ -299,30 +299,30 @@
 | 목업 데이터 | `mockEvents` @ `lib/mock-data-events.ts` |
 | 차기 DB 후보 (추정) | `worker_events` — 일치 컬럼: title, category, format, start_time, end_time, capacity, description, presenter_role, is_mandatory, signup_deadline, highlights, status |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`worker_events`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `title` | `string` | ● | 題名 |
-| `category` | `EventCategory = 'training' / 'social' / 'award' / 'seminar'` | ● | イベント分類区分 [仮置き] |
-| `format` | `EventFormat = 'online' / 'offline' / 'hybrid'` | ● | 開催形式区分 |
-| `date` | `string` | ● |  |
-| `startTime` | `string` | ● | 開始時刻 |
-| `endTime` | `string` | ● | 終了時刻 |
-| `location` | `string` | ● |  |
-| `capacity` | `number` | ● | 定員数 [仮置き] |
-| `currentParticipants` | `number` | ● |  |
-| `description` | `string` | ● | 案内文 |
-| `presenter` | `string` |  |  |
-| `presenterRole` | `string` |  | 講師肩書 |
-| `tags` | `string[]` | ● |  |
-| `relatedSkills` | `string[]` |  |  |
-| `isMandatory` | `boolean` | ● | 必修フラグ |
-| `signupDeadline` | `string` |  | 申込締切日 |
-| `highlights` | `string[]` |  | 当日要点 |
-| `audience` | `string` |  |  |
-| `participationFee` | `string` |  |  |
-| `travelExpense` | `string` |  |  |
-| `status` | `EventStatus = 'upcoming' / 'today' / 'past'` | ● | 状態 [仮置き] |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `title` | 題名 | `string` | ● | DB `worker_events.title` |
+| `category` | イベント分類区分 | `EventCategory = 'training' / 'social' / 'award' / 'seminar'` | ● | DB `worker_events.category` |
+| `format` | 開催形式区分 | `EventFormat = 'online' / 'offline' / 'hybrid'` | ● | DB `worker_events.format` |
+| `date` |  | `string` | ● |  |
+| `startTime` | 開始時刻 | `string` | ● | DB `worker_events.start_time` |
+| `endTime` | 終了時刻 | `string` | ● | DB `worker_events.end_time` |
+| `location` |  | `string` | ● |  |
+| `capacity` | 定員数 | `number` | ● | DB `worker_events.capacity` |
+| `currentParticipants` |  | `number` | ● |  |
+| `description` | 案内文 | `string` | ● | DB `worker_events.description` |
+| `presenter` |  | `string` |  |  |
+| `presenterRole` | 講師肩書 | `string` |  | DB `worker_events.presenter_role` |
+| `tags` |  | `string[]` | ● |  |
+| `relatedSkills` |  | `string[]` |  |  |
+| `isMandatory` | 必修フラグ | `boolean` | ● | DB `worker_events.is_mandatory` |
+| `signupDeadline` | 申込締切日 | `string` |  | DB `worker_events.signup_deadline` |
+| `highlights` | 当日要点 | `string[]` |  | DB `worker_events.highlights` |
+| `audience` | 対象 | `string` |  | 화면 `mock-data-events.ts` |
+| `participationFee` | 参加費 | `string` |  | 화면 `mock-data-events.ts` |
+| `travelExpense` | 交通費 | `string` |  | 화면 `mock-data-events.ts` |
+| `status` | 状態 | `EventStatus = 'upcoming' / 'today' / 'past'` | ● | DB `worker_events.status` |
 
 ### NannyNotice ⚠️동명 타입 있음
 
@@ -333,16 +333,16 @@
 | 목업 데이터 | `NANNY_NOTICES` (8건) @ `lib/mock-data-notices.ts`<br>`buildNannyNotices()` @ `lib/nanny-app-notice.ts` |
 | 참조 엔티티 | [NoticeAttachment](#noticeattachment) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `important` | `boolean` |  |
-| `id` | `string` | ● |
-| `category` | `NoticeCategory = 'クーポン' / '研修' / 'インセンティブ' / '説明会' / 'お知らせ'` | ● |
-| `title` | `string` | ● |
-| `body` | `string` | ● |
-| `publishedAt` | `string` | ● |
-| `trainingReminderCourseId` | `string` |  |
-| `attachments` | `NoticeAttachment[]` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `important` |  | `boolean` |  |  |
+| `id` |  | `string` | ● |  |
+| `category` |  | `NoticeCategory = 'クーポン' / '研修' / 'インセンティブ' / '説明会' / 'お知らせ'` | ● |  |
+| `title` |  | `string` | ● |  |
+| `body` | 本文 | `string` | ● | DB 사전 `body` |
+| `publishedAt` | 公開日時 | `string` | ● | DB 사전 `published_at` |
+| `trainingReminderCourseId` |  | `string` |  |  |
+| `attachments` |  | `NoticeAttachment[]` |  |  |
 
 ### QaEntry
 
@@ -352,12 +352,12 @@
 | 사용 화면(앱) | 코디네이트 — UI 파일 1개, 데이터 계층 참조 0개 |
 | 상태 저장소 | `useLineWorksStore` (localStorage: `admin-line-works`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `q` | `string` | ● |
-| `answer` | `string \| null` | ● |
-| `sourceMessageIds` | `string[]` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `q` |  | `string` | ● |  |
+| `answer` |  | `string \| null` | ● |  |
+| `sourceMessageIds` |  | `string[]` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### ThanksSender
 
@@ -367,13 +367,13 @@
 | 사용 화면(앱) | 코디네이트 — UI 파일 1개, 데이터 계층 참조 1개 |
 | 피참조 | [ThanksMessage](#thanksmessage) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `type` | `ThanksSenderType = 'operator' / 'employee' / 'colleague' / 'member'` | ● |
-| `role` | `string` | ● |
-| `name` | `string` |  |
-| `branch` | `string` |  |
-| `senderId` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `type` |  | `ThanksSenderType = 'operator' / 'employee' / 'colleague' / 'member'` | ● |  |
+| `role` |  | `string` | ● |  |
+| `name` |  | `string` |  |  |
+| `branch` |  | `string` |  |  |
+| `senderId` |  | `string` |  |  |
 
 ### ContactNumber
 
@@ -383,11 +383,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `CONTACT_NUMBERS` (2건) @ `lib/contact-numbers.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `label` | `string` | ● |
-| `tel` | `string` | ● |
-| `hours` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `label` |  | `string` | ● |  |
+| `tel` |  | `string` | ● |  |
+| `hours` | 時間 | `string` | ● | 화면 라벨(공통) |
 
 ### ContactOverrides
 
@@ -397,11 +397,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 2개 |
 | 상태 저장소 | `useContactRecipientsStore` (localStorage: `contact-recipients`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `invoice` | `string` |  |
-| `receipt` | `string` |  |
-| `notice` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `invoice` | 請求書用 | `string` |  | 화면 `contact-recipients.ts` |
+| `receipt` | 領収書用 | `string` |  | 화면 `contact-recipients.ts` |
+| `notice` | 連絡・通知用 | `string` |  | 화면 `contact-recipients.ts` |
 
 ### ContactRecord
 
@@ -412,15 +412,15 @@
 | 상태 저장소 | `useContactLogStore` (localStorage: `biz-contact-log`) |
 | ID 참조 (추정) | `templateId` → [ThanksTemplate](#thankstemplate).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `templateId` 🔗 [ThanksTemplate](#thankstemplate).id | `string` |  |
-| `purpose` | `ContactPurpose` | ● |
-| `memberNo` | `string` |  |
-| `targetKey` | `string` |  |
-| `by` | `string` | ● |
-| `at` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `templateId` 🔗 [ThanksTemplate](#thankstemplate).id |  | `string` |  |  |
+| `purpose` | 関係種別 | `ContactPurpose` | ● | DB 사전 `purpose` |
+| `memberNo` | 会員番号 | `string` |  | DB 사전 `member_no` |
+| `targetKey` |  | `string` |  |  |
+| `by` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
 
 ### DisasterChat
 
@@ -431,12 +431,12 @@
 | 상태 저장소 | `useDisasterStore` (sessionStorage: `disaster-contact`) |
 | 참조 엔티티 | [DisasterChatMessage](#disasterchatmessage) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `role` | `DisasterRole = 'nanny' / 'member'` | ● |
-| `personId` | `string` | ● |
-| `name` | `string` |  |
-| `messages` | `DisasterChatMessage[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `role` |  | `DisasterRole = 'nanny' / 'member'` | ● |  |
+| `personId` | 人物ID | `string` | ● | DB 사전 `person_id` |
+| `name` |  | `string` |  |  |
+| `messages` |  | `DisasterChatMessage[]` | ● |  |
 
 ### DisasterCheckIn ⚠️동명 타입 있음
 
@@ -446,15 +446,15 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 상태 저장소 | `useDisasterStore` (sessionStorage: `disaster-contact`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `role` | `DisasterRole = 'nanny' / 'member'` | ● |
-| `personId` | `string` | ● |
-| `name` | `string` |  |
-| `status` | `string` | ● |
-| `note` | `string` | ● |
-| `at` | `string` | ● |
-| `channel` | `'app' \| 'phone'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `role` |  | `DisasterRole = 'nanny' / 'member'` | ● |  |
+| `personId` | 人物ID | `string` | ● | DB 사전 `person_id` |
+| `name` |  | `string` |  |  |
+| `status` | 状態 | `string` | ● | DB 사전 `status` |
+| `note` | 備考 | `string` | ● | DB 사전 `note` |
+| `at` |  | `string` | ● |  |
+| `channel` |  | `'app' \| 'phone'` | ● |  |
 
 ### DisasterEventRecord
 
@@ -464,13 +464,13 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 상태 저장소 | `useDisasterStore` (sessionStorage: `disaster-contact`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `kind` | `DisasterKind = 'real' / 'drill'` | ● |
-| `startedAt` | `string` | ● |
-| `startedBy` | `string` | ● |
-| `endedAt` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `kind` |  | `DisasterKind = 'real' / 'drill'` | ● |  |
+| `startedAt` | 開始日時 | `string` | ● | DB 사전 `started_at` |
+| `startedBy` |  | `string` | ● |  |
+| `endedAt` | 終了日時 | `string` |  | DB 사전 `ended_at` |
 
 ### DocumentActionRecord
 
@@ -481,14 +481,14 @@
 | 상태 저장소 | `useDocumentLogStore` (localStorage: `biz-document-log`) |
 | 피참조 | [AuditSources](09-system.md#auditsources) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `rowId` | `string` | ● |
-| `memberNo` | `string` | ● |
-| `kind` | `DocumentActionKind = 'fix-recipient' / 'resend-secondary' / 'switch-mypage'` | ● |
-| `by` | `string` | ● |
-| `at` | `string` | ● |
-| `detail` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `rowId` |  | `string` | ● |  |
+| `memberNo` | 会員番号 | `string` | ● | DB 사전 `member_no` |
+| `kind` |  | `DocumentActionKind = 'fix-recipient' / 'resend-secondary' / 'switch-mypage'` | ● |  |
+| `by` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
+| `detail` |  | `string` |  |  |
 
 ### IllustrationAsset
 
@@ -498,12 +498,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `ILLUSTRATIONS` (11건) @ `lib/illustrations.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `file` | `string` | ● |
-| `width` | `960` | ● |
-| `height` | `640` | ● |
-| `intent` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `file` |  | `string` | ● |  |
+| `width` |  | `960` | ● |  |
+| `height` |  | `640` | ● |  |
+| `intent` |  | `string` | ● |  |
 
 ### LwTalk
 
@@ -515,13 +515,13 @@
 | 참조 엔티티 | [LwMessage](#lwmessage) |
 | 피참조 | [InteractionSources](01-member.md#interactionsources) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `talkId` | `string` | ● |
-| `displayName` | `string` | ● |
-| `lwUserId` | `string` | ● |
-| `initialMbrno` | `string` |  |
-| `messages` | `LwMessage[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `talkId` |  | `string` | ● |  |
+| `displayName` |  | `string` | ● |  |
+| `lwUserId` |  | `string` | ● |  |
+| `initialMbrno` |  | `string` |  |  |
+| `messages` |  | `LwMessage[]` | ● |  |
 
 ### NannyDocument
 
@@ -531,12 +531,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `NANNY_DOCUMENTS` (9건) @ `lib/mock-data-documents.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `category` | `DocumentCategory = 'マニュアル' / '規定' / '申込書'` | ● |
-| `title` | `string` | ● |
-| `description` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `category` |  | `DocumentCategory = 'マニュアル' / '規定' / '申込書'` | ● |  |
+| `title` |  | `string` | ● |  |
+| `description` |  | `string` | ● |  |
 
 ### SpotIllustrationAsset
 
@@ -546,13 +546,13 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `SPOT_ILLUSTRATIONS` (16건) @ `lib/illustrations.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `file` | `string` | ● |
-| `width` | `512` | ● |
-| `height` | `512` | ● |
-| `label` | `string` | ● |
-| `intent` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `file` |  | `string` | ● |  |
+| `width` |  | `512` | ● |  |
+| `height` |  | `512` | ● |  |
+| `label` |  | `string` | ● |  |
+| `intent` |  | `string` | ● |  |
 
 ### ThanksTemplate
 
@@ -563,12 +563,12 @@
 | 목업 데이터 | `THANKS_TEMPLATES` (9건) @ `types/thanks.ts` |
 | ID로 피참조 (추정) | [ThanksMessage](#thanksmessage).templateId, [ContactRecord](#contactrecord).templateId — [관계 목록](12-relations.md#thankstemplate-id) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `emoji` | `string` | ● |
-| `text` | `string` | ● |
-| `applicableTo` | `ThanksSenderType[] = 'operator' / 'employee' / 'colleague' / 'member'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `emoji` |  | `string` | ● |  |
+| `text` |  | `string` | ● |  |
+| `applicableTo` |  | `ThanksSenderType[] = 'operator' / 'employee' / 'colleague' / 'member'` | ● |  |
 
 ### Ticket
 
@@ -579,17 +579,17 @@
 | 상태 저장소 | `useHeadquartersSupportStore` (sessionStorage: `headquarters-support`) |
 | ID 참조 (추정) | `nannyUid` → [CooSysNanny](03-order.md#coosysnanny).employeeUid |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid | `number` | ● |
-| `question` | `string` | ● |
-| `sourceIds` | `string[]` | ● |
-| `helpVersion` | `string` |  |
-| `at` | `string` | ● |
-| `answer` | `string` |  |
-| `answeredAt` | `string` |  |
-| `resultRevisions` | `{ question: string; at: string }[]` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid |  | `number` | ● |  |
+| `question` |  | `string` | ● |  |
+| `sourceIds` |  | `string[]` | ● |  |
+| `helpVersion` |  | `string` |  |  |
+| `at` |  | `string` | ● |  |
+| `answer` |  | `string` |  |  |
+| `answeredAt` |  | `string` |  |  |
+| `resultRevisions` |  | `{ question: string; at: string }[]` |  |  |
 
 ## 기타 타입 (뷰 모델·계산 결과·입력 폼 등)
 

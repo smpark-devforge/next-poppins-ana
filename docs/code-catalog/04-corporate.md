@@ -1,6 +1,6 @@
 # 코드 카탈로그 — 법인·자치체 (法人/自治体)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
 
 - 코드 그룹 **20개** (열거형 9 · 상수 배열 2 · 인라인 9) · 라벨 있음 8 · DB CHECK 후보 있음 1
 

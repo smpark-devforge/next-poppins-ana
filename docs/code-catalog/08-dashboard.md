@@ -1,6 +1,6 @@
 # 코드 카탈로그 — 경영 대시보드·분석 (DX)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
 
 - 코드 그룹 **8개** (열거형 5 · 상수 배열 0 · 인라인 3) · 라벨 있음 3 · DB CHECK 후보 있음 1
 

@@ -18,6 +18,9 @@ else {
   console.log(`  추가: ${list(added.map((k) => k.split('@')[0]))}`);
   console.log(`  삭제: ${list(removed.map((k) => k.split('@')[0]))}`);
   console.log(`  필드 변경: ${list(changed.map((k) => k.split('@')[0]))}`);
+  const lg = (e) => e.fields.filter((f) => f.logicalName).length;
+  const lgChanged = [...N.keys()].filter((k) => P.has(k) && JSON.stringify(P.get(k).fields.map((f) => f.logicalName || '')) !== JSON.stringify(N.get(k).fields.map((f) => f.logicalName || '')));
+  console.log(`  논리명이 있는 필드 ${pd.entities.reduce((s, e) => s + lg(e), 0)} → ${nd.entities.reduce((s, e) => s + lg(e), 0)} (논리명 변경 엔티티: ${list(lgChanged.map((k) => k.split('@')[0]), 10)})`);
   const rk = (r) => `${r.child}.${r.field}->${r.parent}.${r.parentKey}`;
   const pr = new Set((pd.idRelations || []).map(rk)), nr = new Set((nd.idRelations || []).map(rk));
   console.log(`  ID 관계 ${pr.size} → ${nr.size} (추가 ${list(setDiff([...nr], pr), 8)} / 삭제 ${list(setDiff([...pr], nr), 8)})`);

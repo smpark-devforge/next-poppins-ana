@@ -1,6 +1,6 @@
 # 엔티티 관계 (ID 기반·타입 참조)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 목업 엔티티 사이의 관계를 두 가지로 정리했습니다. 같은 내용이 Astah 파일 `poppins_mockup_ERD.asta`의 도메인별 ER 다이어그램(01〜09)에 그려져 있습니다.
 

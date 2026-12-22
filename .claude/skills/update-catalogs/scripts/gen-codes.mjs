@@ -142,7 +142,7 @@ for (const [id, title] of DOMAINS) {
     `| 차기 DB CHECK 코드 | \`schema.sql\`의 \`= ANY (ARRAY[...])\` 제약 | ${C.dbSets.length} |`, '');
   L.push('## 문서 목록', '', '| 문서 | 코드 그룹 | 라벨 있음 | DB 후보 있음 |', '|---|--:|--:|--:|');
   for (const s of stats) L.push(`| [${s.title}](${s.id}.md) | ${s.n} | ${s.labeled} | ${s.db} |`);
-  L.push(`| [마스터 코드 테이블](20-master-code-tables.md) | ${C.masterTables.length} 테이블 | | |`, `| [차기 DB CHECK 코드값과 목업 대응](21-db-check-codes.md) | ${C.dbSets.length} 컬럼 | | |`, '| [code-catalog.json](code-catalog.json) | 기계 판독용 | | |', '');
+  L.push(`| [마스터 코드 테이블](20-master-code-tables.md) | ${C.masterTables.length} 테이블 | | |`, `| [차기 DB CHECK 코드값과 목업 대응](21-db-check-codes.md) | ${C.dbSets.length} 컬럼 | | |`, '| [code-catalog.xlsx](code-catalog.xlsx) | 스프레드시트판 (Google 스프레드시트·Excel) | | |', '| [code-catalog.json](code-catalog.json) | 기계 판독용 | | |', '');
   L.push('## 코드 그룹 색인 (열거형·상수 배열)', '', '인라인 코드는 각 도메인 문서에 있습니다.', '', '| 코드 그룹 | 도메인 | 값 수 | 라벨 | DB CHECK 후보(추정) |', '|---|---|--:|:-:|---|');
   for (const g of G.filter((g) => g.kind !== 'inline').sort((a, b) => a.name.localeCompare(b.name)))
     L.push(`| ${glink(g, null)} | ${dTitle[g.domain].split(' (')[0]} | ${g.values.length} | ${g.labelMaps.length ? '○' : ''} | ${g.db[0] ? code(g.db[0].table + '.' + g.db[0].column) : '—'} |`);

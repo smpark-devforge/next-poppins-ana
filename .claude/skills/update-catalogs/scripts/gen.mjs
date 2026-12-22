@@ -85,13 +85,6 @@ const anchor = (name) => name.toLowerCase();
 const fileLink = (f) => code(SRC_PREFIX + f);
 const dname = (id) => DOMAINS.find((d) => d.id === id).title;
 
-const logicalFor = (e) => {
-  const cand = e.dbCandidates[0];
-  if (!cand) return {};
-  const t = c.tables[cand.table];
-  return { table: cand.table, logical: t.logical };
-};
-const snake = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z])([A-Z][a-z])/g, '$1_$2').toLowerCase();
 
 const entLink = (r, from) => { const t = entities.find((x) => x.name === r); const f = t && t.domain !== from ? `${t.domain}.md` : ''; return `[${r}](${f}#${anchor(r)})`; };
 function entitySection(e) {
@@ -110,19 +103,16 @@ function entitySection(e) {
   if (e.idRefs.length) meta.push(['ID 참조 (추정)', e.idRefs.map((r) => `${code(r.field)} → ${entLink(r.parent, e.domain)}.${r.parentKey}${r.oneToOne ? ' (1:1)' : ''}`).join('<br>')]);
   if (e.idRefBy.length) meta.push(['ID로 피참조 (추정)', e.idRefBy.slice(0, 15).map((r) => `${entLink(r.child, e.domain)}.${r.field}`).join(', ') + (e.idRefBy.length > 15 ? ` 외 ${e.idRefBy.length - 15}` : '') + ` — [관계 목록](12-relations.md#${anchor(e.name + '-' + e.idRefBy[0].parentKey)})`]);
   L.push('| 항목 | 내용 |', '|---|---|', ...meta.map(([k, v]) => `| ${k} | ${esc(v).replace(/\\\|/g, '\\|')} |`), '');
-  const lf = logicalFor(e);
-  const hasLogical = lf.logical && e.fields.some((f) => lf.logical[snake(f.name)]);
   const fields = e.fields.filter((f) => !f.isFunction);
   const fns = e.fields.filter((f) => f.isFunction);
   if (fields.length) {
-    L.push(hasLogical ? `| 필드 | 타입 | 필수 | DB 논리명 (${code(lf.table)}) |` : '| 필드 | 타입 | 필수 |', hasLogical ? '|---|---|:-:|---|' : '|---|---|:-:|');
+    L.push('| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |', '|---|---|---|:-:|---|');
     for (const f of fields) {
       let t = short(f.type, 110);
       const en = enumByName.get(f.type.replace(/\[\]$/, '').replace(/ \| null$/, ''));
       if (en && en.values.length <= 8) t += ` = ${en.values.map((v) => `'${v}'`).join(' / ')}`;
       const idr = e.idRefs.find((r) => r.field === f.name);
-      const row = [code(f.name) + (idr ? ` 🔗 ${entLink(idr.parent, e.domain)}.${idr.parentKey}` : ''), code(t).replace(/\|/g, '\\|'), f.optional ? '' : '●'];
-      if (hasLogical) row.push(esc(lf.logical[snake(f.name)] || ''));
+      const row = [code(f.name) + (idr ? ` 🔗 ${entLink(idr.parent, e.domain)}.${idr.parentKey}` : ''), esc(f.logicalName || ''), code(t).replace(/\|/g, '\\|'), f.optional ? '' : '●', logicalSourceLabel(f.logicalSource)];
       L.push(`| ${row.join(' | ')} |`);
     }
     L.push('');
@@ -130,6 +120,19 @@ function entitySection(e) {
   if (fns.length) L.push(`함수 멤버: ${fns.map((f) => code(f.name)).join(', ')}`, '');
   return L.join('\n');
 }
+
+const lgStat = { total: 0, resolved: 0 };
+for (const e of entities) if (e.core) for (const f of e.fields) if (!f.isFunction && f.name !== '[index]') { lgStat.total++; if (f.logicalName) lgStat.resolved++; }
+// where a field's logical name came from (see extract.mjs)
+const logicalSourceLabel = (src) => {
+  if (!src) return '';
+  const [kind, ref] = [src.slice(0, src.indexOf(':') < 0 ? src.length : src.indexOf(':')), src.slice(src.indexOf(':') + 1)];
+  if (kind === 'glossary') return '수동 지정';
+  if (kind === 'db') return `DB ${code(ref)}`;
+  if (kind === 'dbdict') return `DB 사전 ${code(ref)}`;
+  if (kind === 'screen') return ref === '*' ? '화면 라벨(공통)' : `화면 ${code(ref.split('/').pop())}`;
+  return esc(src);
+};
 
 // ---------- domain files
 const generatedAt = GEN_DATE;
@@ -237,7 +240,8 @@ for (const d of DOMAINS) {
   L.push('## 이 문서는', '',
     '차기 포핀즈 시스템 목업(화면 소스)이 다루는 데이터를 TypeScript 소스에서 자동 추출해 정리한 데이터 카탈로그입니다. 엔티티(인터페이스·객체 타입), 필드와 타입, 코드값(열거형), 목업 데이터셋, 상태 저장소(store)와, 각 엔티티를 어느 앱 화면이 쓰는지를 담았습니다.', '',
     '- **기준이 아닙니다.** 원본 README의 우선순위는 ① 설계서 → ② 차기 DB 정의(`db/schema.sql`) → ③ 화면 소스입니다. 이 카탈로그는 ③을 정리한 것이므로, 테이블·컬럼 이름은 반드시 DB 정의를 따르세요.',
-    '- **「차기 DB 후보(추정)」** 는 엔티티 필드 이름(camelCase→snake_case)과 `db/schema.sql` 컬럼 이름의 일치, 엔티티↔테이블 이름 유사도로 기계적으로 고른 것입니다. 확인되지 않은 참고 정보입니다. 후보가 있으면 필드 표에 DB 논리명(일본어 컬럼 코멘트)을 함께 붙였습니다.',
+    '- **「차기 DB 후보(추정)」** 는 엔티티 필드 이름(camelCase→snake_case)과 `db/schema.sql` 컬럼 이름의 일치, 엔티티↔테이블 이름 유사도로 기계적으로 고른 것입니다. 확인되지 않은 참고 정보입니다.',
+    `- **필드 표는 물리명(소스의 필드 이름)과 논리명(일본어 항목명)을 함께 싣습니다.** 목업 소스에는 코멘트가 없어 논리명을 다음 순서로 찾았고, 어디서 왔는지는 「논리명 출처」 열에 적었습니다. ① 수동 지정(\`.claude/skills/update-catalogs/field-glossary.json\`) ② 차기 DB 후보 테이블의 컬럼 코멘트(\`DB\`) ③ 그 엔티티를 쓰는 소스의 라벨 맵·표 열 정의(\`화면\`) ④ 같은 이름 컬럼의 DB 코멘트가 한 뜻으로 모이는 경우(\`DB 사전\`) ⑤ 두 곳 이상의 라벨 맵이 같은 라벨을 쓰는 경우(\`화면 라벨(공통)\`). 찾지 못한 필드는 비워 두었습니다(핵심 엔티티 필드 ${lgStat.total}개 중 ${lgStat.resolved}개, ${Math.round(lgStat.resolved / lgStat.total * 100)}%에 논리명이 있습니다). 모두 추정이므로 확정 전에 설계서·DB 정의와 대조하세요.`,
     '- 목업 소스는 코멘트가 제거된 상태라, 엔티티별 업무 설명은 넣지 않았습니다. 도메인 개요는 파일·화면 구성으로부터 정리한 것입니다.', '');
   L.push('## 추출 범위와 방법', '',
     '| 대상 | 위치 (`frontend/src/`) |', '|---|---|',
@@ -270,7 +274,7 @@ for (const d of DOMAINS) {
 // ---------- json
 const slim = {
   generatedAt, source: `poppins-code-and-docs/frontend/src (${EDITION})`,
-  entities: entities.map((e) => ({ name: e.name, domain: e.domain, core: e.core, file: SRC_PREFIX + e.file, bases: e.bases, fields: e.fields.map(({ name, type, optional, isFunction }) => ({ name, type, optional, ...(isFunction ? { isFunction } : {}) })), apps: e.usage.areas, uiFiles: e.usage.uiFiles, datasets: e.datasets.map((d) => d.name), stores: e.stores.map((s) => s.name), refs: e.refs, idRefs: e.idRefs.map((r) => ({ field: r.field, parent: r.parent, parentKey: r.parentKey, ...(r.oneToOne ? { oneToOne: true } : {}) })), dbCandidates: e.dbCandidates.map((d) => ({ table: d.table, matchedColumns: d.hit })) })),
+  entities: entities.map((e) => ({ name: e.name, domain: e.domain, core: e.core, file: SRC_PREFIX + e.file, bases: e.bases, fields: e.fields.map(({ name, type, optional, isFunction, logicalName, logicalSource }) => ({ name, ...(logicalName ? { logicalName, logicalSource } : {}), type, optional, ...(isFunction ? { isFunction } : {}) })), apps: e.usage.areas, uiFiles: e.usage.uiFiles, datasets: e.datasets.map((d) => d.name), stores: e.stores.map((s) => s.name), refs: e.refs, idRefs: e.idRefs.map((r) => ({ field: r.field, parent: r.parent, parentKey: r.parentKey, ...(r.oneToOne ? { oneToOne: true } : {}) })), dbCandidates: e.dbCandidates.map((d) => ({ table: d.table, matchedColumns: d.hit })) })),
   enums: c.enums.map((e) => ({ name: e.name, domain: e.domain, file: SRC_PREFIX + e.file, values: e.values })),
   stores: c.stores.map((s) => ({ ...s, file: SRC_PREFIX + s.file })),
   idRelations: idRels.map(({ parent, parentKey, child, field, optional, oneToOne }) => ({ parent, parentKey, child, field, optional, oneToOne })),

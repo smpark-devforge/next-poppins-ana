@@ -1,6 +1,6 @@
 # 차기 DB CHECK 코드값과 목업 대응
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
 
 `db/schema.sql`의 CHECK 제약(`컬럼 = ANY (ARRAY[...])`)에 정의된 코드값 집합과, 값이 겹치는 목업 코드 그룹입니다. 대응은 값 집합의 유사도(Jaccard ≥ 0.5, 숫자만으로 된 코드는 제외)로 고른 **추정**입니다.
 

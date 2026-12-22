@@ -1,6 +1,6 @@
 # 차기 포핀즈 목업 코드 카탈로그
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · 관련: [데이터 카탈로그](../data-catalog/README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · 관련: [데이터 카탈로그](../data-catalog/README.md)
 
 ## 이 문서는
 
@@ -36,6 +36,7 @@
 | [운영·시스템 공통](09-system.md) | 32 | 9 | 3 |
 | [마스터 코드 테이블](20-master-code-tables.md) | 17 테이블 | | |
 | [차기 DB CHECK 코드값과 목업 대응](21-db-check-codes.md) | 237 컬럼 | | |
+| [code-catalog.xlsx](code-catalog.xlsx) | 스프레드시트판 (Google 스프레드시트·Excel) | | |
 | [code-catalog.json](code-catalog.json) | 기계 판독용 | | |
 
 ## 코드 그룹 색인 (열거형·상수 배열)

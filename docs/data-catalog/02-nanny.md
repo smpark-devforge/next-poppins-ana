@@ -1,6 +1,6 @@
 # 내니·스태프 (ナニー/ワーカー)
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 카탈로그 목차](README.md)
 
 내니 앱(/nanny)과 코디네이트 앱의 내니 프로필·스킬 태그·스케줄·연수·채용·급여명세·이동 등을 다룹니다.
 
@@ -63,15 +63,15 @@
 | 상태 저장소 | `useReceivedLetterStore` (sessionStorage: `nanny-received-letters`) |
 | ID 참조 (추정) | `nannyUid` → [CooSysNanny](03-order.md#coosysnanny).employeeUid |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid | `number` | ● |
-| `photoId` | `string` | ● |
-| `receivedAt` | `string` | ● |
-| `sender` | `string` | ● |
-| `note` | `string` | ● |
-| `savedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid |  | `number` | ● |  |
+| `photoId` |  | `string` | ● |  |
+| `receivedAt` |  | `string` | ● |  |
+| `sender` |  | `string` | ● |  |
+| `note` | 備考 | `string` | ● | DB 사전 `note` |
+| `savedAt` |  | `string` | ● |  |
 
 ### Letter
 
@@ -84,19 +84,19 @@
 | 참조 엔티티 | [SkillTag](#skilltag) |
 | 피참조 | [LetterFolder](08-dashboard.md#letterfolder) |
 
-| 필드 | 타입 | 필수 | DB 논리명 (`letters`) |
-|---|---|:-:|---|
-| `id` | `string` | ● |  |
-| `imageUrl` | `string` |  |  |
-| `ocrText` | `string` | ● | OCR原文 [要配慮] |
-| `createdAt` | `string` | ● | 作成日時 |
-| `generatedTags` | `SkillTag[]` | ● |  |
-| `clientName` | `string` |  |  |
-| `childName` | `string` |  |  |
-| `summary` | `string` |  |  |
-| `highlights` | `string[]` |  |  |
-| `mood` | `LetterMood = 'happy' / 'playful' / 'calm' / 'grateful'` |  | 雰囲気区分 [仮置き] |
-| `ocrStatus` | `'processed' \| 'processing' \| 'pending'` |  | OCR状態 [仮置き] |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `imageUrl` |  | `string` |  |  |
+| `ocrText` | OCR原文 | `string` | ● | DB `letters.ocr_text` |
+| `createdAt` | 作成日時 | `string` | ● | DB `letters.created_at` |
+| `generatedTags` |  | `SkillTag[]` | ● |  |
+| `clientName` |  | `string` |  |  |
+| `childName` |  | `string` |  |  |
+| `summary` |  | `string` |  |  |
+| `highlights` | 当日要点 | `string[]` |  | DB 사전 `highlights` |
+| `mood` | 雰囲気区分 | `LetterMood = 'happy' / 'playful' / 'calm' / 'grateful'` |  | DB `letters.mood` |
+| `ocrStatus` | OCR状態 | `'processed' \| 'processing' \| 'pending'` |  | DB `letters.ocr_status` |
 
 ### NannyNgEntry
 
@@ -109,15 +109,15 @@
 | 피참조 | [CalendarDayCell](#calendardaycell) |
 | ID 참조 (추정) | `nannyUid` → [CooSysNanny](03-order.md#coosysnanny).employeeUid |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid | `number` | ● |
-| `date` | `string` | ● |
-| `allDay` | `boolean` | ● |
-| `startTime` | `string` |  |
-| `endTime` | `string` |  |
-| `note` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `nannyUid` 🔗 [CooSysNanny](03-order.md#coosysnanny).employeeUid |  | `number` | ● |  |
+| `date` |  | `string` | ● |  |
+| `allDay` | 終日フラグ | `boolean` | ● | DB 사전 `all_day` |
+| `startTime` | 開始時刻 | `string` |  | DB 사전 `start_time` |
+| `endTime` | 終了時刻 | `string` |  | DB 사전 `end_time` |
+| `note` | 備考 | `string` |  | DB 사전 `note` |
 
 ### Alert
 
@@ -128,12 +128,12 @@
 | 목업 데이터 | `mockAlerts` (3건) @ `lib/mock-data.ts` |
 | 피참조 | [KpiDataSet](#kpidataset) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `title` | `string` | ● |
-| `description` | `string` | ● |
-| `type` | `'danger' \| 'warning' \| 'positive'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `description` |  | `string` | ● |  |
+| `type` |  | `'danger' \| 'warning' \| 'positive'` | ● |  |
 
 ### Applicant
 
@@ -144,18 +144,18 @@
 | 목업 데이터 | `activeApplicants` (7건) @ `lib/mock-data-recruiting.ts` |
 | 참조 엔티티 | [FunnelStage](01-member.md#funnelstage) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `name` | `string` | ● |
-| `channel` | `RecruitChannel = '主婦ジョブ' / '自社サイト' / '紹介' / 'スカウト' / 'リファラル'` | ● |
-| `appliedAt` | `string` | ● |
-| `currentStage` | `FunnelStage = 'applied' / 'screened' / 'interview1' / 'offered' / 'debuted' / 'retained_3m' / 'retained_6m' / 'retained_1y'` | ● |
-| `interviewerId` | `string` |  |
-| `interviewerName` | `string` |  |
-| `averageRating` | `number` |  |
-| `totalVisits` | `number` |  |
-| `dropReason` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
+| `channel` |  | `RecruitChannel = '主婦ジョブ' / '自社サイト' / '紹介' / 'スカウト' / 'リファラル'` | ● |  |
+| `appliedAt` |  | `string` | ● |  |
+| `currentStage` |  | `FunnelStage = 'applied' / 'screened' / 'interview1' / 'offered' / 'debuted' / 'retained_3m' / 'retained_6m' / 'retained_1y'` | ● |  |
+| `interviewerId` |  | `string` |  |  |
+| `interviewerName` |  | `string` |  |  |
+| `averageRating` |  | `number` |  |  |
+| `totalVisits` |  | `number` |  |  |
+| `dropReason` |  | `string` |  |  |
 
 ### BoardPreset
 
@@ -166,11 +166,11 @@
 | 상태 저장소 | `useNannyBoardPresetsStore` (memory) |
 | 참조 엔티티 | [BoardSearchFilters](#boardsearchfilters) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `name` | `string` | ● |
-| `filters` | `BoardSearchFilters` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
+| `filters` |  | `BoardSearchFilters` | ● |  |
 
 ### BoardSearchFilters
 
@@ -181,19 +181,19 @@
 | 목업 데이터 | `EMPTY_BOARD_SEARCH` (11건) @ `lib/nanny-board-search.ts` |
 | 피참조 | [BoardPreset](#boardpreset) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `minAgeMonths` | `string` | ● |
-| `maxAgeMonths` | `string` | ● |
-| `station` | `string` | ● |
-| `maxTravelMinutes` | `string` | ● |
-| `from` | `string` | ● |
-| `to` | `string` | ● |
-| `startTime` | `string` | ● |
-| `endTime` | `string` | ● |
-| `endNextDay` | `boolean` | ● |
-| `category` | `string` | ● |
-| `sick` | `"all" \| "only" \| "exclude"` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `minAgeMonths` |  | `string` | ● |  |
+| `maxAgeMonths` |  | `string` | ● |  |
+| `station` |  | `string` | ● |  |
+| `maxTravelMinutes` |  | `string` | ● |  |
+| `from` |  | `string` | ● |  |
+| `to` |  | `string` | ● |  |
+| `startTime` | 開始時刻 | `string` | ● | DB 사전 `start_time` |
+| `endTime` | 終了時刻 | `string` | ● | DB 사전 `end_time` |
+| `endNextDay` |  | `boolean` | ● |  |
+| `category` |  | `string` | ● |  |
+| `sick` |  | `"all" \| "only" \| "exclude"` | ● |  |
 
 ### ChartDataPoint
 
@@ -204,10 +204,10 @@
 | 목업 데이터 | `mockWeeklyChart` (12건) @ `lib/mock-data.ts` |
 | 피참조 | [KpiDataSet](#kpidataset) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `label` | `string` | ● |
-| `value` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `label` |  | `string` | ● |  |
+| `value` |  | `number` | ● |  |
 
 ### CompanyNews
 
@@ -218,15 +218,15 @@
 | 목업 데이터 | `mockCompanyNews` (4건) @ `lib/mock-data.ts` |
 | 참조 엔티티 | [NoticeAttachment](07-communication.md#noticeattachment) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `title` | `string` | ● |
-| `summary` | `string` | ● |
-| `date` | `string` | ● |
-| `category` | `'award' \| 'event' \| 'service' \| 'info'` | ● |
-| `isNew` | `boolean` |  |
-| `attachments` | `NoticeAttachment[]` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `summary` |  | `string` | ● |  |
+| `date` |  | `string` | ● |  |
+| `category` |  | `'award' \| 'event' \| 'service' \| 'info'` | ● |  |
+| `isNew` |  | `boolean` |  |  |
+| `attachments` |  | `NoticeAttachment[]` |  |  |
 
 ### CustomerVoice
 
@@ -236,15 +236,15 @@
 | 사용 화면(앱) | 내니 — UI 파일 1개, 데이터 계층 참조 3개 |
 | 목업 데이터 | `mockVoices` (3건) @ `lib/mock-data.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `rating` | `number` | ● |
-| `comment` | `string` | ● |
-| `clientName` | `string` | ● |
-| `date` | `string` | ● |
-| `isNew` | `boolean` |  |
-| `canRequestTestimonial` | `boolean` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `rating` | ナニー評価区分 | `number` | ● | DB 사전 `rating` |
+| `comment` |  | `string` | ● |  |
+| `clientName` |  | `string` | ● |  |
+| `date` |  | `string` | ● |  |
+| `isNew` |  | `boolean` |  |  |
+| `canRequestTestimonial` |  | `boolean` |  |  |
 
 ### DonutSegment
 
@@ -255,11 +255,11 @@
 | 목업 데이터 | `mockDonutData` (4건) @ `lib/mock-data.ts` |
 | 피참조 | [KpiDataSet](#kpidataset) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `label` | `string` | ● |
-| `percentage` | `number` | ● |
-| `color` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `label` |  | `string` | ● |  |
+| `percentage` |  | `number` | ● |  |
+| `color` |  | `string` | ● |  |
 
 ### KpiData
 
@@ -270,14 +270,14 @@
 | 목업 데이터 | `mockKpiData` (4건) @ `lib/mock-data.ts` |
 | 피참조 | [KpiDataSet](#kpidataset) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `label` | `string` | ● |
-| `value` | `string` | ● |
-| `changeText` | `string` | ● |
-| `changeDirection` | `'up' \| 'down'` | ● |
-| `isPositive` | `boolean` | ● |
-| `color` | `'burgundy' \| 'error' \| 'warning' \| 'success'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `label` |  | `string` | ● |  |
+| `value` |  | `string` | ● |  |
+| `changeText` |  | `string` | ● |  |
+| `changeDirection` |  | `'up' \| 'down'` | ● |  |
+| `isPositive` |  | `boolean` | ● |  |
+| `color` |  | `'burgundy' \| 'error' \| 'warning' \| 'success'` | ● |  |
 
 ### MyOrderList
 
@@ -288,10 +288,10 @@
 | 목업 데이터 | `buildMyOrderList()` @ `lib/nanny-app-orders.ts` |
 | 참조 엔티티 | [CooSysOrder](03-order.md#coosysorder) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `upcoming` | `CooSysOrder[]` | ● |
-| `finished` | `CooSysOrder[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `upcoming` | これからのお仕事 | `CooSysOrder[]` | ● | 화면 `Orders.tsx` |
+| `finished` | 終了したお仕事 | `CooSysOrder[]` | ● | 화면 `Orders.tsx` |
 
 ### NannyNotice ⚠️동명 타입 있음
 
@@ -301,16 +301,16 @@
 | 사용 화면(앱) | 내니 — UI 파일 1개, 데이터 계층 참조 3개 |
 | 목업 데이터 | `NANNY_NOTICES` (8건) @ `lib/mock-data-notices.ts`<br>`buildNannyNotices()` @ `lib/nanny-app-notice.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `kind` | `NannyNoticeKind` | ● |
-| `odrno` | `string` | ● |
-| `at` | `string` | ● |
-| `title` | `string` | ● |
-| `body` | `string` | ● |
-| `typeCode` | `number` |  |
-| `legacyBodyText` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `kind` |  | `NannyNoticeKind` | ● |  |
+| `odrno` |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `body` | 本文 | `string` | ● | DB 사전 `body` |
+| `typeCode` |  | `number` |  |  |
+| `legacyBodyText` |  | `string` |  |  |
 
 ### NannyProfile
 
@@ -321,19 +321,19 @@
 | 목업 데이터 | `mockProfile` (10건) @ `lib/mock-data.ts` |
 | 참조 엔티티 | [SkillTag](#skilltag) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `userId` | `string` | ● |
-| `name` | `string` | ● |
-| `role` | `NannyCapabilityLevel = 'premium' / 'standard' / 'basic'` | ● |
-| `experienceMonths` | `number` | ● |
-| `avatarUrl` | `string` |  |
-| `completionRate` | `number` | ● |
-| `totalVisits` | `number` | ● |
-| `averageRating` | `number` | ● |
-| `repeatClients` | `number` | ● |
-| `completedTrainings` | `number` | ● |
-| `skillTags` | `SkillTag[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `userId` |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
+| `role` |  | `NannyCapabilityLevel = 'premium' / 'standard' / 'basic'` | ● |  |
+| `experienceMonths` |  | `number` | ● |  |
+| `avatarUrl` |  | `string` |  |  |
+| `completionRate` |  | `number` | ● |  |
+| `totalVisits` |  | `number` | ● |  |
+| `averageRating` |  | `number` | ● |  |
+| `repeatClients` |  | `number` | ● |  |
+| `completedTrainings` |  | `number` | ● |  |
+| `skillTags` |  | `SkillTag[]` | ● |  |
 
 ### NannyRetentionRisk
 
@@ -345,23 +345,23 @@
 | 참조 엔티티 | [RetentionRiskFactor](#retentionriskfactor) |
 | ID 참조 (추정) | `nannyId` → [AdminNanny](03-order.md#adminnanny).id (1:1) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id | `string` | ● |
-| `nannyName` | `string` | ● |
-| `nameKana` | `string` |  |
-| `joinedDate` | `string` | ● |
-| `yearsOfService` | `number` | ● |
-| `tier` | `'premium' \| 'standard' \| 'basic'` | ● |
-| `riskScore` | `number` | ● |
-| `riskLevel` | `RetentionRiskLevel = 'critical' / 'high' / 'medium' / 'low' / 'safe'` | ● |
-| `factors` | `RetentionRiskFactor[]` | ● |
-| `visitTrend` | `{ month: string; count: number }[]` | ● |
-| `ratingTrend` | `{ month: string; rating: number }[]` | ● |
-| `daysSinceLastVisit` | `number` | ● |
-| `thanksTrend` | `'up' \| 'flat' \| 'down'` | ● |
-| `recommendedActions` | `string[]` | ● |
-| `selfReportedConcern` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id |  | `string` | ● |  |
+| `nannyName` | ナニー名 | `string` | ● | 화면 라벨(공통) |
+| `nameKana` |  | `string` |  |  |
+| `joinedDate` |  | `string` | ● |  |
+| `yearsOfService` |  | `number` | ● |  |
+| `tier` |  | `'premium' \| 'standard' \| 'basic'` | ● |  |
+| `riskScore` |  | `number` | ● |  |
+| `riskLevel` |  | `RetentionRiskLevel = 'critical' / 'high' / 'medium' / 'low' / 'safe'` | ● |  |
+| `factors` |  | `RetentionRiskFactor[]` | ● |  |
+| `visitTrend` |  | `{ month: string; count: number }[]` | ● |  |
+| `ratingTrend` |  | `{ month: string; rating: number }[]` | ● |  |
+| `daysSinceLastVisit` |  | `number` | ● |  |
+| `thanksTrend` |  | `'up' \| 'flat' \| 'down'` | ● |  |
+| `recommendedActions` |  | `string[]` | ● |  |
+| `selfReportedConcern` |  | `string` |  |  |
 
 ### OfferListFilters
 
@@ -371,12 +371,12 @@
 | 사용 화면(앱) | 내니 — UI 파일 1개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `EMPTY_OFFER_LIST_FILTERS` (4건) @ `lib/nanny-work-list.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `from` | `string` | ● |
-| `to` | `string` | ● |
-| `people` | `'' \| '1' \| '2' \| '3plus'` | ● |
-| `sick` | `'all' \| 'only' \| 'exclude'` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `from` |  | `string` | ● |  |
+| `to` |  | `string` | ● |  |
+| `people` |  | `'' \| '1' \| '2' \| '3plus'` | ● |  |
+| `sick` |  | `'all' \| 'only' \| 'exclude'` | ● |  |
 
 ### PaySlip
 
@@ -387,17 +387,17 @@
 | 목업 데이터 | `buildPaySlips()` @ `lib/nanny-payslip.ts` |
 | 참조 엔티티 | [PayslipLineView](#paysliplineview) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `yearMonth` | `string` | ● |
-| `workedHours` | `number` | ● |
-| `baseYen` | `number` | ● |
-| `allowanceYen` | `number` | ● |
-| `deductionYen` | `number` | ● |
-| `transportYen` | `number` | ● |
-| `advanceYen` | `number` | ● |
-| `totalYen` | `number` | ● |
-| `lines` | `PayslipLineView[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `yearMonth` | 対象月 | `string` | ● | 화면 라벨(공통) |
+| `workedHours` |  | `number` | ● |  |
+| `baseYen` |  | `number` | ● |  |
+| `allowanceYen` |  | `number` | ● |  |
+| `deductionYen` |  | `number` | ● |  |
+| `transportYen` |  | `number` | ● |  |
+| `advanceYen` |  | `number` | ● |  |
+| `totalYen` |  | `number` | ● |  |
+| `lines` |  | `PayslipLineView[]` | ● |  |
 
 ### ResolvedOffer
 
@@ -409,12 +409,12 @@
 | 참조 엔티티 | [CooSysOrder](03-order.md#coosysorder) |
 | ID 참조 (추정) | `odrno` → [CooSysOrder](03-order.md#coosysorder).odrno (1:1) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` | ● |
-| `at` | `string` | ● |
-| `resolution` | `OfferResolution = 'confirmed-by-me' / 'confirmed-by-other' / 'declined-by-me' / 'released-by-cdn' / 'withdrawn' / 'withdrawn-by-change'` | ● |
-| `order` | `CooSysOrder` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` | ● |  |
+| `at` |  | `string` | ● |  |
+| `resolution` |  | `OfferResolution = 'confirmed-by-me' / 'confirmed-by-other' / 'declined-by-me' / 'released-by-cdn' / 'withdrawn' / 'withdrawn-by-change'` | ● |  |
+| `order` |  | `CooSysOrder` | ● |  |
 
 ### SkillTag
 
@@ -424,13 +424,13 @@
 | 사용 화면(앱) | 공통UI — UI 파일 1개, 데이터 계층 참조 0개 |
 | 피참조 | [NannyProfile](#nannyprofile), [Letter](#letter), [UploadResult](#uploadresult) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `label` | `string` | ● |
-| `category` | `TagCategory = 'skill' / 'experience' / 'quality'` | ● |
-| `source` | `TagSource = 'auto' / 'manual'` | ● |
-| `confidenceScore` | `number` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `category` |  | `TagCategory = 'skill' / 'experience' / 'quality'` | ● |  |
+| `source` |  | `TagSource = 'auto' / 'manual'` | ● |  |
+| `confidenceScore` |  | `number` |  |  |
 
 ### UrgentItem
 
@@ -442,14 +442,14 @@
 | 참조 엔티티 | [CooSysOrder](03-order.md#coosysorder) |
 | ID 참조 (추정) | `odrno` → [CooSysOrder](03-order.md#coosysorder).odrno (1:1) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno | `string` | ● |
-| `order` | `CooSysOrder` | ● |
-| `state` | `UrgentState = 'open' / 'volunteered' / 'confirmed' / 'passed'` | ● |
-| `blocked` | `boolean` | ● |
-| `dashinStopped` | `boolean` | ● |
-| `canVolunteer` | `boolean` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `odrno` 🔗 [CooSysOrder](03-order.md#coosysorder).odrno |  | `string` | ● |  |
+| `order` |  | `CooSysOrder` | ● |  |
+| `state` |  | `UrgentState = 'open' / 'volunteered' / 'confirmed' / 'passed'` | ● |  |
+| `blocked` |  | `boolean` | ● |  |
+| `dashinStopped` |  | `boolean` | ● |  |
+| `canVolunteer` |  | `boolean` | ● |  |
 
 ### ChannelStats
 
@@ -459,17 +459,17 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `channelStats` (5건) @ `lib/mock-data-recruiting.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `channel` | `RecruitChannel = '主婦ジョブ' / '自社サイト' / '紹介' / 'スカウト' / 'リファラル'` | ● |
-| `applied` | `number` | ● |
-| `debuted` | `number` | ● |
-| `retained_3m` | `number` | ● |
-| `retained_6m` | `number` | ● |
-| `debutRate` | `number` | ● |
-| `retention6mRate` | `number` | ● |
-| `avgRating` | `number` | ● |
-| `costPerHire` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `channel` |  | `RecruitChannel = '主婦ジョブ' / '自社サイト' / '紹介' / 'スカウト' / 'リファラル'` | ● |  |
+| `applied` | 応募 | `number` | ● | 화면 `mock-data-recruiting.ts` |
+| `debuted` | デビュー | `number` | ● | 화면 `mock-data-recruiting.ts` |
+| `retained_3m` |  | `number` | ● |  |
+| `retained_6m` |  | `number` | ● |  |
+| `debutRate` |  | `number` | ● |  |
+| `retention6mRate` |  | `number` | ● |  |
+| `avgRating` |  | `number` | ● |  |
+| `costPerHire` |  | `number` | ● |  |
 
 ### DashinStopOverride
 
@@ -479,10 +479,10 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 2개 |
 | 상태 저장소 | `useNannyFlagsStore` (sessionStorage) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `stopped` | `boolean` | ● |
-| `reason` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `stopped` |  | `boolean` | ● |  |
+| `reason` |  | `string` |  |  |
 
 ### DirectStopLogEntry
 
@@ -493,13 +493,13 @@
 | 상태 저장소 | `useNannyFlagsStore` (sessionStorage) |
 | ID 참조 (추정) | `staffCode` → [CooSysNanny](03-order.md#coosysnanny).staffCode |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `staffCode` 🔗 [CooSysNanny](03-order.md#coosysnanny).staffCode | `string` | ● |
-| `action` | `'stop' \| 'resume'` | ● |
-| `at` | `string` | ● |
-| `by` | `string` | ● |
-| `reason` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `staffCode` 🔗 [CooSysNanny](03-order.md#coosysnanny).staffCode | スタッフコード | `string` | ● | 화면 라벨(공통) |
+| `action` |  | `'stop' \| 'resume'` | ● |  |
+| `at` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
+| `reason` |  | `string` | ● |  |
 
 ### DisasterCheckIn ⚠️동명 타입 있음
 
@@ -509,10 +509,10 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 상태 저장소 | `useDisasterStore` (sessionStorage: `disaster-contact`) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `status` | `DisasterStatus` | ● |
-| `comment` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `status` | 状態 | `DisasterStatus` | ● | DB 사전 `status` |
+| `comment` |  | `string` | ● |  |
 
 ### GradeStep
 
@@ -522,13 +522,13 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `GRADE_LADDER` (6건) @ `lib/worker-grade.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `code` | `GradeCode = 'N-1' / 'N-2' / 'N-3' / 'SN-1' / 'SN-2' / 'SN-3'` | ● |
-| `track` | `GradeTrack = 'nanny' / 'super'` | ● |
-| `label` | `string` | ● |
-| `minHours` | `number` | ● |
-| `hourlyWage` | `number` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `code` |  | `GradeCode = 'N-1' / 'N-2' / 'N-3' / 'SN-1' / 'SN-2' / 'SN-3'` | ● |  |
+| `track` |  | `GradeTrack = 'nanny' / 'super'` | ● |  |
+| `label` |  | `string` | ● |  |
+| `minHours` |  | `number` | ● |  |
+| `hourlyWage` |  | `number` |  |  |
 
 ### Interviewer
 
@@ -538,16 +538,16 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `interviewers` (4건) @ `lib/mock-data-recruiting.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `name` | `string` | ● |
-| `role` | `string` | ● |
-| `totalInterviewed` | `number` | ● |
-| `debuted` | `number` | ● |
-| `retained3m` | `number` | ● |
-| `retained6m` | `number` | ● |
-| `avgRatingOfHires` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `name` |  | `string` | ● |  |
+| `role` |  | `string` | ● |  |
+| `totalInterviewed` |  | `number` | ● |  |
+| `debuted` |  | `number` | ● |  |
+| `retained3m` |  | `number` | ● |  |
+| `retained6m` |  | `number` | ● |  |
+| `avgRatingOfHires` |  | `number` | ● |  |
 
 ### KpiDataSet
 
@@ -558,13 +558,13 @@
 | 목업 데이터 | `mockDataByPeriod` (4건) @ `lib/mock-data.ts` |
 | 참조 엔티티 | [KpiData](#kpidata), [ChartDataPoint](#chartdatapoint), [DonutSegment](#donutsegment), [Alert](#alert) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `period` | `DateFilterPeriod = 'this-week' / 'last-week' / 'this-month' / 'last-month'` | ● |
-| `kpis` | `KpiData[]` | ● |
-| `weeklyChart` | `ChartDataPoint[]` | ● |
-| `donutData` | `DonutSegment[]` | ● |
-| `alerts` | `Alert[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `period` |  | `DateFilterPeriod = 'this-week' / 'last-week' / 'this-month' / 'last-month'` | ● |  |
+| `kpis` |  | `KpiData[]` | ● |  |
+| `weeklyChart` |  | `ChartDataPoint[]` | ● |  |
+| `donutData` |  | `DonutSegment[]` | ● |  |
+| `alerts` |  | `Alert[]` | ● |  |
 
 ### MonthlyTrend
 
@@ -574,12 +574,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 1개 |
 | 목업 데이터 | `monthlyTrend` (6건) @ `lib/mock-data-recruiting.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `month` | `string` | ● |
-| `applied` | `number` | ● |
-| `debuted` | `number` | ● |
-| `retained6m` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `month` |  | `string` | ● |  |
+| `applied` | 応募 | `number` | ● | 화면 `mock-data-recruiting.ts` |
+| `debuted` | デビュー | `number` | ● | 화면 `mock-data-recruiting.ts` |
+| `retained6m` |  | `number` | ● |  |
 
 ### NannyCourse
 
@@ -589,22 +589,22 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `NANNY_COURSES` (8건) @ `lib/mock-data-nanny-training.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `title` | `string` | ● |
-| `category` | `string` | ● |
-| `type` | `'required' \| 'optional'` | ● |
-| `status` | `CourseStatus = 'completed' / 'in_progress' / 'available' / 'locked'` | ● |
-| `progress` | `number` |  |
-| `duration` | `string` | ● |
-| `deadline` | `string` |  |
-| `completedDate` | `string` |  |
-| `description` | `string` | ● |
-| `benefit` | `string` |  |
-| `modules` | `number` | ● |
-| `completedModules` | `number` | ● |
-| `image` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `title` |  | `string` | ● |  |
+| `category` |  | `string` | ● |  |
+| `type` |  | `'required' \| 'optional'` | ● |  |
+| `status` | 状態 | `CourseStatus = 'completed' / 'in_progress' / 'available' / 'locked'` | ● | DB 사전 `status` |
+| `progress` |  | `number` |  |  |
+| `duration` |  | `string` | ● |  |
+| `deadline` |  | `string` |  |  |
+| `completedDate` |  | `string` |  |  |
+| `description` |  | `string` | ● |  |
+| `benefit` |  | `string` |  |  |
+| `modules` |  | `number` | ● |  |
+| `completedModules` |  | `number` | ● |  |
+| `image` |  | `string` | ● |  |
 
 ### NannyMemo
 
@@ -615,13 +615,13 @@
 | 상태 저장소 | `useNannyMemoStore` (localStorage: `nanny-memo-storage`) |
 | ID 참조 (추정) | `nannyId` → [AdminNanny](03-order.md#adminnanny).id |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `id` | `string` | ● |
-| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id | `string` | ● |
-| `text` | `string` | ● |
-| `author` | `string` | ● |
-| `createdAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `id` |  | `string` | ● |  |
+| `nannyId` 🔗 [AdminNanny](03-order.md#adminnanny).id |  | `string` | ● |  |
+| `text` |  | `string` | ● |  |
+| `author` |  | `string` | ● |  |
+| `createdAt` | 作成日時 | `string` | ● | DB 사전 `created_at` |
 
 ### NannyPublicProfile
 
@@ -633,14 +633,14 @@
 | 상태 저장소 | `useNannyPublicProfileStore` (sessionStorage) |
 | 참조 엔티티 | [NannyProfileContent](#nannyprofilecontent) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `demo` | `boolean` |  |
-| `draft` | `NannyProfileContent` | ● |
-| `published` | `NannyProfileContent & { at: string }` |  |
-| `firstPublication` | `{ kind: 'legacy-published' } \| { kind: 'approved'; scope: 'demo'; requestId: string; at: string; by: { uid: s…` |  |
-| `initialReview` | `{ id: string; version: number; status: 'pending' \| 'returned' \| 'approved'; content: NannyProfileContent; sub…` |  |
-| `updatedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `demo` |  | `boolean` |  |  |
+| `draft` | 下書き | `NannyProfileContent` | ● | 화면 라벨(공통) |
+| `published` |  | `NannyProfileContent & { at: string }` |  |  |
+| `firstPublication` |  | `{ kind: 'legacy-published' } \| { kind: 'approved'; scope: 'demo'; requestId: string; at: string; by: { uid: s…` |  |  |
+| `initialReview` |  | `{ id: string; version: number; status: 'pending' \| 'returned' \| 'approved'; content: NannyProfileContent; sub…` |  |  |
+| `updatedAt` |  | `string` | ● |  |
 
 ### NannyTab
 
@@ -650,14 +650,14 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `NANNY_TABS` (5건) @ `lib/nanny-app-nav.ts`<br>`NANNY_MENU_MAIN_ITEMS` @ `lib/nanny-app-nav.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `NannyTabKey = 'home' / 'calendar' / 'work' / 'direct' / 'menu'` | ● |
-| `label` | `string` | ● |
-| `navLabel` | `string` |  |
-| `icon` | `string` | ● |
-| `path` | `string` | ● |
-| `badge` | `'offers' \| 'notices'` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `NannyTabKey = 'home' / 'calendar' / 'work' / 'direct' / 'menu'` | ● |  |
+| `label` |  | `string` | ● |  |
+| `navLabel` |  | `string` |  |  |
+| `icon` |  | `string` | ● |  |
+| `path` |  | `string` | ● |  |
+| `badge` |  | `'offers' \| 'notices'` |  |  |
 
 ### NannyTravelProfile
 
@@ -669,13 +669,13 @@
 | 참조 엔티티 | [VisitStation](#visitstation), [UsualWindow](#usualwindow) |
 | 피참조 | [MatchingCandidateFilters](03-order.md#matchingcandidatefilters), [DiscoveryCandidate](01-member.md#discoverycandidate) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `stations` | `VisitStation[]` | ● |
-| `areas` | `string[]` | ● |
-| `windows` | `UsualWindow[]` | ● |
-| `source` | `'demo' \| 'self'` | ● |
-| `updatedAt` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `stations` |  | `VisitStation[]` | ● |  |
+| `areas` |  | `string[]` | ● |  |
+| `windows` |  | `UsualWindow[]` | ● |  |
+| `source` |  | `'demo' \| 'self'` | ● |  |
+| `updatedAt` |  | `string` | ● |  |
 
 ### NgNudgeRecord
 
@@ -686,12 +686,12 @@
 | 상태 저장소 | `useNannyNgNudgeStore` (sessionStorage: `nanny-ng-nudge-storage`) |
 | ID 참조 (추정) | `staffCode` → [CooSysNanny](03-order.md#coosysnanny).staffCode |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `staffCode` 🔗 [CooSysNanny](03-order.md#coosysnanny).staffCode | `string` | ● |
-| `targetMonth` | `string` | ● |
-| `at` | `string` | ● |
-| `by` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `staffCode` 🔗 [CooSysNanny](03-order.md#coosysnanny).staffCode | スタッフコード | `string` | ● | 화면 라벨(공통) |
+| `targetMonth` | 対象月 | `string` | ● | 화면 라벨(공통) |
+| `at` |  | `string` | ● |  |
+| `by` |  | `string` | ● |  |
 
 ### OfferNotices
 
@@ -700,12 +700,12 @@
 | 소스 | `frontend/src/lib/mock-data-nanny-app.ts` |
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `customerToNanny` | `string` | ● |
-| `staffToNanny` | `string` | ● |
-| `staffToAccepted` | `string` | ● |
-| `clientNotices` | `string[]` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `customerToNanny` |  | `string` | ● |  |
+| `staffToNanny` |  | `string` | ● |  |
+| `staffToAccepted` |  | `string` | ● |  |
+| `clientNotices` |  | `string[]` | ● |  |
 
 ### OrderStateMeta
 
@@ -715,12 +715,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `ORDER_STATE_META` (5건) @ `lib/nanny-app-status.ts`<br>`ORDER_ATTRIBUTE_META` (1건) @ `lib/nanny-app-status.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `icon` | `string` | ● |
-| `label` | `string` | ● |
-| `tone` | `BadgeTone` | ● |
-| `hint` | `string` |  |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `icon` |  | `string` | ● |  |
+| `label` |  | `string` | ● |  |
+| `tone` |  | `BadgeTone` | ● |  |
+| `hint` |  | `string` |  |  |
 
 ### PastComment
 
@@ -729,11 +729,11 @@
 | 소스 | `frontend/src/types/index.ts` |
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `nannyName` | `string` | ● |
-| `date` | `string` | ● |
-| `comment` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `nannyName` | ナニー名 | `string` | ● | 화면 라벨(공통) |
+| `date` |  | `string` | ● |  |
+| `comment` |  | `string` | ● |  |
 
 ### RetentionRiskFactor
 
@@ -743,12 +743,12 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 피참조 | [NannyRetentionRisk](#nannyretentionrisk) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `factor` | `string` | ● |
-| `weight` | `number` | ● |
-| `severity` | `number` | ● |
-| `description` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `factor` |  | `string` | ● |  |
+| `weight` |  | `number` | ● |  |
+| `severity` |  | `number` | ● |  |
+| `description` |  | `string` | ● |  |
 
 ### UploadResult
 
@@ -759,12 +759,12 @@
 | 목업 데이터 | `mockUploadResult` (4건) @ `lib/mock-data.ts` |
 | 참조 엔티티 | [SkillTag](#skilltag) |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `ocrText` | `string` | ● |
-| `generatedTags` | `SkillTag[]` | ● |
-| `previousCompletion` | `number` | ● |
-| `newCompletion` | `number` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `ocrText` | OCR原文 | `string` | ● | DB 사전 `ocr_text` |
+| `generatedTags` |  | `SkillTag[]` | ● |  |
+| `previousCompletion` |  | `number` | ● |  |
+| `newCompletion` |  | `number` | ● |  |
 
 ### WorkSegment
 
@@ -774,11 +774,11 @@
 | 사용 화면(앱) | — — UI 파일 0개, 데이터 계층 참조 0개 |
 | 목업 데이터 | `WORK_SEGMENTS` (4건) @ `lib/nanny-app-nav.ts` |
 
-| 필드 | 타입 | 필수 |
-|---|---|:-:|
-| `key` | `WorkSegmentKey = 'offers' / 'board' / 'urgent' / 'orders'` | ● |
-| `label` | `string` | ● |
-| `path` | `string` | ● |
+| 물리명 | 논리명 | 타입 | 필수 | 논리명 출처 |
+|---|---|---|:-:|---|
+| `key` |  | `WorkSegmentKey = 'offers' / 'board' / 'urgent' / 'orders'` | ● |  |
+| `label` |  | `string` | ● |  |
+| `path` |  | `string` | ● |  |
 
 ## 기타 타입 (뷰 모델·계산 결과·입력 폼 등)
 

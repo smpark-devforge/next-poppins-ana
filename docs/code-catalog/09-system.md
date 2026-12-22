@@ -1,6 +1,6 @@
 # 코드 카탈로그 — 운영·시스템 공통
 
-> 생성일 2026-12-11 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
+> 생성일 2026-12-22 · 출처 `poppins-code-and-docs/frontend/src` (2026-12-04 판 목업) · [← 코드 카탈로그 목차](README.md)
 
 - 코드 그룹 **32개** (열거형 28 · 상수 배열 4 · 인라인 0) · 라벨 있음 9 · DB CHECK 후보 있음 3
 
