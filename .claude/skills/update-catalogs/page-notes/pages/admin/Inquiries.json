@@ -1,0 +1,74 @@
+{
+  "page": "pages/admin/Inquiries.tsx",
+  "sourceHash": "57dc53ef2388",
+  "title": "CTI 問合せ",
+  "purpose": "전화(CTI)·메일·WEB·앱·LINE으로 접수된 회원·스태프 문의를 목록으로 보고, 상세에서 대응 상태·인계처를 기록하거나 처리연락표·오더 접수로 넘기는 화면.",
+  "sections": [
+    {
+      "area": "KPI 타일 「受付未対応」「対応中」「引継ぎ中」「CTI(電話)」「会員問合せ」「スタッフ問合せ」",
+      "data": "`useInquiryLogStore.entries` (`Inquiry.status`, `source`, `fromType`)",
+      "usage": "집계: 다른 필터를 유지한 채 해당 차원 값으로 건수를 세어 표시하고, 클릭하면 그 값으로 필터를 토글한다."
+    },
+    {
+      "area": "체류 경고 「受電履歴が滞留」",
+      "data": "`Inquiry.status`, `Inquiry.receivedAt`, `isStale`, `STALE_HOURS`, `MOCK_TODAY`",
+      "usage": "집계: 「受付未対応」 상태로 24시간 이상 지난 문의 건수를 경고로 표시한다."
+    },
+    {
+      "area": "필터 패널 「フィルタ」",
+      "data": "`Inquiry.fromName`, `content`, `source`, `fromType`, `category`, `status`",
+      "usage": "필터: 검색어·접수 채널·구분·카테고리·상태로 목록을 좁히고 해당/전체 건수를 표시한다. 값은 URL 쿼리에 저장된다."
+    },
+    {
+      "area": "문의 목록 표",
+      "data": "`Inquiry.id`, `receivedAt`, `source`, `fromType`, `fromName`, `fromId`, `category`, `content`, `assignedTo`, `status`",
+      "usage": "표시: 문의ID·접수일시·채널·구분(会員/スタッフ)·발신자·카테고리·내용·담당·상태와 「滞留」 배지를 표시하고, 행을 고르면 상세 패널이 열린다(`id` 쿼리)."
+    },
+    {
+      "area": "상세 패널 기본 정보",
+      "data": "`Inquiry.receivedAt`, `fromName`, `fromId`, `source`, `assignedTo`, `odrno`, `ctiCallDurationSec`, `content`",
+      "usage": "표시: 접수 정보·통화 시간·내용을 표시하고, 관련 오더가 있으면 오더 상세로, 회원번호(`mbrno`)만 있고 오더가 없으면 오더 신규 접수로 이동하는 링크를 낸다."
+    },
+    {
+      "area": "대응 상태·인계 「対応ステータス・引き継ぎ」",
+      "data": "`Inquiry.status`, `assignedTo`, `note`, `cdnTeamWithOperator(operatorName)`, `useAuthStore.user`",
+      "usage": "변경: 상태·인계처(CDN 팀원)·인계 메모를 입력해 저장한다. 「受付未対応」 이외 상태로 바꿀 때는 인계처 기명이 필수."
+    },
+    {
+      "area": "처리연락표 전환 「処理連絡票へ回す」 (`InquiryToRequestPanel`)",
+      "data": "`useBizMemberRequestStore.received`, `tracks`, `STAFF_REQUEST_CHANGE_TYPES`, `REQUEST_CHANNEL_LABEL`, `MEMBER_REQUEST_STATUS_LABEL`, `Inquiry.mbrno`",
+      "usage": "변경: 회원 문의(`fromType`=member, `mbrno` 있음)일 때만 표시. 변경 종류·접수 경로·내용을 넣어 처리연락표를 만들고, 이미 만든 경우 연락표 ID와 현재 상태를 표시한다."
+    },
+    {
+      "area": "회원과의 대화 (`InquiryConversation`)",
+      "data": "`useInquiryLogStore.entries[id].messages` (from, at, text), `Inquiry.clientId`",
+      "usage": "변경: 고객 ID가 있는 문의에서 메시지 스레드를 표시하고 코디네이터가 「返信を送る」로 답장한다."
+    },
+    {
+      "area": "대응 이력 「対応履歴」",
+      "data": "`Inquiry.history`",
+      "usage": "표시: 상태 저장 시 쌓인 이력 문자열을 나열한다."
+    }
+  ],
+  "filters": [
+    "「氏名・内容検索」 — `Inquiry.fromName`/`content` 부분 일치 (쿼리 `q`)",
+    "「受付チャネル」 — `Inquiry.source` (`InquirySource`: CTI(電話)/メール/WEB/アプリ/LINE) (쿼리 `source`)",
+    "「区分」 — `Inquiry.fromType` (member=会員 / staff=スタッフ) (쿼리 `fromType`)",
+    "「カテゴリ」 — `Inquiry.category` (`InquiryCategory`) (쿼리 `category`)",
+    "「ステータス」 — `Inquiry.status` (`InquiryStatus`) (쿼리 `status`)",
+    "선택 중인 문의 — 쿼리 `id`"
+  ],
+  "actions": [
+    { "label": "保存 (対応ステータス・引き継ぎ)", "effect": "`useInquiryLogStore.updateStatus(id, { status, assignedTo, note, historyEntry })` — 상태·담당·메모를 갱신하고 `formatHandoffLogDetail`로 만든 문구를 `history`에 추가" },
+    { "label": "処理連絡票へ回す", "effect": "`useBizMemberRequestStore.receive({ memberNo, memberName, changeType, note, receivedAt, receivedBy, channel, requester, links: { inquiryId, odrno } })` — 회원 처리연락표를 신규 접수" },
+    { "label": "返信を送る", "effect": "`useInquiryLogStore.reply(id, text, 'coordinator')` — 문의 대화에 메시지 추가" },
+    { "label": "この問い合わせでオーダーを受ける", "effect": "이동: `/admin/orders/new?mbrno=...&inquiry=...` (`inquiryOrderNewPath`)" },
+    { "label": "CSV ダウンロード", "effect": "목업 스텁(`useMockStubAction`) — 동작 없음" }
+  ],
+  "notes": [
+    "문의 데이터는 `useInquiryLogStore`(persist 키 `inquiry-log-storage`)에 있으며 CTI 연동이 없다. 실제 구현 시 CTI·메일·LINE 수신을 문의 테이블로 적재하는 연동이 필요하다.",
+    "체류 판정 기준 시각은 실제 현재가 아니라 `MOCK_TODAY`, 기준 시간은 `STALE_HOURS`(24시간).",
+    "인계처 후보는 `cdnTeamWithOperator`가 반환하는 목업 CDN 팀원 목록(재석 상태 포함)이며, 실제로는 스태프 마스터에서 와야 한다.",
+    "처리연락표 접수 경로 기본값은 `channelOfInquirySource(inquiry.source)`로 문의 채널에서 변환하고, 「退会希望」 카테고리면 변경 종류 기본값이 「退会申請」이 된다."
+  ]
+}

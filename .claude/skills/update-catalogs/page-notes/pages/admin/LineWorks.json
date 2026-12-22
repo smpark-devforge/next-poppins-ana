@@ -1,0 +1,41 @@
+{
+  "page": "pages/admin/LineWorks.tsx",
+  "sourceHash": "33b2e470a2e7",
+  "title": "LINE WORKS 連携",
+  "purpose": "LINE WORKS 토크(고객과 컨시어지의 대화) 목록을 보고 회원 연결 여부·최신 메시지·신규 오더 의사를 확인한 뒤 토크 상세로 이동하는 화면.",
+  "sections": [
+    {
+      "area": "동기화 바 「LINE WORKS 更新状況」 (`LineWorksSyncBar`)",
+      "data": "`useLineWorksSyncStore.checkedAt`, `busy`, `error`, `message`, `refresh`",
+      "usage": "변경: 마지막 확인 시각과 확인 상태를 표시하고 「トーク一覧を確認」으로 토크 목록을 다시 읽는다."
+    },
+    {
+      "area": "집계 타일 「トーク」「会員と紐付け済み」「未紐付け」",
+      "data": "`useLineWorksSyncStore.talks` (`LwTalk`), `useLineWorksStore.links`, `effectiveMbrno`",
+      "usage": "집계: 전체 토크 수와 회원번호가 연결된/안 된 토크 수를 센다."
+    },
+    {
+      "area": "검색 조건 「検索条件」",
+      "data": "`LwTalk.displayName`, `LwTalk.lwUserId`, 유효 회원번호(`effectiveMbrno`), `LwLinkFilter`",
+      "usage": "필터: `searchTalks`로 상대 이름·LINE WORKS ID·회원번호 부분 일치와 연결 상태로 목록을 좁힌다."
+    },
+    {
+      "area": "토크 목록 표 「相手」「紐付け」「最終メッセージ」「最終日時」",
+      "data": "`LwTalk.displayName`, `lwUserId`, `messages` (`LwMessage.text`, `at`), `latestMessageOf`, `detectOrderIntent(recentMessages(...))`",
+      "usage": "표시: 상대·연결 회원번호(또는 「未紐付け」)·최신 메시지·일시를 표시하고, 최근 메시지에서 의뢰+일시 표현을 감지하면 「新規オーダー」 배지를 붙인다. 행 클릭 시 토크 상세로 이동."
+    }
+  ],
+  "filters": [
+    "「相手・会員番号検索」 — `LwTalk.displayName` / `lwUserId` / 유효 회원번호 부분 일치 (URL 쿼리 없음, 로컬 상태)",
+    "「紐付け状態」 — `LwLinkFilter` all / linked(紐付け済み) / unlinked(未紐付け)"
+  ],
+  "actions": [
+    { "label": "トーク一覧を確認", "effect": "`useLineWorksSyncStore.refresh()` — 토크 목록(`talks`)을 다시 읽고 `checkedAt['all']`을 갱신" },
+    { "label": "토크 행 클릭", "effect": "이동: `/admin/line-works/:talkId`" }
+  ],
+  "notes": [
+    "화면에 「外部API未接続」으로 표시되듯 LINE WORKS API와 연결되어 있지 않다. `refresh`는 샘플 데이터 `LW_TALKS`를 다시 복사할 뿐이며(`sampleReader`), 실제 구현 시 LINE WORKS 메시지 수집 API·저장 테이블이 필요하다.",
+    "회원 연결은 `LwTalk.initialMbrno`(초기값) 위에 `useLineWorksStore.links`(persist `admin-line-works`)의 덮어쓰기를 얹어 판정한다(`effectiveMbrno`).",
+    "「新規オーダー」 배지는 `detectOrderIntent`의 정규식 판정(의뢰 표현+일시 표현이 있는 고객 메시지)이며 AI 호출은 아니다."
+  ]
+}

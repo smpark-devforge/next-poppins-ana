@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate docs/data-catalog and docs/code-catalog from the poppins mockup source.
+# Regenerate docs/data-catalog, docs/code-catalog and docs/page-catalog from the poppins mockup source.
 # Usage: run.sh [SOURCE_ROOT] [DOCS_DIR]
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,12 +17,14 @@ echo "source : $SRC_ROOT ($CATALOG_EDITION)"
 echo "docs   : $DOCS"
 echo "work   : $CATALOG_WORK"
 
+python3 -c "import openpyxl" 2>/dev/null || { echo "ERROR: python3 + openpyxl 이 필요합니다 (pip3 install openpyxl)" >&2; exit 1; }
 [ -d "$HERE/node_modules/typescript" ] || (cd "$HERE" && npm install --silent --no-audit --no-fund)
 
 # keep the previous JSON for the change summary
 mkdir -p "$CATALOG_WORK/prev"
 cp "$DOCS/data-catalog/data-catalog.json" "$CATALOG_WORK/prev/" 2>/dev/null || true
 cp "$DOCS/code-catalog/code-catalog.json" "$CATALOG_WORK/prev/" 2>/dev/null || true
+cp "$DOCS/page-catalog/page-catalog.json" "$CATALOG_WORK/prev/" 2>/dev/null || true
 
 cd "$CATALOG_WORK"
 node "$HERE/extract.mjs" "$SRC_ROOT" "$CATALOG_WORK/catalog.json"
@@ -33,10 +35,14 @@ node "$HERE/gen.mjs" "$CATALOG_WORK/catalog.json" "$CATALOG_WORK/data-catalog"  
 export CATALOG_DATA_JSON="$CATALOG_WORK/data-catalog/data-catalog.json"
 node "$HERE/extract-codes.mjs" "$SRC_ROOT" "$CATALOG_WORK/codes.json"
 node "$HERE/gen-codes.mjs" "$CATALOG_WORK/code-catalog"
+python3 "$HERE/gen-code-xlsx.py" "$CATALOG_WORK/code-catalog/code-catalog.json" "$CATALOG_WORK/code-catalog/code-catalog.xlsx"
+# page catalog: routes -> data used per page (+ hand-written usage notes in page-notes/)
+node "$HERE/extract-pages.mjs" "$SRC_ROOT" "$CATALOG_DATA_JSON" "$CATALOG_WORK/code-catalog/code-catalog.json" "$CATALOG_WORK/pages.json"
+node "$HERE/gen-pages.mjs" "$CATALOG_WORK/pages.json" "$CATALOG_DATA_JSON" "$CATALOG_WORK/code-catalog/code-catalog.json" "$HERE/../page-notes" "$CATALOG_WORK/page-catalog" "${PAGE_APPS:-admin}"
 
-# replace the generated folders (both are fully generated; no hand edits are kept)
-for d in data-catalog code-catalog; do
-  rm -rf "$DOCS/$d"; mkdir -p "$DOCS/$d"; cp "$CATALOG_WORK/$d/"* "$DOCS/$d/"
+# replace the generated folders (all fully generated; no hand edits are kept — page notes live in page-notes/)
+for d in data-catalog code-catalog page-catalog; do
+  rm -rf "$DOCS/$d"; mkdir -p "$DOCS/$d"; cp -R "$CATALOG_WORK/$d/." "$DOCS/$d/"
 done
 node "$HERE/check-links.mjs" "$DOCS"
 node "$HERE/diff-summary.mjs" "$CATALOG_WORK/prev" "$DOCS"

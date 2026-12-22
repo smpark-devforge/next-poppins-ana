@@ -1,0 +1,48 @@
+{
+  "page": "pages/admin/StaffNotices.tsx",
+  "sourceHash": "770efa9309d9",
+  "title": "スタッフ向けお知らせ",
+  "purpose": "스태프(전 스태프·코디네이터·나니) 대상 공지를 목록으로 보고, 상세를 확인하며, 첨부를 포함한 신규 공지를 작성(초안·즉시·예약)하는 화면. 나니 대상 공지는 업무관리팀에 게재 의뢰가 된다.",
+  "sections": [
+    {
+      "area": "집계 타일 「公開中」「下書き」「平均既読率」「今月配信数」",
+      "data": "목록 행(`useNoticeStore.notices` 중 `staffAudience`가 있는 `PostedNotice` + 화면 상수 `NOTICES`)",
+      "usage": "집계: 상태별 건수와 전체 건수를 센다. 「平均既読率」은 고정값 83%."
+    },
+    {
+      "area": "대상 필터 버튼 「全て」「全スタッフ」「コーディネータ」「ナニー」",
+      "data": "행의 `audience` (`PostedNotice.staffAudience`)",
+      "usage": "필터: 발송 대상별로 목록을 좁힌다."
+    },
+    {
+      "area": "공지 목록 표 「ID」「公開日」「タイトル」「対象」「区分」「状態」「既読率」",
+      "data": "`PostedNotice.id`, `startDate`, `title`, `staffAudience`, `category`, 상태(`noticePhaseOf`로 산출), 상수 행의 `views`/`total`",
+      "usage": "표시: 공지를 나열하고 게재 기간과 오늘 날짜로 상태(下書き/掲載依頼中/配信予約/公開中/アーカイブ)를 판정한다. 열람률은 상수 행에만 있다. 행 클릭 시 상세 패널."
+    },
+    {
+      "area": "상세 사이드 패널",
+      "data": "`staffNoticeReadingOf(posted, id)` → period, postedBy, postedAt, body, attachments (`NoticeAttachment`), `useNoticeAttachmentObjectUrls`",
+      "usage": "표시: 번호·대상·구분·상태·게재 기간·작성자·본문·첨부 링크를 표시한다. 상수 행은 본문이 없어 「本文は登録されていません」."
+    },
+    {
+      "area": "신규 작성 모달 「スタッフ向けお知らせ — 新規作成」",
+      "data": "입력: title, staffAudience, category(`StaffCategory`), body, important, 발송 타이밍(draft/now/scheduled), scheduledAt, endDate, 첨부 파일; 참고 표시 `NANNY_NOTICE_TAB_DEFINITIONS`",
+      "usage": "입력: 공지 내용과 게재 종료일·발송 타이밍을 입력하고 PDF/이미지 첨부를 추가한다. 나니 앱 공지 탭 구분 정의를 안내로 보여 준다."
+    }
+  ],
+  "filters": [
+    "발송 대상 「全て」「全スタッフ」「コーディネータ」「ナニー」 — 행의 `audience` (로컬 상태, URL 쿼리 없음)"
+  ],
+  "actions": [
+    { "label": "＋ 新規作成", "effect": "작성 모달을 연다" },
+    { "label": "今すぐ配信 / 予約登録 / 下書き保存", "effect": "`staffNoticeInputError`로 검증 후, 첨부가 있으면 `storeNoticeAttachments`로 저장하고 `useNoticeStore.post({ audience: 'nanny', title, body, startDate, endDate, important, status, postedBy, postedAt, category, staffAudience, attachments })`. 상태는 `staffNoticeStatusOf`: 초안=draft, 코디네이터 대상=published, 그 외=requested(업무관리팀 게재 의뢰)" },
+    { "label": "ファイルを選択", "effect": "`validateNoticeAttachment`로 형식·개수를 검사하고 폼의 첨부 목록에 추가" },
+    { "label": "편집 버튼 (행)", "effect": "목업 스텁(`useMockStubAction`) — 동작 없음" }
+  ],
+  "notes": [
+    "기존 공지 4건(`NOTICES`)과 열람률(views/total), 「平均既読率」 83%는 화면 하드코딩이다. 실제 구현 시 공지 테이블과 스태프별 열람 기록이 필요하다.",
+    "작성한 공지는 `useNoticeStore`(persist `notice-posting`)에 저장되고 첨부는 브라우저 IndexedDB에 저장된다(`notice-attachments`). 실제로는 파일 스토리지(S3 등)로 바뀌어야 한다.",
+    "저장 시 `audience`는 항상 'nanny', 작성자 `postedBy`는 고정 문자열 'コーディネーター'이며 로그인 사용자를 쓰지 않는다.",
+    "상태는 저장값이 아니라 `noticePhaseOf(notice, today)`로 게재 시작/종료일과 `mockNow()` 기준 오늘을 비교해 계산한다."
+  ]
+}

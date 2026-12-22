@@ -1,0 +1,74 @@
+{
+  "page": "pages/admin/MatchingConfig.tsx",
+  "sourceHash": "aa82cec9535f",
+  "title": "マッチング設定",
+  "purpose": "자동 매칭의 스코어링 가중치·자동화 룰·에스컬레이션 시간을 설정하고, 가중치 변경 이력(감사 로그)과 변경 효과를 추적하는 관리자 전용 화면.",
+  "sections": [
+    {
+      "area": "헤더 (로그인 사용자·최종 갱신)",
+      "data": "`useAuthStore.user` (displayName), 병합 이력 `useMatchingWeightsStore.history` + `SEEDED_WEIGHT_HISTORY` (`WeightChangeEntry.at`, `operator`)",
+      "usage": "표시: 조작자 이름과 가장 최근 변경 일시·조작자, 변경 이력 건수를 표시한다."
+    },
+    {
+      "area": "저장 바 「保存の扱い」",
+      "data": "`TRIAL_DAY_OPTIONS`, 편집 중 가중치 `draft` (`MatchingWeights`), 저장값 `useMatchingWeightsStore.weights`",
+      "usage": "입력: 저장 시 즉시 확정할지 N일간 시행(trial)할지 고르고, 합계 100%이며 변경이 있을 때만 저장할 수 있다."
+    },
+    {
+      "area": "시행 중 배너",
+      "data": "`useMatchingWeightsStore.trial` (until, startedAt, changes[axis/from/to]), `trialStatusOf(trial, mockNow())`",
+      "usage": "표시: 시행 기간·남은 일수 또는 만료 상태와 변경 내용을 보여 주고 확정/원복을 받는다."
+    },
+    {
+      "area": "KPI 카드 「自動マッチ成立率」「平均マッチ時間」「ルール適用率」「手動介入率」",
+      "data": "`WEEKLY_METRICS` (`WeeklyMetric.matchRate`, `matchTimeHours`, `manualRate`), 룰 활성 수",
+      "usage": "집계: 이번 주(weekOffset 0)와 지난주(1)를 비교해 전주 대비 차이를 계산하고, 룰 적용률은 활성 룰 수/전체 룰 수로 계산한다."
+    },
+    {
+      "area": "AI 제안 「設定最適化の提案」",
+      "data": "`buildRecommendations(weights, WEEKLY_METRICS)` → 제안(title, description, proposedWeights)",
+      "usage": "표시: 현재 가중치와 주간 실적에서 산출한 가중치 조정 제안을 나열하고, 7일 시행으로 바로 적용할 수 있다."
+    },
+    {
+      "area": "효과 추적 차트 「重み変更と精度の推移」",
+      "data": "`WEEKLY_METRICS` (matchRate, aiAcceptRate), 이력의 `WeightChangeEntry.at` → `weekOffsetOf`",
+      "usage": "집계: 주별 성립률·AI 수락률 선 그래프 위에 가중치를 변경한 주를 세로선 마커로 표시한다."
+    },
+    {
+      "area": "자동화 룰 「自動化ルール」",
+      "data": "화면 내 상수 `initialRules` (`AutoRule` id/name/description/priority), `useMatchingRulesStore.ruleEnabled`",
+      "usage": "변경: 룰 8개의 ON/OFF 토글. 저장된 상태가 없으면 상수의 기본 enabled 값을 쓴다."
+    },
+    {
+      "area": "가중치 슬라이더 「スコアリング重み配分」",
+      "data": "`WEIGHT_AXES` (skill·area·rating·repeat·balance 라벨/설명), `draft` (`MatchingWeights`), `weightsTotal`",
+      "usage": "입력: 축별 0~75% 슬라이더로 가중치를 조정하고 합계를 표시한다(100%일 때만 저장 가능)."
+    },
+    {
+      "area": "에스컬레이션 플로우 「エスカレーションフロー」 + 룰 변경 이력",
+      "data": "`useMatchingRulesStore.escalation` (`EscalationHours` suggest/alert/escalate), `useMatchingRulesStore.log` (`RuleChangeEntry` at/operator/text)",
+      "usage": "변경: 「AI候補サジェスト」「アラート発報」「エスカレーション」 단계별 시간(1~12h)을 선택하고, 룰·플로우 변경 이력 최근 8건을 표시한다."
+    },
+    {
+      "area": "설정 변경 로그 「設定変更ログ」 (Audit Trail)",
+      "data": "병합 이력 `WeightChangeEntry` (at, operator, changes, isRollback, trialDays, trialOutcome), `effectAround(WEEKLY_METRICS, ...)`",
+      "usage": "표시: 가중치 변경 전체 이력과 변경 전후 4주 성립률 평균 비교를 보여 주고, 각 시점으로 롤백할 수 있다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "設定を保存", "effect": "`useMatchingWeightsStore.saveWeights(draft, operator, trialDays)` — 가중치를 저장하고 이력에 추가. trialDays>0이면 시행(trial)으로 저장" },
+    { "label": "変更を破棄", "effect": "편집 중 `draft`를 저장값 `weights`로 되돌린다(스토어 변경 없음)" },
+    { "label": "この設定で確定 / 元に戻す (시행 배너)", "effect": "`useMatchingWeightsStore.endTrial(true|false, operator)` — 시행 가중치를 확정하거나 시행 전 값으로 복원" },
+    { "label": "この内容で7日間試す", "effect": "`saveWeights(rec.proposedWeights, operator, 7)` — AI 제안 가중치를 7일 시행으로 저장. 다른 시행 중에는 비활성" },
+    { "label": "룰 토글", "effect": "`useMatchingRulesStore.toggleRule(id, name, enabled, operator)` — 룰 활성 상태 저장과 변경 로그 기록" },
+    { "label": "에스컬레이션 시간 선택", "effect": "`useMatchingRulesStore.setEscalation(key, hours, label, operator)` — 단계 시간 저장과 로그 기록" },
+    { "label": "この時点に戻す", "effect": "`weightsBeforeEntries`로 해당 시점 가중치를 역산한 뒤 `useMatchingWeightsStore.rollbackTo(target, operator)` — 롤백도 이력(isRollback)에 기록" }
+  ],
+  "notes": [
+    "가중치·룰 스토어는 zustand persist(`admin-matching-weights`, `admin-matching-rules`)로 브라우저에만 저장된다. 실제 구현 시 설정 테이블과 변경 이력(감사 로그) 테이블이 필요하다.",
+    "화면 문구대로 자동화 룰·에스컬레이션은 목업에서 '설정 기록만' 하고 실제 자동 처리에는 쓰이지 않는다. 룰 정의 `initialRules`는 화면 하드코딩.",
+    "주간 실적 `WEEKLY_METRICS`와 초기 이력 `SEEDED_WEIGHT_HISTORY`는 목업 상수이며, 기준일은 `MOCK_TODAY`/`mockNow()`이다. 실제로는 매칭 실적 집계에서 와야 한다.",
+    "가중치는 저장 즉시 수배 후보 스코어에 반영된다고 안내된다(`matching-weights`의 스코어 계산에서 사용, 추정)."
+  ]
+}

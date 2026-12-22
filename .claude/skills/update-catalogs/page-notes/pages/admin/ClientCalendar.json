@@ -1,0 +1,49 @@
+{
+  "page": "pages/admin/ClientCalendar.tsx",
+  "sourceHash": "1eb4dceea574",
+  "title": "会員カレンダー",
+  "purpose": "회원 한 명(`mbrno`)의 오더(예약)를 월 달력·목록으로 보여 주는 화면. 운영 담당자가 회원의 예약 현황을 확인하고 오더 상세나 신규 오더 작성으로 이동한다.",
+  "sections": [
+    {
+      "area": "회원 헤더 「COORDINATION SYSTEM / 会員カレンダー」",
+      "data": "`useCoosysClientsMerged`가 돌려주는 `CooSysClient` 목록에서 URL의 `mbrno`로 찾은 회원. `CooSysClient.nameSei`, `CooSysClient.nameMei`, `CooSysClient.mbrno`, `CooSysClient.station`, `CooSysClient.phone`, `CooSysClient.children`(이름·인원수)",
+      "usage": "표시: 회원 이름·회원번호·가까운 역·전화번호·자녀 수와 이름을 한 줄로 보여 준다. 해당 회원이 없으면 「会員番号 … に該当する会員が見つかりません」 빈 화면과 「顧客管理へ」 버튼을 보여 준다."
+    },
+    {
+      "area": "스태프 주의사항 「スタッフ注意事項」",
+      "data": "`CooSysClient.notes`",
+      "usage": "표시: 값이 있을 때만 경고 띠로 보여 준다."
+    },
+    {
+      "area": "달력 툴바 (「前月」「翌月」「今日」「月表示」「一覧表示」)",
+      "data": "URL 쿼리 `date`, `sessionStorage`의 `client-calendar-<mbrno>` (표시 월 기억)",
+      "usage": "이동: 월을 바꾸면 URL `?date=`를 갱신하고, 월 달력과 목록 보기를 전환한다."
+    },
+    {
+      "area": "월 달력 / 일 목록 (「〇〇の予約」)",
+      "data": "`useOperationalOrders`의 `orders`(`CooSysOrder`) 중 `CooSysOrder.mbrno`가 이 회원인 것. `CooSysOrder.orderDate`, `CooSysOrder.startTime`, `CooSysOrder.endTime`, `CooSysOrder.status`(`ORDER_STATUS_LABEL`로 표시)",
+      "usage": "표시: 날짜 칸마다 예약을 시각·상태와 함께 2건까지 보이고 나머지는 「ほか N件」로 접는다. 날짜를 누르면 그날 예약 목록을 보여 준다."
+    },
+    {
+      "area": "예약 개요 카드",
+      "data": "`CooSysOrder.childrenInfo`, `CooSysOrder.assignedNannyName`, `CooSysOrder.status`",
+      "usage": "표시: 이 화면에서는 예약을 누르면 오더 상세로 이동하므로, 개요 카드는 `onOpenOrder`가 없을 때(다른 화면에서 쓸 때)만 쓰인다."
+    }
+  ],
+  "filters": [
+    "「キャンセルも表示」 체크박스: 끄면 취소된 오더(`isCancelledOrder`)를 숨긴다 (기본 꺼짐)",
+    "「お子様で絞り込み」 선택: 오더의 자녀 행(`usrno` 또는 이름)으로 거른다",
+    "표시 월: URL 쿼리 `date`"
+  ],
+  "actions": [
+    { "label": "← オーダー一覧へ", "effect": "데이터 변경 없음. `/admin/orders`로 이동" },
+    { "label": "オーダー作成", "effect": "데이터 변경 없음. `/admin/orders/new?mbrno=<회원번호>`로 이동해 이 회원으로 새 오더를 만든다" },
+    { "label": "예약 항목 클릭", "effect": "데이터 변경 없음. `/admin/orders/<odrno>` 오더 상세로 이동" },
+    { "label": "顧客管理へ", "effect": "회원을 찾지 못했을 때 `/admin/clients`로 이동" }
+  ],
+  "notes": [
+    "회원 목록은 `useCoosysClientsMerged`가 목업 회원 데이터에 `useRegisteredClientsStore`(신규 등록), `useClientOverlayStore`(수정분), 회원 상태 전환 등을 덮어써서 만든다. 실제 구현에서는 회원 단건 조회 API 하나로 바뀌어야 한다.",
+    "오더는 `useOperationalOrders`가 목업 오더, `NANNY_APP_OWN_ORDERS`, `useMemberOrderStore.orders`(회원 앱에서 만든 오더)를 합치고 `useOrderOverlayStore.overlays`를 적용한 것을 전부 받은 뒤 화면에서 `mbrno`로 거른다. 실제로는 회원·기간 조건으로 서버에서 조회해야 한다.",
+    "마지막으로 본 월을 `sessionStorage`에 저장해 다시 열면 그 월부터 보여 준다."
+  ]
+}

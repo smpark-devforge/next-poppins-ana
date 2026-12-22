@@ -1,0 +1,82 @@
+{
+  "page": "pages/admin/Dashboard.tsx",
+  "sourceHash": "55cea7ef4768",
+  "title": "今日の対応",
+  "purpose": "관리자(코디네이터) 홈. 「自分の対応」 보기에서는 로그인 사용자가 우선 처리할 오더·재개할 작업·인계받은 문의를, 「チーム状況」 보기에서는 오더 전체 탭 건수·검지 알림·팀 활동을 한 화면에 모아 다음 작업으로 바로 이동하게 한다.",
+  "sections": [
+    {
+      "area": "헤더 「今日の対応」",
+      "data": "`useAuthStore.user`, `MOCK_TODAY`",
+      "usage": "이동: 「オーダーを検索」은 전 지사·전 기간 조건의 오더 목록(`/admin/orders?branch=all&from=any&to=any`)으로, 「新規オーダー」는 오더 접수 화면으로 이동한다. 날짜는 데모 사용자이면 목업 기준일을 표시한다."
+    },
+    {
+      "area": "「自分の対応」 — 건수 카드 「至急対応」「自分の対応中」「返信・確定待ち」",
+      "data": "`CooSysOrder`(`useOrders` + `useMemberOrderStore.orders`에 `useOrderOverlayStore.overlays` 적용), `PriorityTask.kind`, `MyTask`, `collectActivity`",
+      "usage": "집계: 이용 시작이 임박한 긴급 오더(담당 외 포함), 본인이 담당·접수·조작한 미해결 오더(`buildMyTasks`), 본인 오더 중 나니 승낙(21)·고객 회신(30) 확인이 가능한 오더 수를 센다. 카드를 누르면 아래 우선 목록을 그 분류로 좁히거나 「担当オーダー」 탭으로 이동한다."
+    },
+    {
+      "area": "「優先して対応する案件」",
+      "data": "`PriorityTask.order`(`CooSysOrder.odrno`·`clientName`·`orderDate`·`startTime`·`endTime`), `PriorityTask.kind`, `PriorityTask.isMine`, `PriorityTask.reason`, `ownerOfOrder`, `nextActionForOrder`",
+      "usage": "표시: `buildPriorityTasks`로 만든 우선 안건을 「至急」/「対応可能」 배지·사유·다음 액션·담당자(본인 외일 때)와 함께 나열한다. 「すべて」는 5건까지만 보이고 「至急」「返信・確定待ち」로 좁힐 수 있다. 「案件を確認する」로 오더 상세로 이동."
+    },
+    {
+      "area": "「続きから再開」",
+      "data": "`MyTask.order`, `MyTask.reason`, `collectActivity`(오더 overlay 로그에서 모은 조작 이력)",
+      "usage": "표시: 우선 안건에 들지 않은 본인 진행 중 오더를 최근 조작 순으로 3건 보여 준다(사유: 担当設定·自分が受付 등)."
+    },
+    {
+      "area": "「新着・ショートカット」",
+      "data": "`Letter`(`useLetters` → `mockLetters`), `useHeadquartersSupportStore.tickets`, `memberAppCancelledOrders`(`CooSysOrder`)",
+      "usage": "집계: 편지·사진 건수, 나니 상담의 미회답 건수(`countUnansweredHeadquartersTickets`), 회원 앱에서 취소된 오더 건수와 최근 3건을 보여 주고, 각 화면(나니 목록·`/admin/feedback?queue=nanny`)으로 이동한다."
+    },
+    {
+      "area": "「引き継がれた問い合わせ」",
+      "data": "`useInquiryLogStore.entries`, `Inquiry.id`·`category`·`fromName`·`content`·`receivedAt`·`assignedTo`·`status`, `buildMyInquiries`, `STALE_HOURS`",
+      "usage": "표시: 본인이 인계 대상인 미완료 문의를 접수 오래된 순으로 보여 주고, 팀에서 일정 시간 이상 미대응인 문의를 따로 경고한다. 「自分が引き受ける」/「対応を始める」로 `useInquiryLogStore.updateStatus`를 호출해 対応中·본인 담당으로 바꾼다."
+    },
+    {
+      "area": "「お手紙・写真」 (펼침)",
+      "data": "`Letter.clientName`·`childName`·`createdAt`·`imageUrl`·`ocrText`·`summary`·`mood`, `groupLettersByClient`",
+      "usage": "표시: 회원이 보낸 편지·사진을 회원별 폴더로 묶어 보여 주고, 클릭하면 이미지와 OCR 텍스트를 모달로 연다."
+    },
+    {
+      "area": "「チーム状況」 — 「オーダー全体の状況」",
+      "data": "`getTabCount`, `ORDER_TAB_LABEL`, `CooSysOrder`",
+      "usage": "집계: 오더 목록 탭(要対応·緊急·3日前 등 9개)별 건수를 칩으로 보여 주고, 누르면 해당 탭의 오더 목록으로 이동한다. 緊急 0건 업무 규칙을 함께 표시한다."
+    },
+    {
+      "area": "「ダイレクトの検知」「低評価アラート・フォロー未解消」",
+      "data": "`useOrderOverlayStore.overlays`(`listFlaggedDirect`), `CooSysOrder.assignedNannyUid`, `CooSysNanny.averageRating`(`getNannyByUid`), `CooSysOrder.nannyFollowUpStatus`",
+      "usage": "표시: 고객·나니 간 다이렉트 메시지에서 금지어가 검지된 오더와, 평균 평가가 낮은 나니가 배정되어 팔로가 끝나지 않은 오더를 나열하고 오더 상세의 다이렉트·배정 탭으로 이동한다."
+    },
+    {
+      "area": "「未解決オーダー（要対応・受付が古い順）」「本日の出勤メンバー（コーディネーター）」",
+      "data": "`filterOrdersByTab`(required), `CooSysOrder.isUrgent`, `CDN_TEAM`, `useNannies`(`activeNannyCountLabel`)",
+      "usage": "표시: 要対応 오더 상위 5건을 緊急/다음 액션 배지와 함께 보여 준다. 코디네이터 출근 상태(하드코딩)와 활동 피드 기준 처리 건수, 가동 나니 수 라벨을 표시한다."
+    },
+    {
+      "area": "「チーム活動フィード — 誰がどの処理をしたか」",
+      "data": "`collectActivity`(overlay 로그) + `buildMockTeamFeed`(목업 생성), 항목 `at`·`operator`·`action`·`detail`·`odrno`",
+      "usage": "표시: 팀 멤버의 오더 처리 이력을 최신순 12건 보여 주고 「開く」로 오더 상세로 이동한다."
+    }
+  ],
+  "filters": [
+    "보기 전환 「自分の対応」/「チーム状況」 (화면 내 상태, URL 미반영)",
+    "우선 안건 필터 「すべて」「至急」「返信・確定待ち」 → `PriorityTask.kind`"
+  ],
+  "actions": [
+    { "label": "オーダーを検索 / 新規オーダー", "effect": "오더 목록(전 지사·전 기간) / `/admin/orders/new`로 이동" },
+    { "label": "案件を確認する / 開く / 오더 행", "effect": "`/admin/orders/:odrno`(일부는 `?tab=direct`·`?tab=assign`)로 이동" },
+    { "label": "担当一覧へ / 탭 칩 / すべての要対応を見る", "effect": "`/admin/orders?tab=<탭>&branch=all&from=any&to=any`로 이동" },
+    { "label": "自分が引き受ける / 対応を始める", "effect": "`useInquiryLogStore.updateStatus`로 문의를 `in_progress`·담당자=본인으로 바꾸고 인계 이력을 추가" },
+    { "label": "問い合わせ一覧へ / 문의 행 / 開く", "effect": "`/admin/inquiries`(`?id=` 지정)로 이동" },
+    { "label": "お手紙・写真 開く / 写真・お手紙へ", "effect": "편지 폴더 패널 토글 / `/admin/media`로 이동" }
+  ],
+  "notes": [
+    "오더는 `useOrders`(`COOSYS_ORDERS`)와 `useMemberOrderStore.orders`를 합쳐 `useOrderOverlayStore.overlays`를 덮어쓴 값이며, 우선 안건·내 작업·탭 건수가 모두 프런트에서 계산된다. 실제로는 대시보드용 집계 API가 필요하다.",
+    "「本日の出勤メンバー」(`CDN_TEAM`)는 이름·역할·출근 상태가 하드코딩이며, 근태·전화 기록과 연동하지 않는다고 화면에 명시되어 있다.",
+    "팀 활동 피드는 실제 조작 로그(`collectActivity`)에 `buildMockTeamFeed`가 만든 가짜 이력을 섞어 표시한다.",
+    "문의 체류 판정·「今日」 기준일은 목업 시계(`MOCK_TODAY`, `mockNow`)를 쓴다.",
+    "가동 나니 수는 `useNannies`(`mockAdminNannies`)로, 저평가 판정은 `getNannyByUid`(CooSys 나니 목업)로 서로 다른 나니 데이터 소스를 쓴다."
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "page": "pages/admin/Clients.tsx",
+  "sourceHash": "8042bc0de0f0",
+  "title": "顧客管理",
+  "purpose": "회원(고객) 목록을 검색해 상세 패널에서 기본정보·회원자격·계약·돌봄 희망·이용 이력을 보고 고치는 관리자 화면. 같은 화면의 탭에서 회원 문의, 회원 공지, 재해 시 연락도 다룬다.",
+  "sections": [
+    {
+      "area": "목록 상단 집계 「総顧客数」「月極契約」「スポット」",
+      "data": "`useAdminClientsMerged`가 돌려주는 `AdminClient` 목록의 `AdminClient.contractType`",
+      "usage": "집계: 전체 건수와 계약 종류(「月極」「スポット」)별 건수를 센다. 헤더의 「全 N 件登録」도 같은 목록 건수다."
+    },
+    {
+      "area": "고객 목록 표 「顧客一覧」 탭 (「会員」 범위)",
+      "data": "`AdminClient.name`, `AdminClient.mbrno`, `AdminClient.area`, `AdminClient.childInfo`, `AdminClient.lastUsed`, 연락처 셀(`ClientContactActions`: `useContactRecipientsStore.overrides`, `useLineWorksStore.links`), 계약 서비스 셀(`buildContractServiceLines`), 다음 이용은 `useOperationalOrders`의 `CooSysOrder`(`mbrno`, `orderDate`, `startTime`)",
+      "usage": "표시: 「お客様」「連絡先・連絡」「契約サービス」「エリア」「お子様」「次回利用」「最終利用」 열을 보여 준다. 「次回利用」은 오늘 이후의 취소되지 않은 오더 중 가장 빠른 것을 화면에서 골라 오더 상세 링크로 띄운다. 행에 마우스를 올리면 `AdminClient.contractType`, `AdminClient.totalUsage` 등을 미리보기 카드로 보여 준다."
+    },
+    {
+      "area": "비회원 표 「非会員（会員登録なし）」",
+      "data": "`NON_MEMBER_PERSONS` (`NonMemberPersonsTable`)",
+      "usage": "표시: 회원 등록 없이 이용한 사람 목록을 보여 준다."
+    },
+    {
+      "area": "고객 상세 패널 「顧客詳細」 헤더와 「基本情報」 탭",
+      "data": "`AdminClient`(`name`, `mbrno`, `area`, `memberSince`, `contractType`, `activeServices`, `totalUsage`, `rating`, `subsidyApplied`, `ctiCallCount`, `lastCtiDate`), 연결된 `CooSysClient`(`station`, `postalCode`, `workplace`, `joinStatus`, `children[].usrno`, `children[].allergies`), `useClientOverlayStore.childPatchLog`, `deriveClientPayments`의 계약별 결제 상태(`PAYMENT_STATUS_LABEL`), `BillingInfo`(`BillingInfoBlock`), 「お世話場所」(오더의 돌봄 장소), `useContactRecipientsStore.overrides`, `useMemberNannyFavoritesStore.byClient`, `useConsentStore.records`, `useClientAssignNoteStore.notes`, `useClientOverlayStore.overlays`(`directSuspended`)",
+      "usage": "표시·변경: 기본 항목, 「お子様のマスタ情報」, 「お支払い状況（契約ごと）」, 「請求先情報」, 「CTI通話情報」, 「派遣準備情報」, 「用途別のメール送付先」, 「お気に入りのナニー」「いつものご希望」「初回同意」, 「好み・アサイン注意」, 「設定フラグ」(Direct 정지)를 보여 주고, 자녀 마스터·청구처·메일 수신처·배정 메모·Direct 정지를 그 자리에서 고친다."
+    },
+    {
+      "area": "「つながり」 탭",
+      "data": "`CooSysClient`의 관계 정보(`RELATIONSHIP_KIND_LABEL`로 표시), 회원 등록 전 이용(`PRIOR_GUEST_EPISODES`)",
+      "usage": "표시·변경: 기간이 있는 관계(가족 등)와 회원 등록 전 이용 이력을 보여 주고, 「お子様の追加」로 자녀를 추가한다(`useClientOverlayStore.addChild`)."
+    },
+    {
+      "area": "「会員資格」 탭",
+      "data": "`CooSysClient.joinStatus`(입회 상태 단계), `useBizMemberRequestStore.received`/`tracks`, `useContactLogStore.records`",
+      "usage": "표시·변경: 사람×제공 회사 단위의 회원 자격과 입회 상태를 보여 주고, 입회 상태 변경을 업무관리에 의뢰하거나(`JoinStatusRequestButton`) 입회 관련 연락을 보내며 「連絡の記録」를 보여 준다."
+    },
+    {
+      "area": "「契約・枠」 탭",
+      "data": "자녀별 계약(`ChildContract`, `memberTypeCode`, 자치체 코드), 상품 카탈로그 행, `useOrderOverlayStore.overlays`, 이용 실적 기반 「使った時間と残り」(`EntitlementUsageList`), 이용 범위 「利用枠」",
+      "usage": "표시·변경: 계약 서비스를 자녀 단위로 보여 주고, 카탈로그 행을 눌러 계약 추가(`addContract`), 「終了」로 계약 종료(`endContract`), 계약 서류 입력(`setContractDocument`)을 한다. 확정 실적으로 연도별 사용 시간과 남은 범위를 계산해 보여 준다."
+    },
+    {
+      "area": "「お世話の希望」 탭",
+      "data": "`familyProfileOfMember`로 구한 `FamilyProfile`(`useFamilyProfileRecordStore.records` 우선, 없으면 `mockFamilyProfiles`)의 `profilingCategories[].items[].answer`, `usePreferenceProxyLogStore.entries`",
+      "usage": "입력·변경: 카테고리별 돌봄 희망 답을 보여 주고, 운영자가 대신 고쳐 저장하면 프로필을 저장하고 변경 이력(대리 입력 로그)을 남긴다. 아래에 이 회원의 대리 입력 이력을 보여 준다."
+    },
+    {
+      "area": "「会話ログ」 탭",
+      "data": "`mockClientProfilingOverviews`(`totalConversations`, `lastInteraction`), `mockConversations`(`messages`, `summary`, `profilingItemsExtracted`)",
+      "usage": "표시: AI 에이전트와의 대화 수·최종 대화일·추출 항목 수를 집계하고, 가장 최근 대화를 말풍선으로 미리 보여 준다."
+    },
+    {
+      "area": "「予約・利用履歴」 탭",
+      "data": "`ClientOrderCalendar`(`useOperationalOrders`의 이 회원 `CooSysOrder`), `mockServiceRequests`(`requestedDate`, `timeSlot`, `childNames`, `matchedNannyName`, `requirements`, `status`)",
+      "usage": "표시·이동: 회원 예약을 월 달력으로 보여 주고, 접힌 「アプリからの依頼履歴」에 앱 의뢰 이력을 보여 준다. 의뢰 행을 누르면 실적 목록(`/admin/results?client=`)으로 이동한다."
+    },
+    {
+      "area": "「会員からの問合せ」 탭",
+      "data": "`useInquiryLogStore.entries`를 `memberInquiriesOf`로 거른 `Inquiry`(`id`, `receivedAt`, `fromName`, `mbrno`, `source`, `category`, `content`, `assignedTo`, `status`)",
+      "usage": "집계·필터: 「会員問合せ合計」「受付未対応」「対応中」「今月CTI件数」를 세고, 집계 카드를 눌러 상태로 거르며 검색어로 찾는다. 표는 읽기 전용이다."
+    },
+    {
+      "area": "「会員向けお知らせ」 / 「災害時連絡（会員向け）」 탭",
+      "data": "화면 안 상수 `CLIENT_NOTICES`, `DISASTER_EVENTS`",
+      "usage": "표시: 공지 목록(공개일·제목·카테고리·대상·상태·개봉률)과 재해 이벤트 목록(대상·응답·안부 확인·응답률)을 보여 준다. 공지 작성 폼은 검증만 하고 저장하지 않는다."
+    }
+  ],
+  "filters": [
+    "「会員名 (氏名)」: `AdminClient.name` 또는 `AdminClient.area` 부분 일치",
+    "「会員名 (カナ)」: `AdminClient.nameKana` 부분 일치",
+    "「会員番号」: `AdminClient.mbrno` 부분 일치 (URL 쿼리 `mbrno`)",
+    "「電話番号」: 회원 전화번호 하이픈 무시 부분 일치",
+    "「支社」: `AdminClient.branch` (広尾/新宿/恵比寿)",
+    "「サービス区分」: `CLIENT_CATEGORY_FILTER_OPTIONS`, 회원의 서비스 구분 코드",
+    "「契約種別」(상세 검색): `AdminClient.contractType` (月極/スポット/年間)",
+    "「状態 (複数選択可)」(상세 검색): `CLIENT_STATUS_FILTER_OPTIONS`, `AdminClient.joinStatus`를 회원 상태로 바꿔 비교",
+    "「法人内コード」「法人契約番号」「法人名」「法人名 (カナ)」(상세 검색): `AdminClient.corpMbr.corpCode`, `AdminClient.corpMbr.contractNo`, `AdminClient.corpInf.name`, `AdminClient.corpInf.nameKana`",
+    "범위 「会員」/「非会員（会員登録なし）」",
+    "상세 패널 열기: URL 쿼리 `open`(회원번호)",
+    "문의 탭: 검색어, 집계 카드(合計/受付未対応/対応中/今月CTI)"
+  ],
+  "actions": [
+    { "label": "＋ 入会受付", "effect": "신규 회원 입력 폼. 저장하면 `useRegisteredClientsStore.addClient`로 회원(`CooSysClient`, 새 회원번호, 초기 입회 상태)을 추가하고, 법인 회원이면 `useBizMemberRequestStore.receive`로 업무관리에 「新規登録（法人）」 의뢰를 넣는다. 이후 목록을 그 회원번호로 거른다" },
+    { "label": "자녀 마스터 편집(「お子様のマスタ情報」)", "effect": "`useClientOverlayStore.patchChild`로 자녀 정보를 고치고 변경 이력(`childPatchLog`)을 남긴다" },
+    { "label": "請求先情報 保存", "effect": "`useClientOverlayStore.patchBillingInfo`로 청구처 정보를 덮어쓴다" },
+    { "label": "用途別のメール送付先", "effect": "`useContactRecipientsStore.setRecipient`로 용도별 메일 수신처를 바꾼다" },
+    { "label": "好み・アサイン注意 추가", "effect": "`useClientAssignNoteStore.addNote`로 배정 주의 메모를 추가한다" },
+    { "label": "Direct 停止 / 再開", "effect": "`useClientOverlayStore.suspendDirect`(이유 포함) / `resumeDirect`, 이력은 `directSuspendLog`" },
+    { "label": "お子様の追加", "effect": "`useClientOverlayStore.addChild`" },
+    { "label": "계약 추가 / 「終了」 / 계약 서류", "effect": "`useClientOverlayStore.addContract` / `endContract` / `setContractDocument`" },
+    { "label": "{코드}（{단계}）へ・業務管理へ依頼", "effect": "`useBizMemberRequestStore.receive`로 입회 상태 변경(`join_status_change`) 의뢰를 넣는다. 처리 중 의뢰가 있으면 버튼 대신 상태를 보여 준다" },
+    { "label": "送信する (입회 연락)", "effect": "`useContactLogStore.send`로 연락을 보내고 기록한다" },
+    { "label": "お世話の希望 保存", "effect": "`useFamilyProfileRecordStore.save`로 프로필 저장, `usePreferenceProxyLogStore.record`로 대리 입력 이력 기록, 같은 회원이면 `useAiAgentStore.setState`로 회원 앱 쪽 프로필도 갱신" },
+    { "label": "お金の一枚（業務管理）", "effect": "데이터 변경 없음. `/biz?member=<회원번호>`로 이동" },
+    { "label": "お知らせ作成 / 編集", "effect": "저장하지 않음(목업 안내 토스트만 표시)" }
+  ],
+  "notes": [
+    "목록은 `useAdminClientsMerged`가 목업 고객(`mockAdminClients`/`COOSYS_CLIENTS` 계열)에 신규 등록(`useRegisteredClientsStore`), 수정분(`useClientOverlayStore`), 상태 전환을 덮어써 만든 뒤 모든 검색 조건을 화면에서 거른다. 실제 구현에서는 검색 조건을 받는 회원 목록 API와 페이지네이션이 필요하다.",
+    "목록용 `AdminClient`와 상세용 `CooSysClient`가 따로 있고 `lookupCooSysClientForAdminMerged`로 이어 붙인다. CooSys 데이터가 없으면 「つながり」「会員資格」「契約・枠」 탭을 보여 주지 못한다. 실제로는 하나의 회원 모델로 합쳐야 한다.",
+    "「次回利用」은 행마다 전체 오더를 걸러 계산한다. 실제로는 서버가 목록 응답에 다음 예약을 담아야 한다.",
+    "「派遣準備情報」의 인터폰·고정전화·언어, 「災害時情報」 피난 장소, 직업, 「セキュリティ情報」(MFA·최종 로그인 등)는 「未登録」 고정 표시다. 「会員向けお知らせ」「災害時連絡」 탭의 목록·집계 숫자(평균 개봉률 74%, 등록 회원 1245 등)는 하드코딩이다.",
+    "「会話ログ」와 앱 의뢰 이력은 `mockConversations`, `mockServiceRequests`, `mockClientProfilingOverviews` 목업에서 `AdminClient.id`로 찾는다."
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "page": "pages/admin/CustomerFeedback.tsx",
+  "sourceHash": "042384ff28c7",
+  "title": "お客様・ナニーのフォロー",
+  "purpose": "고객 피드백(상담·연락 희망·저평가·좋았던 점)과 나니의 본부 상담을 큐별로 관리하는 화면. 담당 인수, 다음 행동·확인 일시 기록, 고객/나니 연락, 칭찬의 나니 전달, 수동 접수, 나니 면담 희망 확정까지 다룬다.",
+  "sections": [
+    {
+      "area": "즉시 대응 미인수 경고 「即時対応 N件が未引受です」",
+      "data": "`useCustomerFeedbackStore.cases` (`FeedbackCase`), `followupPriority`, `isFollowupUnassigned`",
+      "usage": "집계: 우선도 immediate이면서 담당이 인수하지 않은 건수를 경고로 띄우고 「対象を表示」로 해당 조건 필터를 건다."
+    },
+    {
+      "area": "큐 탭 「対応が必要」「未引受」「期限超過」「良かった点」「すべて」「ナニーからの相談」",
+      "data": "`followupCounts(all, now, refinement)`, `countUnansweredHeadquartersTickets(useHeadquartersSupportStore.tickets)`",
+      "usage": "집계: 큐별 건수를 표시하고 클릭 시 큐를 전환한다. 「ナニーからの相談」은 미회답 상담 건수."
+    },
+    {
+      "area": "검색·필터 「検索・絞り込み」",
+      "data": "`followupSearchText` (고객명·나니·담당·본문·안건ID), `FeedbackCase.priority` (`FOLLOWUP_PRIORITY`)",
+      "usage": "필터: 키워드와 대응 우선도로 큐 내 건을 좁히고 해당/전체 건수를 표시한다."
+    },
+    {
+      "area": "팔로 목록 표 「優先度・確認日時」「お客様・利用日」「声の内容」「担当・次の行動」「状況」",
+      "data": "`FeedbackCase.priority`, `due`, `source.clientId`/`date`/`nannyName`, `concern`, `positive`, `contact`, `rating`, `intakeChannel`, `owner`, `nextAction`, `status`; 고객명은 `mockAdminClients`",
+      "usage": "표시: 우선도·다음 확인 일시(기한 초과 강조), 고객·이용일, 소리 배지(低評価/対応が必要な点/良かった点/連絡希望/접수 경로)와 본문, 담당·다음 행동, 상태를 표시하고 상세 패널을 연다."
+    },
+    {
+      "area": "나니 상담 표 (`HeadquartersTicketTable`) 「状態」「ナニー」「相談の内容」「実績」",
+      "data": "`useHeadquartersSupportStore.tickets` (`HeadquartersTicket.nannyUid`, `at`, `kind`, `question`, `orderId`, `answer`), `getNannyByUid`",
+      "usage": "표시: 미회답 우선으로 정렬한 나니 상담을 나열하고, 관련 오더 실적 탭 링크와 상세 열기를 제공한다."
+    },
+    {
+      "area": "나니 상담 상세 「ナニーからの相談」",
+      "data": "`HeadquartersTicket.question`, `resultRevisions`, `sourceIds`(`helpTitlesFor`), `helpVersion`, `answer`, `answeredAt`",
+      "usage": "변경: 상담 내용과 참조 자료를 보여 주고 최대 2000자 회답을 등록한다."
+    },
+    {
+      "area": "팔로 상세 — 요약·인수 / 「受付原文（本部のみ）」",
+      "data": "`FeedbackCase.publicId`, `owner`, `due`, `nextAction`, `source.orderId`, `rating`, `contact`, `sharePraise`, `positive`, `concern`, `at`",
+      "usage": "표시: 책임자·다음 확인·다음 행동과 접수 원문(평가·연락 희망·칭찬 공유 허가·좋았던 점/우려점)을 표시하고 인수·인수 취소를 받는다."
+    },
+    {
+      "area": "팔로 상세 — 「担当・次の行動を記録」",
+      "data": "입력: priority, owner, due, waitingFor(`FeedbackWaitingFor`), nextAction, status, 기록 종류, 대응 내용",
+      "usage": "변경: 담당·확인 일시·회신 대기·다음 행동·상태를 갱신하고 대응 기록을 이력에 남긴다."
+    },
+    {
+      "area": "팔로 상세 — 「連絡・ヒアリング」 (`FollowupContactPanel`)",
+      "data": "`useFollowupConversationStore.threads` (`FollowupConversation`, `FollowupMessage`)",
+      "usage": "변경: 고객 또는 나니에게 보낼 확인 메시지를 작성·발송하고, 안건의 대화를 편집·취소한다."
+    },
+    {
+      "area": "팔로 상세 — 「ナニーに届いた良かった点」 / 「対応・共有履歴」",
+      "data": "`usePublishedPraiseStore.items[publicId]` (rating, text), `praiseUndeliverableReason`, `FeedbackCase.history`",
+      "usage": "표시: 나니 Thanks 화면에 게시 중인 칭찬을 보여 주고 취소할 수 있으며, 대응·공유 이력을 시간 역순으로 표시한다."
+    },
+    {
+      "area": "수동 등록 패널 「フォローを手動登録」",
+      "data": "`FeedbackIntakeChannel`, `FeedbackIntakeKind`, 회원ID, `followupOrderChoices(useOperationalOrders().orders, ...)`, `useCoosysNannies()` 나니 명부, 발생 일시, 내용, 우선도, 다음 확인, 다음 행동",
+      "usage": "입력: 전화·메일 등으로 받은 소리를 등록한다. 회원ID를 넣으면 그 회원의 오더를 선택지로 제공한다."
+    },
+    {
+      "area": "나니 면담 희망 큐 「研修・スキルの面談希望」 (`NannyInterviewQueue`)",
+      "data": "`useInterviewRequestStore.records`, `loadError`",
+      "usage": "변경: 나니의 연수·스킬 면담 희망을 나열하고 확정 일시를 저장한다."
+    }
+  ],
+  "filters": [
+    "큐 탭 — `FollowupQueueFilter` action/unassigned/overdue/praise/all + nanny (쿼리 `queue=nanny`로 초기 선택)",
+    "「お客様・ナニー・担当・本文・案件ID」 키워드 — `followupSearchText` 대상 (쿼리 `q`로 초기값)",
+    "「対応優先度」 — `FeedbackCase.priority` (`FeedbackPriority`)"
+  ],
+  "actions": [
+    { "label": "この案件を引き受ける", "effect": "`useCustomerFeedbackStore.accept(id, actor, at)` — owner·acceptedAt 설정, new→active, 이력 추가" },
+    { "label": "引き受けを取り消す → 取り消す", "effect": "`useCustomerFeedbackStore.unaccept(id, actor, at)` — owner·acceptedAt 비움, active→new, 이력 추가" },
+    { "label": "対応記録を保存 (担当・次の行動を記録)", "effect": "`useCustomerFeedbackStore.update(id, { owner, due, status, priority, nextAction, waitingFor }, kind, note, actor, at)` — 안건 갱신과 이력 추가" },
+    { "label": "取り下げる (ナニーに届いた良かった点)", "effect": "`useCustomerFeedbackStore.revoke(id, actor, at)` — 나니에게 게시된 칭찬을 내림" },
+    { "label": "受付してフォローに追加", "effect": "`useCustomerFeedbackStore.createManual({ channel, kind, clientId, orderId, nannyName, nannyUid, occurredAt, content, priority, due, nextAction }, actor, at)` — 수동 안건 생성 후 상세를 연다" },
+    { "label": "確認した内容を送る / 編集 / 取り下げる (連絡・ヒアリング)", "effect": "`useFollowupConversationStore.send` / `edit` / `retract` — 팔로 대화 스레드 메시지 추가·수정·취소" },
+    { "label": "回答する (ナニーからの相談)", "effect": "`useHeadquartersSupportStore.answer(ticketId, reply)` — 회답 저장, 나니 자료 화면에 반영" },
+    { "label": "確定日時を保存する", "effect": "`useInterviewRequestStore.confirm(id, start, end)` — 면담 확정 일시 저장" },
+    { "label": "체험용 샘플 다시 넣기 → 入れ直す", "effect": "`useCustomerFeedbackStore.resetExamples()` 후 샘플 안건의 대화 스레드를 `useFollowupConversationStore.setState`로 삭제" }
+  ],
+  "notes": [
+    "안건이 하나도 없으면 화면 진입 시 `addExamples()`로 체험용 샘플(`sampleFeedbackCases`)을 넣는다. 고객명은 `mockAdminClients`/`getClientByMbrno` 목업에서 찾는다.",
+    "`useCustomerFeedbackStore`는 sessionStorage(persist `customer-feedback-intake`, version 2)라 탭 단위로만 유지된다. 실제 구현 시 피드백 안건·대응 이력·칭찬 게시·나니 상담 테이블이 필요하다.",
+    "우선도·기한 초과·미인수 판정은 `customer-followup`의 화면측 계산(`followupPriority`, `isFollowupOverdue`, `isFollowupUnassigned`)이며 기준 시각은 `mockNow()`.",
+    "화면 문구대로 연락 기록·수동 등록은 외부로 전화·메시지를 보내지 않는다. 실제 발송 연동은 별도로 필요하다(추정)."
+  ]
+}

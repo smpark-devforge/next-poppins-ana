@@ -1,0 +1,64 @@
+{
+  "page": "pages/admin/LineWorksTalk.tsx",
+  "sourceHash": "dc535d6de9f1",
+  "title": "LINE WORKS 連携 / トーク",
+  "purpose": "LINE WORKS 토크 하나의 대화를 보고, 회원과 연결·해제하며, 대화에서 신규 오더 의사·금지사항·선호를 추출하고 대화 내용에 질문하는 화면. 추출한 오더 의사를 오더 신규 입력으로 넘긴다.",
+  "sections": [
+    {
+      "area": "동기화 바 (`LineWorksSyncBar talkId`)",
+      "data": "`useLineWorksSyncStore.checkedAt[talkId]`, `busy`, `error`, `message`, `refresh`",
+      "usage": "변경: 이 토크의 마지막 확인 시각을 표시하고 「このトークを確認」으로 해당 토크만 다시 읽는다."
+    },
+    {
+      "area": "헤더 (상대 이름·ID)",
+      "data": "`useLineWorksSyncStore.talks`에서 `:talkId`로 찾은 `LwTalk.displayName`, `lwUserId`",
+      "usage": "표시: 토크 상대를 표시한다. 토크가 없으면 「トークが見つかりません」과 목록 링크만 보인다."
+    },
+    {
+      "area": "대화 영역 「トーク」",
+      "data": "`LwTalk.messages` (`LwMessage.id`, `sender`, `text`, `at`), `recentMessages`, `LW_RECENT_LIMIT`",
+      "usage": "표시: 기본은 최근 100건만 말풍선으로 표시(고객/「コンシェルジュ」 구분)하고, 그 이전 건수를 안내한다. 근거 메시지로 점프하면 전체 표시로 전환해 강조한다."
+    },
+    {
+      "area": "회원 연결 「会員紐付け」",
+      "data": "`useLineWorksStore.links`, `effectiveMbrno`, `COOSYS_CLIENTS` (`CooSysClient.mbrno`, `nameSei`, `nameMei`), `buildContractServiceLines` (serviceName, costSummary)",
+      "usage": "변경: 연결된 회원의 회원번호·이름·계약 서비스와 요금 요약을 표시하고 고객 상세 링크·연결 해제를 제공한다. 미연결이면 회원 검색 모달로 연결한다."
+    },
+    {
+      "area": "회원 검색 모달 (`ClientSearchModal`)",
+      "data": "`COOSYS_CLIENTS`에 `useClientOverlayStore.overlays`를 `applyClientOverlay`로 덮은 후보 목록 (`ClientSearchTarget`)",
+      "usage": "입력: 고객을 검색·선택해 이 토크에 연결한다."
+    },
+    {
+      "area": "신규 오더 「新規オーダー」 (AI 判読)",
+      "data": "`detectOrderIntent(visibleMessages)` → `OrderIntent` (date, startTime, endTime, childName, note, sourceMessageIds)",
+      "usage": "이동: 「AIで判定する」로 최근 대화에서 희망일·시간·자녀를 읽어 표시하고, 회원이 연결되어 있으면 그 내용을 가지고 오더 신규 입력으로 넘어간다."
+    },
+    {
+      "area": "추출 카드 「してはいけないこと」「好み・喜ばれること」 (AI 抽出)",
+      "data": "`extractNgItems`, `extractPreferences` → `ExtractedItem` (text, sourceMessageIds)",
+      "usage": "표시: 최근 대화에서 금지사항·선호를 뽑아 나열하고, 클릭하면 근거 메시지로 이동한다."
+    },
+    {
+      "area": "대화 질문 「この会話に質問する」 (AI 回答)",
+      "data": "`answerFromHistory(talk.messages, q)`, `useLineWorksStore.qaHistory[talkId]` (`QaEntry.q`, `answer`, `sourceMessageIds`, `at`)",
+      "usage": "변경: 전체 기간 메시지에서 질문에 답할 고객 메시지를 찾아 답과 근거를 표시하고, 질문 이력(최근 5건 표시, 최대 10건 보관)에 남긴다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "このトークを確認", "effect": "`useLineWorksSyncStore.refresh(talkId)` — 해당 토크 스냅샷을 다시 읽고 `checkedAt[talkId]` 갱신" },
+    { "label": "会員と紐付ける (모달에서 선택)", "effect": "`useLineWorksStore.linkTalk(talkId, mbrno)` — `links`에 토크→회원번호 저장" },
+    { "label": "紐付けを解除", "effect": "확인 대화상자 후 `useLineWorksStore.unlinkTalk(talkId)` — `links[talkId]`를 null로 저장(초기 연결도 무효화)" },
+    { "label": "AIで判定する", "effect": "`detectOrderIntent` 결과를 화면 상태에만 보관(저장 없음)" },
+    { "label": "この内容で新規オーダー入力へ", "effect": "`saveLineworksOrderHandoff(sessionStorage, { talkId, mbrno, displayName, note, date, startTime, endTime })` 후 `/admin/orders/new?mbrno=...`로 이동. 회원 미연결 시 비활성" },
+    { "label": "質問", "effect": "`useLineWorksStore.addQaEntry(talkId, { q, answer, sourceMessageIds, at })` — 질문·답 이력 추가" },
+    { "label": "顧客詳細を開く", "effect": "이동: `clientDetailPath(mbrno)`" }
+  ],
+  "notes": [
+    "「AI 判読」「AI 抽出」「AI 回答」 표시가 있지만 목업에서는 `line-works-analysis`·`line-works-qa`의 정규식/키워드 일치 로직이다. 실제 구현 시 LLM 등 분석 API로 대체될 자리(추정).",
+    "회원 정보는 `COOSYS_CLIENTS` 목업 상수에서 찾는다. 연결 정보·질문 이력은 persist `admin-line-works`, 토크 본문은 `line-works-view-snapshot`으로 브라우저에만 저장된다.",
+    "오더 입력으로의 인계는 sessionStorage 키(`LINEWORKS_ORDER_HANDOFF_KEY`)를 통한 화면 간 전달이다. 실제로는 오더 초안 API 또는 쿼리 파라미터로 바꿔야 한다(추정).",
+    "질문 이력의 시각 `at`은 `mockNow()` 기준 HH:mm만 저장한다."
+  ]
+}

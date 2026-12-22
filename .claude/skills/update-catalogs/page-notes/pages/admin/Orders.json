@@ -1,0 +1,121 @@
+{
+  "page": "pages/admin/Orders.tsx",
+  "sourceHash": "3a88f287c6d9",
+  "title": "オーダー一覧",
+  "purpose": "코디네이터(CDN)가 전체 오더를 업무 탭(要対応·緊急 등)과 다양한 검색 조건으로 좁혀 보고, 담당 설정·CDN 코멘트·일괄 처리를 하는 오더 관리의 기점 화면. `?tab=drafts`(下書き)와 `?tab=irregular`(イレギュラー) 탭에서는 접수 초안 목록과 イレギュラー 안건 대응 화면을 함께 보여 준다.",
+  "sections": [
+    {
+      "area": "헤더 「オーダー一覧」·오더 번호 검색",
+      "data": "`CooSysOrder.odrno`, `resolveClientByMbrno`(정기 오더 범위 표시용 회원 이름)",
+      "usage": "필터: 오더 번호를 입력하면 탭·지사·기간 조건을 무시하고 전체 오더에서 번호로 찾는다(`?odrno=`). `?mbrno=&regularOnly=1`로 들어오면 해당 회원의 정기(定例) 오더 범위 문구와 「解除」 버튼을 표시한다."
+    },
+    {
+      "area": "검색 조건 패널 「検索条件」",
+      "data": "`CooSysOrder.clientName`, `CooSysOrder.assignedNannyName`, `CooSysOrder.receivedBy`, `CooSysOrder.receivedMethod`, `CooSysOrder.status`, `CooSysOrder.orderDate`, `CooSysOrder.startTime`, `CooSysClient.phone`, `CooSysClient.corpName`, `COOSYS_BRANCHES`, `RECEIVED_METHODS`, `ORDER_STATUS_LABEL`",
+      "usage": "필터: 고객명·전화번호·나니명·법인계약·접수자·고객담당·지사·구분/요금 플랜·접수 방법·오더일·청구월·시작 시각·상태로 좁힌다. 법인·고객담당 후보는 오더의 `mbrno`로 고객을 찾아 만든다. 「該当 n / 全 m 件」으로 건수를 보여 준다."
+    },
+    {
+      "area": "기본 검색 조건 저장 「この条件を既定にする」",
+      "data": "`useOrderListDefaultsStore.conditions`, `useOrderListDefaultsStore.save`, `useOrderListDefaultsStore.notice`",
+      "usage": "변경: 현재 URL 쿼리의 검색 조건을 이 단말의 기본값으로 저장하고, 다음에 화면을 열 때 URL에 조건이 없으면 저장된 조건을 적용한다. 저장된 조건이 없으면 지사 「広尾」를 기본으로 고정한다."
+    },
+    {
+      "area": "자주 쓰는 구분 「よく使う区分」",
+      "data": "`useFavoriteServiceStore.favorites`, `useFavoriteServiceStore.toggle`",
+      "usage": "필터: 「区分・料金プラン」 옆 ☆로 즐겨찾기에 넣은 서비스 구분을 칩으로 표시하고, 누르면 그 구분으로 좁힌다(`?svc=`)."
+    },
+    {
+      "area": "업무 탭 「要対応」「緊急」「3日前」「指名NG戻し未済」「システム処理中」「ホールド中」「病児・感染症」「確定」「実績確認」「全て」「担当オーダー」",
+      "data": "`CooSysOrder`(`useOrders` → `COOSYS_ORDERS`) + `useMemberOrderStore.orders`, `useOrderOverlayStore.overlays`, `filterOrdersByTab`, `getTabCount`, `ORDER_TAB_LABEL`",
+      "usage": "집계: 지사·기간(또는 청구월)으로 좁힌 오더에서 탭별 건수를 세어 배지로 보여 준다. 「担当オーダー」는 로그인 사용자가 담당했거나 조작한 오더(`collectActivity`/`operatedOdrnosOf`)로 판정한다. 「緊急」이 1건 이상이면 업무 종료 시 0건으로 하라는 업무 규칙 배너를 표시한다."
+    },
+    {
+      "area": "오더 목록 표 (열 「オーダー」「実施」「顧客」「利用者」「場所」「手配」「注意」「コメント」)",
+      "data": "`CooSysOrder.odrno`, `CooSysOrder.receivedAt`, `CooSysOrder.orderDate`, `CooSysOrder.startTime`, `CooSysOrder.endTime`, `CooSysOrder.clientName`, `CooSysOrder.childrenInfo`, `CooSysOrder.homeStation`, `CooSysOrder.careLocation`, `CooSysOrder.status`, `CooSysOrder.assignedNannyName`, `CooSysOrder.secondAssignedNannyName`, `CooSysOrder.isHeld`, `CooSysOrder.urgencyScore`, `CooSysOrder.isRegular`, `CooSysOrder.isSick`, `CooSysOrder.cdnComment`, `CalcMasters`",
+      "usage": "표시: 오더마다 실시 일시·고객과 계약 플랜(`orderPlanLabel`/`priceBookOfOrder`)·자녀·최근 역·수배 상황·담당 체크·긴급도/定例/イレギュラー対応中/お戻し連絡/会員アプリでキャンセル·変更 배지·CDN 코멘트를 표시한다. 오더 목록은 원본 오더에 `useOrderOverlayStore.overlays`를 덮어쓴(`applyOverlay`) 값이다. 정렬 가능, 30건 단위 페이지."
+    },
+    {
+      "area": "행 호버 카드",
+      "data": "`CooSysOrder`, `CooSysClient`(`resolveClientByMbrno`), `useOrderOverlayStore.overlays[odrno].cdnCommentMeta`",
+      "usage": "표시: 고객 셀에 마우스를 올리면 `buildOrderHoverSummary`로 만든 오더 요약을 카드로 보여 준다."
+    },
+    {
+      "area": "「指名NG戻し未済」 탭의 お戻し連絡 필터 / 「要対応」 탭의 コメント 필터",
+      "data": "`CooSysOrder.returnContactStatus`, `CooSysOrder.nominateType`, `useOrderOverlayStore.overlays[odrno].cdnCommentMeta`",
+      "usage": "필터: 지명 NG 반환 오더를 연락 상태(未連絡·連絡済·不要)로, 要対応 오더를 코멘트 유무·본인 작성 여부로 좁힌다. 未連絡 상태로 일정 시간 이상 지나면 「（滞留）」 배지를 붙인다."
+    },
+    {
+      "area": "CDN 코멘트 모달 「CDN コメント（履歴と編集）」",
+      "data": "`useOrderOverlayStore.overlays[odrno].cdnComment`, `useOrderOverlayStore.overlays[odrno].logs`, `useOrderOverlayStore.setCdnComment`, `useOrderOverlayStore.appendLogs`",
+      "usage": "입력: CDN 간 공유 코멘트를 편집·삭제하고, 오더 로그에 「コメント更新」으로 남긴다. 아래에 로그에서 뽑은 코멘트 이력(`commentHistory`)을 새 순서로 표시한다."
+    },
+    {
+      "area": "「下書き」 탭",
+      "data": "`useOrderDraftStore.drafts`, `useOrderDraftStore.discardDraft`, `OrderDraft`",
+      "usage": "표시: 저장된 오더 접수 초안을 `DraftList`로 나열한다. 재개하면 `/admin/orders/new?draft=<id>`로 이동하고, 파기하면 store에서 지운다."
+    },
+    {
+      "area": "「イレギュラー」 탭 (`Irregulars.tsx`의 `IrregularCasesView`) — 상태 집계·분류 칩·안건 표",
+      "data": "`useIrregularStore.cases`, `IrregularCase.id`, `IrregularCase.category`, `IrregularCase.clientName`, `IrregularCase.odrno`, `IrregularCase.draftId`, `IrregularCase.note`, `IrregularCase.reportedAt`, `IrregularCase.assignee`, `IrregularCase.status`",
+      "usage": "집계: 접수 중 기록된 イレギュラー 안건을 상태(未対応·対応中·解決済, 라벨은 `IRREGULAR_STATUS_LABEL`)별 건수와 분류별 건수로 보여 주고, 상태 탭·분류 칩으로 좁힌 안건을 표로 표시한다. 오래 방치된 안건(`isStaleCase`)은 빨간 선으로 강조한다. 대상이 초안이면 「続きを再開」로 접수 화면으로 이동한다."
+    },
+    {
+      "area": "「イレギュラー」 탭 — 안건 상세 패널",
+      "data": "`IrregularCase.comments`, `IrregularCase.resolution`, `IrregularCase.reportedBy`, `useIrregularStore.setAssignee`, `useIrregularStore.addComment`, `useIrregularStore.resolve`, `useAuthStore.user`",
+      "usage": "변경: 담당자를 정하면(「自分が担当」 포함) 対応中으로 진행하고, 대응 메모를 쌓으며, 해결 기록(필수)을 입력해 解決済로 바꾼다. 해결 기록은 사례로 표에도 표시된다."
+    }
+  ],
+  "filters": [
+    "탭 `?tab=`: required(要対応, 기본)·urgent·3days_ago·nominate_ng·system_processing·held·sick·confirmed·resultReview·all·mine, 그리고 drafts(下書き)·irregular(イレギュラー)",
+    "「オーダー番号で検索」 `?odrno=` → `CooSysOrder.odrno` (입력 시 탭·지사·기간 조건 무시)",
+    "「顧客名」 `?client=` → `CooSysOrder.clientName`·고객 이름(`matchesClientNameQuery`)",
+    "「お客様電話番号」 `?phone=` → `CooSysClient.phone`",
+    "「ナニー名」 `?staff=` → `CooSysOrder.assignedNannyName` 부분 일치",
+    "「法人契約」 `?corp=` → 고객의 `CooSysClient.corpName`",
+    "「受付者」 `?receivedBy=` → `CooSysOrder.receivedBy`",
+    "「顧客担当」 `?coordinator=` → 고객 담당 코디네이터(`coordinatorNameOfMbrno`)",
+    "「支社」 `?branch=` (기본 広尾, all=指定なし) → `filterByBranch`",
+    "「区分・料金プラン」 `?svc=` → `matchesServiceCategoryFilter`",
+    "「受付方法」 `?method=` → `CooSysOrder.receivedMethod`",
+    "「オーダー日 (From / To)」 `?from=`·`?to=` (기본 오늘~3개월 후, any=지정 없음) → `CooSysOrder.orderDate`",
+    "「請求月」 `?invoiceMonth=` (今月/先月 버튼) → `filterByInvoiceMonth` (지정 시 오더일 조건 대신 적용)",
+    "「開始時刻 (From / To)」 `?timeFrom=`·`?timeTo=` → `CooSysOrder.startTime`",
+    "「ステータス」 `?status=` (쉼표 구분 다중 선택) → `CooSysOrder.status`",
+    "「キャンセルを除く」 `?excludeCancel=` (기본 ON) → 취소 계열 상태 제외",
+    "「レギュラー除く」 `?excludeRegular=` → `CooSysOrder.isRegular` 제외",
+    "「運用オーダーを表示」 `?showOperational=` → 야간 대기·임시·연수용 운용 오더 포함(`isOperationalOrder`)",
+    "「Wポピンズのみ」 `?double=` → 나니 2명 체제 오더(`isDoublePoppins`)",
+    "「イレギュラー種別のみ（病児等）」 `?irregular=` → 통상 이외 종별(`isIrregular`)",
+    "「イレギュラー対応中のみ」 `?irregularCase=` → `useIrregularStore.cases`에 안건이 있는 오더",
+    "`?mbrno=`·`?regularOnly=` (다른 화면에서 진입) → 특정 회원·정기 오더만",
+    "「コメントで絞り込み」 `?cmt=` (要対応 탭) → CDN 코멘트 유무·본인 작성",
+    "「お戻し連絡ステータスで絞り込み」 (指名NG戻し未済 탭, URL 미반영) → `CooSysOrder.returnContactStatus`",
+    "「曜日」 체크박스는 비활성(미구현)",
+    "정렬: 번호·受注·実施日·時間·顧客名·最寄駅·状況·アサイン·緊急度·種別"
+  ],
+  "actions": [
+    { "label": "＋ オーダー新規入力", "effect": "`/admin/orders/new`(오더 접수 화면)로 이동" },
+    { "label": "CSV ダウンロード", "effect": "목업 스텁(`useMockStubAction`), 데이터 변경 없음" },
+    { "label": "행 클릭 / オーダー番号", "effect": "`/admin/orders/:odrno`(오더 상세)로 이동" },
+    { "label": "실시일 버튼", "effect": "`/admin/clients/:mbrno/calendar?date=`(회원 캘린더)로 이동" },
+    { "label": "🤝 (候補探索)", "effect": "매칭이 필요한 오더(`needsMatching`)에서 오더 상세의 수배 탭 후보 탐색(`?tab=arrange&open=candidates`)으로 이동" },
+    { "label": "담당 체크박스 (担当オーダーに設定 / 解除)", "effect": "`useOrderOverlayStore.setHeld`로 담당 여부를 바꾸고 `useOrderOverlayStore.appendLogs`에 「担当設定/担当解除」 로그를 추가. 다른 사람이 담당 중이면 확인 모달(`HeldReleaseConfirmModal`)을 거친다" },
+    { "label": "担当オーダーに設定 (일괄)", "effect": "선택한 오더 중 미담당·본인 담당 건에 `useOrderOverlayStore.setHeld` + `appendLogs`, 타인 담당 건은 건너뜀" },
+    { "label": "CSV エクスポート (일괄)", "effect": "선택한 오더를 `exportToCsv`로 CSV 출력(데이터 변경 없음)" },
+    { "label": "顧客へ一括メール", "effect": "토스트만 표시하는 데모(실제 송신 없음)" },
+    { "label": "保存 / コメントを削除 (CDN コメント)", "effect": "`useOrderOverlayStore.setCdnComment`로 코멘트와 작성자·시각을 저장하고 `appendLogs`에 「コメント更新」 기록. 삭제는 빈 문자열 저장" },
+    { "label": "この条件を既定にする", "effect": "`useOrderListDefaultsStore.save`로 현재 URL 조건을 단말 기본값으로 저장" },
+    { "label": "☆ / ★ (区分 お気に入り)", "effect": "`useFavoriteServiceStore.toggle`로 서비스 구분 즐겨찾기 추가·해제" },
+    { "label": "下書き 再開 / 破棄", "effect": "`/admin/orders/new?draft=<id>`로 이동 / `useOrderDraftStore.discardDraft`로 초안 삭제" },
+    { "label": "自分が担当 / 担当者 입력 (イレギュラー)", "effect": "`useIrregularStore.setAssignee`로 담당자 설정, 상태가 対応中으로 진행" },
+    { "label": "記録 (イレギュラー 対応メモ)", "effect": "`useIrregularStore.addComment`로 대응 메모 추가" },
+    { "label": "解決済みにする (イレギュラー)", "effect": "`useIrregularStore.resolve`로 해결 기록을 남기고 解決済로 변경" }
+  ],
+  "notes": [
+    "오더 원본은 `useOrders`가 `COOSYS_ORDERS` 목업 상수를 300ms 지연 후 반환하고, 회원 앱에서 만든 오더(`useMemberOrderStore.orders`)를 합친 뒤 `useOrderOverlayStore.overlays`의 화면 내 변경분을 덮어쓴다. 실제 구현에서는 오더 목록 API의 서버 측 검색·페이징으로 바꿔야 한다.",
+    "긴급도(`urgencyScore`)는 화면에서 `currentUrgencyScore`로 현재 시각 기준 재계산한다(要対応 탭 기본 정렬: 受付日 오름차순 / 緊急度 내림차순, 受付3日+1·5日+2·当日前日+5 등).",
+    "탭 분류·건수, 청구월 판정(`filterByInvoiceMonth`, 계산 마스터 `CalcMasters` 사용)이 모두 프런트에서 계산된다. 서버 측 조건으로 옮길 필요가 있다.",
+    "기준일 `MOCK_TODAY`와 `mockNow`는 목업 고정 시계이며, 기본 지사 「広尾」도 하드코딩이다.",
+    "검색 조건 기본값·즐겨찾기 구분·イレギュラー 안건·초안은 브라우저 저장소(store persist)에 보관된다(단말 단위). 「曜日」 필터는 비활성, 「CSV ダウンロード」「顧客へ一括メール」은 미구현 스텁이다."
+  ]
+}

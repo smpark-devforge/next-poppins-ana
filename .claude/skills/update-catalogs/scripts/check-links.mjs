@@ -1,12 +1,13 @@
-// Verify every relative Markdown link (file + #anchor) in data-catalog and code-catalog.
+// Verify every relative Markdown link (file + #anchor) in data-catalog, code-catalog and page-catalog.
 import fs from 'node:fs';
 import path from 'node:path';
 const root = process.argv[2];
 const ids = {}; const files = [];
-for (const d of ['data-catalog', 'code-catalog']) {
+const mdFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? mdFiles(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []);
+for (const d of ['data-catalog', 'code-catalog', 'page-catalog']) {
   const dir = path.join(root, d); if (!fs.existsSync(dir)) continue;
-  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
-    const fp = path.join(dir, f); files.push(fp); const t = fs.readFileSync(fp, 'utf8');
+  for (const fp of mdFiles(dir)) {
+    files.push(fp); const t = fs.readFileSync(fp, 'utf8');
     ids[fp] = new Set([...t.matchAll(/^#+ (\S+)/gm)].map((m) => m[1].toLowerCase()).concat([...t.matchAll(/<a id="([^"]+)"/g)].map((m) => m[1])));
   }
 }

@@ -1,0 +1,51 @@
+{
+  "page": "pages/admin/Media.tsx",
+  "sourceHash": "2a677f573c73",
+  "title": "写真・お手紙",
+  "purpose": "케어 리포트 사진·직접 사진·나니가 받은 편지·회원 자료 등 앱에 등록된 사진·편지를 일괄 조회하고, 회원 공개를 내리거나 사유를 남겨 삭제하는 관리 화면.",
+  "sections": [
+    {
+      "area": "헤더 건수 「該当 N / 全 N 件」",
+      "data": "`useMediaStore.records` (`MediaRecord`), `filterMedia(records, {})`",
+      "usage": "집계: 삭제되지 않은 전체 건수와 필터 결과 건수를 표시한다."
+    },
+    {
+      "area": "필터 「種類」「公開状態」「会員番号」「ナニー」「オーダー番号」",
+      "data": "`MediaRecord.kind` (`MEDIA_KIND_LABEL`), `visibility.member`, `memberNo`, `nannyUid`, `odrno`; 나니 선택지는 `useCoosysNannies()`",
+      "usage": "필터: `filterMedia`로 종류·공개 상태·회원번호·나니·오더번호를 조건으로 좁힌다."
+    },
+    {
+      "area": "미디어 목록 표 「種類」「会員」「ナニー」「オーダー」「登録」「公開状態」「保管期限」",
+      "data": "`MediaRecord.kind`, `memberNo`(+`useCoosysClientsMerged` 이름), `nannyUid`(+나니 이름·staffCode), `odrno`, `createdAt`, `memberVisibilityLabelOf`, `retentionLabelOf`(`retentionUntil`)",
+      "usage": "표시: 썸네일과 함께 등록일 내림차순으로 페이지 단위 표시한다. 행 클릭 시 상세(쿼리 `open`)."
+    },
+    {
+      "area": "썸네일 (`MediaThumb`)",
+      "data": "`mediaBlobSourceOf(record)` → reader(care-report / direct / letter / resource / static), `blobRef`",
+      "usage": "표시: 출처별 리더(`readReportPhoto`, `readDirectPhoto`, `readReceivedLetterPhoto`, `listMemberResourceFiles`)로 이미지 Blob을 읽어 표시한다. 실패 시 「写真を表示できません」."
+    },
+    {
+      "area": "상세 패널",
+      "data": "`MediaRecord.kind`, `title`, `memberNo`, `nannyUid`, `odrno`, `createdAt`, `createdBy` (`MediaCreatedBy`), `visibility`, `publishedAt`, `publishedBy`, `retentionUntil`",
+      "usage": "변경: 큰 이미지와 등록자·공개 정보·보관 기한을 표시하고, 회원 공개 내리기·삭제를 받는다."
+    }
+  ],
+  "filters": [
+    "「種類」 — `MediaRecord.kind` (`MediaKind`) (쿼리 `kind`)",
+    "「公開状態」 — `visibility.member` member(会員に公開) / hidden(非公開) (쿼리 `visibility`)",
+    "「会員番号」 — `MediaRecord.memberNo` (쿼리 `member`)",
+    "「ナニー」 — `MediaRecord.nannyUid` (쿼리 `nanny`)",
+    "「オーダー番号」 — `MediaRecord.odrno` (쿼리 `odrno`)",
+    "선택 중 항목 — 쿼리 `open`; 정렬은 `createdAt` 내림차순 고정"
+  ],
+  "actions": [
+    { "label": "取り下げ", "effect": "`useMediaStore.setMemberVisibility(id, false, by, at)` — 회원 공개를 해제(회원 공개 중일 때만 표시)" },
+    { "label": "削除 → 削除する", "effect": "삭제 사유 필수 입력 후 `useMediaStore.markDeleted(id, reason, by, at)` — `deletedAt`·`deleteReason`·`deletedBy`를 기록하는 논리 삭제, 목록에서 제외" },
+    { "label": "회원번호·오더번호 링크", "effect": "이동: 회원 상세 / 오더 상세 (`MemberNoLink`, `OrderNoLink`)" }
+  ],
+  "notes": [
+    "미디어 메타데이터는 `useMediaStore`(sessionStorage)에, 이미지 본문은 출처별 브라우저 저장소(IndexedDB 등, 추정)에 있다. 실제 구현 시 미디어 메타 테이블 + 오브젝트 스토리지(S3 등)로 바뀌어야 한다.",
+    "삭제는 물리 삭제가 아닌 논리 삭제(사유·실행자·시각 기록)이며, 실행자 `by`는 `useAuthStore.user.displayName`(없으면 'CDN'), 시각은 `mockNow()`.",
+    "보관 기한(`retentionUntil`)은 표시만 하며 이 화면에서 기한 경과 자동 삭제는 하지 않는다."
+  ]
+}

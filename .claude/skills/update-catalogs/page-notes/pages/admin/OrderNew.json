@@ -1,0 +1,92 @@
+{
+  "page": "pages/admin/OrderNew.tsx",
+  "sourceHash": "180dc74946a2",
+  "title": "新規入力",
+  "purpose": "CDN(코디네이터)가 전화·LINE WORKS 등으로 받은 의뢰를 오더로 신규 등록하는 화면. 「基本情報」「マッチング」 두 단계 폼으로 회원·일시·아이·서비스·연락사항과 매칭 방식·지명을 입력하고, 입력 중에는 초안을 자동 저장하며 등록 시 일정 행 수만큼 `CooSysOrder`를 생성한다.",
+  "sections": [
+    {
+      "area": "헤더 메모 패널 「新規入力」 우측 `OrderMemoPanel`",
+      "data": "자유 메모 텍스트, `MemoInterpreter`, `MemoContext`, `MemoProposal`, `MemoInterpretationResult`",
+      "usage": "입력 — 통화 메모를 붙여넣으면 메모 해석기(`lib/order-memo-interpret.ts`)가 일시·아이·장소·송영·요망 등을 제안하고, 선택한 항목을 폼 필드에 반영한다. 읽지 못한 부분은 연락사항에 덧붙인다."
+    },
+    {
+      "area": "인계 배너 (입회 전 상담 「入会前の相談を引き継ぎました」, LINE WORKS 배너)",
+      "data": "`LineworksOrderHandoff`(sessionStorage), 상담 기준(`consultation`), `useInquiryLogStore.entries`",
+      "usage": "표시 — URL 쿼리(`consultation=1`, `mbrno`, `inquiry`)로 들어오면 상담·LINE WORKS·문의 로그의 날짜·시간·메모를 폼 초기값과 「CDN 連絡事項」에 채우고 출처를 배너로 보여 준다."
+    },
+    {
+      "area": "① 의뢰자(회원) 검색 「① 依頼者（会員）検索」 / 「会員情報（自動取得）」",
+      "data": "`useCoosysClientsMerged` → `CooSysClient`(`CooSysClient.mbrno`, `CooSysClient.nameSei`, `CooSysClient.nameMei`, `CooSysClient.station`, `CooSysClient.corpName`, `CooSysClient.corpContractNo`, `CooSysClient.joinStatus`), `usePaymentMethodRegister`, `ClientSearchTarget`, 「受付方法（実経路）」 `ReceivedMethod`, 「連絡方法／連絡先」, 「交通費請求」 `TravelFeeBilling`",
+      "usage": "입력·표시 — `ClientSearchModal`로 이름·가나·전화번호 검색해 회원을 고르면 회원번호·고객명·최근역·법인명·법인계약No·지불방법(「お支払い情報」)을 자동 표시하고, 입회 상태·결제수단 미등록 경고를 띄운다. 접수 방법·연락 방법·교통비 청구 방식을 입력한다."
+    },
+    {
+      "area": "회원 이력 (「過去のご利用」, 응대 이력 모달, 배정 메모)",
+      "data": "`useOrders` → `CooSysOrder`(`CooSysOrder.orderDate`, `CooSysOrder.careLocation`, `CooSysOrder.pickupDetail`), `useClientInteractions` → `InteractionEvent`, `useClientAssignNoteStore.notes`",
+      "usage": "표시·입력 — 선택 회원의 과거 오더 최대 10건을 보여 주고 「複製」로 아이·장소·송영·요망을 폼에 복사(`applyPastOrder`)하거나 `PastOrderModal`로 내용을 본다. `ClientInteractionsModal`에서 LINE WORKS·AI 에이전트·접수 기록을 시계열로 확인한다."
+    },
+    {
+      "area": "② 이용 일시 「② 利用日時」 (「開始日時 *」「終了日時 *」「日程を追加」)",
+      "data": "`orderDate`/`endDate`/`startTime`/`endTime`, 추가 일정 `ScheduleRow[]`(행별 대상 아이 `childUsrnos`), `RangeSelection`",
+      "usage": "입력 — 시작·종료 일시를 넣고 「日程を追加」로 일정 행을 늘린다. 일정 행 하나가 오더 1건이 된다. 날짜 넘김·심야대(22:00〜05:00) 포함 시 경고를 낸다."
+    },
+    {
+      "area": "③ 대상 아이 「③ 対象のお子様（サービスを受ける人）」 / 「同伴ビジター」",
+      "data": "`CooSysClient.children`(`usrno`, 이름, `contracts`), `sickChildUsrnos`·`infectedChildUsrnos`·`sickChildConditions`, `VisitorRow`(이름·후리가나·나이·성별), `MedicationRequestRef`",
+      "usage": "입력 — 서비스 받을 아이를 체크하고 체조(병아·감염) 상태를 고르면 `MedicalCheckModal`로 증상을 확인한다. 동반 비지터 정보를 행으로 추가한다. 과거 투약 의뢰 첨부를 참조 표시한다."
+    },
+    {
+      "area": "④ 서비스 선택 「④ サービスの選択（契約サービス ／ オーダー種別）」 / ⑤ 「ナニー人数」「イレギュラー」",
+      "data": "`MEMBER_SERVICE_TYPES`, `SERVICE_DIVISIONS`, `ORDER_TYPE_MASTER_ROWS`(`odrcl`), `ORDER_CATEGORIES`, `CostSplitLine`, `IrregularCase`, `IrregularCategory`",
+      "usage": "입력 — 「サービス大区分」을 고르면 선택한 아이들이 계약한 「契約サービス」만 칩으로 보여 주고(미계약은 검색으로 강제 선택), 「細目・オーダー種別」을 고른다. 「費用負担プレビュー」로 비용 분담을 보여 준다. 나니 인원(1/2)과 이레귤러 분류를 입력하면 `useIrregularStore`에 이레귤러 건이 생성된다."
+    },
+    {
+      "area": "⑥〜⑩ 「⑥ お世話場所」「⑦ お世話の希望内容（12 種類）」「⑧ オプション」「⑨ 送迎詳細」「⑩ クーポン」",
+      "data": "`careLocation`(自宅/実家/その他)·역, `ORDER_CARE_CONTENTS`, `OptionRow`(`OPTION_MASTER_ROWS`), `ChildPickup`·송영 타입·「出発地」「経由地」「到着地」·`TRANSPORT_MODES`, `CouponRow`(`COUPON_MASTER_ROWS`)",
+      "usage": "입력 — 돌봄 장소(과거 장소 후보 제시), 희망 내용 12종 칩, 옵션 행·쿠폰 행 편집기(`OptionRowsEditor`, `CouponRowsEditor`), 송영 경로와 교통수단(`TransportModeModal`)을 입력한다. 프리미엄 옵션은 세대 계약 코드로 허용 여부를 판정한다."
+    },
+    {
+      "area": "⑪ 연락사항·비고 「⑪ 連絡事項・備考」",
+      "data": "`OrderNotes`: 「⑥ お客様からのご要望」`customerRequest`, 「① CDN 連絡事項」`cdnComment`, 「② アサイン注意事項」`assignNote`, 「③ 打診スタッフへ」`approachNote`, 「④ 承諾スタッフへ」`acceptedNote`, 「⑤ スタッフへの注意事項」`staffCautionNote`, `PiiDetectionResult`",
+      "usage": "입력 — 공개 범위별(고객·타진 나니·확정 나니·사내)로 묶어 입력한다. 나니에게 보이는 문면은 개인정보 포함 여부를 검사해 `PiiWarning`으로 경고한다."
+    },
+    {
+      "area": "2-1 매칭 방식 「2-1. マッチング方式（自動/手動）」 / 「2-1-1. 打診するナニーを選ぶ」",
+      "data": "`MatchingMode`(auto/manual), 「オーダー打診タイミング」(一斉/順次), 「掲示板」 `BoardSettingOption`(通常/不可/即掲示), `useNannyCandidates` → `MatchingCandidate`, `MatchingCandidateFilters`, `useMatchingWeightsStore.weights`, `useOrderOverlayStore.overlays`, `useNannyFlagsStore.dashinStop`·`debutSupport`, `FinderResult`",
+      "usage": "필터·표시 — 자동이면 이력·상성·이동시간 가중치로 계산한 점수순 미리보기를, 수동이면 12축 상세 조건(`CandidateFilterPanel`)과 AI 나니 찾기(`AiNannyFinderPanel`)로 후보표(`CandidateTable`: 상성·최종 방문·방문 횟수·공석)를 보여 주고 지명 리스트에 추가한다."
+    },
+    {
+      "area": "2-2 지명 「2-2. 指名」",
+      "data": "`NominateType`, `nominatedNannyCodes` → `useCoosysNannies` `CooSysNanny`(`CooSysNanny.staffCode`), 이력 나니(`findHistoryNannyCodes`)",
+      "usage": "입력 — 지명 리스트(최대 인원 제한)를 구성하고 순위를 위·아래로 바꾼다(순위=타진 우선순). `NannySearchModal`로 스태프 검색 추가, 「このリストを消化した後は？」에서 리스트 소진 후 처리를 `HOPEPOPEXPT_OPTIONS`(지명 7패턴) 중 하나로 골라 `NominateType`으로 저장한다."
+    },
+    {
+      "area": "등록 완료 패널 「オーダーを N 件登録しました」 / 「入力サマリ」 모달",
+      "data": "등록된 `CooSysOrder.odrno` 목록, 입력 요약",
+      "usage": "표시·이동 — 등록 후 오더 번호를 보여 주고 상세·목록으로 이동하거나 같은 회원으로 계속 등록한다. 요약 모달은 기본정보·돌봄 내용·지명/매칭·연락사항을 모아 보여 준다."
+    }
+  ],
+  "filters": [
+    "URL 쿼리: `mbrno`(회원 미리 선택), `date`(이용일 초기값), `draft`(초안 복원), `inquiry`(문의 로그 연결·접수 방법 유추), `consultation=1`(입회 전 상담 인계)",
+    "회원 검색: 이름·가나·전화번호 (`ClientSearchModal`)",
+    "계약 서비스 검색: 미계약 서비스명·상품명 (`searchMemberServiceTypesWithProducts`)",
+    "오더 종별 검색: 「細目・オーダー種別」 키워드 (`searchOrderTypes`)",
+    "수동 매칭 후보 필터: 최저 랭크, 상성, 연령대, 최대 이동시간, 방문 이력, 지점, 지역, 다른 오더 중복, 신인 우선, 비활성·동물 NG 제외, 자격·스킬(AND/OR), 스태프 검색, 정렬 키(score 등)"
+  ],
+  "actions": [
+    { "label": "登録", "effect": "입력 검증 후 `buildCdnOrders`로 일정 행마다 `CooSysOrder`(status '10')를 만들어 `useMemberOrderStore.addOrder`로 추가하고, `useOrderOverlayStore.appendLogs`에 「CDN受付で登録」 로그를 남긴다. 문의 로그가 있으면 `useInquiryLogStore.linkOrder`, 이레귤러 건이 있으면 `useIrregularStore.attachOrder`로 첫 오더를 연결하고, 현재 초안은 `useOrderDraftStore.discardDraft`로 삭제한다." },
+    { "label": "下書きへ保存", "effect": "`useOrderDraftStore.upsertDraft`로 `OrderDraftPayload`를 저장하고 폼을 비운다(목록 「下書き」 탭에서 재개). 이레귤러 건이면 `useIrregularStore.saveDraft`로 저장하고 `/admin/orders?tab=irregular`로 이동한다." },
+    { "label": "(자동 저장)", "effect": "입력 내용이 의미 있으면 변경 후 800ms 뒤 `useOrderDraftStore.upsertDraft`로 자동 저장한다(origin: manual/lineworks/irregular)." },
+    { "label": "破棄 / 本当に破棄", "effect": "두 번 눌러(「本当に破棄」) 확정하면 현재 초안을 `useOrderDraftStore.discardDraft`로 삭제하고 `/admin/orders`로 이동한다." },
+    { "label": "イレギュラー 분류 선택 / 解除", "effect": "`useIrregularStore.addCase`(신규)·`updateCase`(분류 변경)·`removeCase`(해제)로 이레귤러 건을 관리한다." },
+    { "label": "マッチングへ", "effect": "「基本情報」 단계에서 「マッチング」 단계로 이동(데이터 변경 없음)." },
+    { "label": "詳細を開く / オーダー一覧へ / 続けて同じ会員で登録", "effect": "등록 후 `/admin/orders/:odrno` 또는 회원명·기간으로 필터된 `/admin/orders`로 이동하거나, 회원은 유지하고 일시만 비워 다음 오더를 입력한다." },
+    { "label": "入力内容を引き継いで定例オーダーへ", "effect": "회원·일시·아이·서비스·장소·희망 내용을 sessionStorage(`saveRegularOrderHandoff`)에 넘기고 `/admin/regular-orders?from=order-new`로 이동한다." }
+  ],
+  "notes": [
+    "「オーダー打診タイミング」「掲示板」「マッチング方式」은 초안 payload에는 저장되지만 `buildCdnOrders`에 넘기지 않아 등록 오더에는 반영되지 않는다. 화면에도 '試作では打診は送りません'으로 표기되어 실제 타진은 구현되지 않았다.",
+    "오더 번호는 `generateCdnOrderOdrno`가 `useMemberOrderStore.orders` 건수 기반으로 클라이언트에서 채번한다. 실제 구현에서는 서버 채번·트랜잭션(복수 일정 일괄 등록)으로 바뀌어야 한다.",
+    "현재 시각은 `mockNow()`(목 시계)를 쓰고, 초안·오더·이레귤러는 모두 zustand store(브라우저 저장)에 있다. API/DB 영속화가 필요하다.",
+    "LINE WORKS 인계는 sessionStorage(`loadLineworksOrderHandoff`)로, 오더 상세에서의 복제는 `location.state`로 전달된다.",
+    "매칭 점수·후보 필터·메모 해석·PII 검출·비용 분담 계산이 모두 화면(lib) 안에서 계산된다."
+  ]
+}

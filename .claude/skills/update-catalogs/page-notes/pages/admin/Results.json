@@ -1,0 +1,69 @@
+{
+  "page": "pages/admin/Results.tsx",
+  "sourceHash": "c17d55ab7a3b",
+  "title": "実績一覧",
+  "purpose": "나니가 배정된 오더의 실적(실제 근무) 상태를 실적 대기·나니 보고·확인 완료로 나누어 검색하는 화면. 월차 경리·매출 분석용 실적 검색과, 본부 확인이 필요한 나니 보고(대응 내용·쿠폰 수령)로 가는 입구를 겸한다.",
+  "sections": [
+    {
+      "area": "확인 필요 목록 「対応・受領の確認が必要」 (`PendingOperationsReviews`)",
+      "data": "`useOperationalOrders`(`CooSysOrder.odrno`·`clientName`·`orderDate`·`assignedNannyName`), `useOrderOverlayStore.overlays[odrno].nannyResult`(`NannyResultEntry.operations`·`couponReceipts`·`coupons`), `useOrderOverlayStore.overlays[odrno].operationsReviews`",
+      "usage": "표시: 검색 조건과 관계없이, 나니가 제출한 실적 중 대응 내용 변경이나 쿠폰 수령이 있어 본부 확인이 끝나지 않은 오더(`isPendingOperationsReview`)를 10건까지 나열하고 사유(내용 변경·쿠폰 수령 n장 등)를 요약한다. 행을 누르면 오더 상세의 실적 탭으로 이동한다."
+    },
+    {
+      "area": "관련 화면 링크",
+      "data": "없음(링크만)",
+      "usage": "이동: 「クーポンの確定前の一覧」(`/biz/coupons?tab=pipeline`)과 「実績督促（ナニーへの連絡）」(`/biz/closing?tab=reminders`)으로 이동한다."
+    },
+    {
+      "area": "KPI 「実績待ち」「ナニー報告」「確認済」",
+      "data": "`CooSysOrder.status`, `CooSysOrder.orderDate`, `CooSysOrder.result`, `useOrderOverlayStore.overlays[odrno].nannyResult`, `useOrderOverlayStore.overlays[odrno].operationsReviews`",
+      "usage": "집계: 검색 결과를 `resultListStatusOf`로 분류해 건수를 센다. 실시일이 지났는데 보고가 없으면 実績待ち, 나니 보고가 있고 본부 실적이 저장되지 않았으면 ナニー報告, 실적 완료 상태이거나 보고가 확인되었으면 確認済. 카드를 누르면 그 분류만 목록에 남긴다(`?kpi=`)."
+    },
+    {
+      "area": "검색 조건 패널 「検索条件」(간이/상세)",
+      "data": "`CooSysOrder.clientName`, `CooSysOrder.assignedNannyName`, `CooSysOrder.orderDate`, `CooSysOrder.orderCategory`, `CooSysOrder.status`, `CooSysOrder.cdnLastOperator`, `useCoosysClientsMerged`, `useCoosysNannies`",
+      "usage": "필터: 회원명·나니명·오더 시작일·구분/요금 플랜·종별·상태·W포핀즈·イレギュラー로 좁힌다. 🔍 버튼은 회원 검색(`ClientSearchModal`)·나니 검색(`NannySearchModal`) 모달에서 고른 이름을 입력란에 넣는다. 「該当 n / 全 m 件」 표시."
+    },
+    {
+      "area": "실적 목록 표 (열 「実施日」「時間」「オーダー番号」「会員」「ナニー」「種別」「実働」「状態」「操作」)",
+      "data": "`CooSysOrder.orderDate`, `CooSysOrder.startTime`, `CooSysOrder.endTime`, `CooSysOrder.odrno`, `CooSysOrder.clientName`, `CooSysOrder.mbrno`, `CooSysOrder.assignedNannyName`, `CooSysOrder.result.actualStart`, `CooSysOrder.result.actualEnd`, `RESULT_LIST_STATUS_LABEL`",
+      "usage": "표시: 나니가 배정된 오더(`resultListOrders`)만 실시 일시·회원·나니·종별(`orderTypeLabel`)·실근무 시간(실적 시작~종료)·실적 상태(予定·実績待ち·ナニー報告·確認済·キャンセル)로 보여 준다. 정렬 가능, 30건 단위 페이지. 행 클릭 시 오더 상세로 이동."
+    },
+    {
+      "area": "행 호버 카드",
+      "data": "`CooSysOrder.orderDate`·`startTime`·`endTime`·`assignedNannyName`·`status`·`nannyCount`·`cdnLastOperator`",
+      "usage": "표시: 요금 플랜(`orderPlanLabel`)·나니·상태·최종 담당 CDN과 함께 기본 요금 개산(시간 수 × 4,500엔 × 나니 수)을 보여 준다."
+    },
+    {
+      "area": "Thanks 송신 모달 (`SendThanksModal`)",
+      "data": "`COOSYS_NANNIES`(`employeeUid`, `staffCode`), `CooSysOrder.assignedNannyUid`, `useAuthStore.user`, `useSentThanksStore.send`",
+      "usage": "입력: 배정 나니에게 해당 오더(번호·회원명·실시일)를 연결한 감사 메시지를 템플릿에서 골라 보내고 `useSentThanksStore`에 기록한다."
+    }
+  ],
+  "filters": [
+    "「会員名」 `?client=` → `CooSysOrder.clientName` 부분 일치 (지정 시 검색 패널을 연 상태로 표시)",
+    "「ナニー名」 → `CooSysOrder.assignedNannyName` 부분 일치",
+    "「オーダー開始 From / To」 → `CooSysOrder.orderDate`",
+    "「区分・料金プラン」 → `matchesServiceCategoryFilter`",
+    "「Wポピンズのみ」 → `isDoublePoppins`, 「イレギュラーのみ」 → `isIrregular`",
+    "상세: 「最終担当 (CDN)」 → `CooSysOrder.cdnLastOperator`, 「オーダー種別」 → `CooSysOrder.orderCategory`, 「ステータス」 → `CooSysOrder.status`",
+    "상세: 「オーダー終了 From/To」「顧客担当」「受付担当」「法人内コード」「法人名」「法人名 (カナ)」은 입력만 받고 필터링하지 않음",
+    "KPI `?kpi=` (awaiting·reported·done) → 실적 상태",
+    "검색 패널 열림 `?open=`",
+    "정렬: 実施日·時間·オーダー番号·会員·ナニー·種別·状態"
+  ],
+  "actions": [
+    { "label": "行 클릭 / オーダー番号", "effect": "`/admin/orders/:odrno`(오더 상세, 번호 링크는 실적 탭)로 이동" },
+    { "label": "確認する (確認が必要 목록)", "effect": "`/admin/orders/:odrno?tab=result`로 이동해 확인 처리" },
+    { "label": "会員の画面 ↗", "effect": "회원 앱의 방문 상세 화면(`/ai-agent/visits/...`)을 회원 보기 모드로 새 탭에서 연다(열람만)" },
+    { "label": "Thanks を送る", "effect": "`SendThanksModal`에서 보낸 메시지를 `useSentThanksStore.send`로 저장" },
+    { "label": "条件クリア", "effect": "모든 검색 조건과 KPI 필터 초기화" },
+    { "label": "CSV 一括出力 / 詳細", "effect": "목업 스텁 또는 동작 없음, 데이터 변경 없음" }
+  ],
+  "notes": [
+    "오더 원본은 `useOperationalOrders`(`COOSYS_ORDERS` + 나니 앱 자체 오더 `NANNY_APP_OWN_ORDERS` + 회원 앱 오더 `useMemberOrderStore`에 `useOrderOverlayStore.overlays`를 덮어씀)이며, 실적 상태 분류·KPI 집계가 모두 프런트 계산이다. 실제로는 실적 테이블 기반 서버 검색이 필요하다.",
+    "호버 카드의 「基本料金（概算）」은 시급 4,500엔 하드코딩에 시(hour) 단위만으로 계산한 개산치다.",
+    "상세 검색의 오더 종료·고객 담당·접수 담당·법인 조건은 화면에 「試作では絞り込みません」로 명시된 미구현 항목이다.",
+    "자동 추출상 `useCouponSettlementStore`·`useResultReturnStore`·`useMediaStore`가 잡히지만, 이는 같은 파일(`ResultOperationsReview.tsx`)의 다른 컴포넌트가 쓰는 것으로 이 화면은 `PendingOperationsReviews`(목록)만 사용한다. 확인·반려·쿠폰 정산 처리는 오더 상세 실적 탭에서 한다(추정)."
+  ]
+}

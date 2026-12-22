@@ -1,0 +1,111 @@
+{
+  "page": "pages/admin/OrderDetail.tsx",
+  "sourceHash": "5521296b29e3",
+  "title": "オーダー詳細",
+  "purpose": "주문 1건(`CooSysOrder`)의 개요·자녀·연락사항·대화·수배(매칭/타진/확정)·실적·청구/지급 명세·처리이력을 탭으로 모아 보고, CDN 담당자가 수배·변경·취소·실적 입력까지 처리하는 관리자 주문 상세 화면. 원본 주문에 `useOrderOverlayStore.overlays[odrno]`를 `applyOverlay`로 겹쳐 현재 상태를 만든다.",
+  "sections": [
+    {
+      "area": "헤더·요약 셀 「オーダー詳細」(실시일・時間・ステータス・アサイン・緊急度・受注日時)",
+      "data": "`useOrderDetail`(→ `CooSysOrder`, `CooSysClient`), `useOrderOverlayStore.overlays`, `CooSysOrder.odrno`, `CooSysOrder.clientName`, `CooSysOrder.orderDate`, `CooSysOrder.startTime`, `CooSysOrder.endTime`, `CooSysOrder.status`, `CooSysOrder.assignedNannyName`, `CooSysOrder.urgencyScore`, `CooSysOrder.receivedAt`, `CooSysOrder.isHeld`",
+      "usage": "표시: URL의 `odrno`로 주문과 회원을 조회하고 오버레이를 겹쳐 주문번호·고객명·일시·상태(`ORDER_STATUS_LABEL`, 2명 수배 시 진행 라벨 병기)·배정 나니·긴급도를 보여준다. 일시 셀을 누르면 일시 변경 모달이 열린다."
+    },
+    {
+      "area": "배너 영역(취소 완료 「キャンセル完了」・최종 변경・회원 앱 신청・미회신 연락 알림・고객 나니 희망)",
+      "data": "`CooSysOrder.cancel`(reason, category, chargePercent, compensationPercent, nannyConfirmedAt), `useOrderOverlayStore.overlays`의 `edit`, `useMemberRequestActionStore.actions`, `useRequestThreadStore.threads`, `CooSysOrder.nannyPreferenceMode`, `CooSysOrder.requestedNannies`",
+      "usage": "표시: 취소 내용과 요율, 마지막 주문 변경 요약, 회원 앱에서 온 변경·취소 신청, 미회신 고객 메시지 건수, 고객의 나니 희망 순위를 조건부로 띄운다. 미회신 알림은 「連絡事項」 탭으로 이동시킨다."
+    },
+    {
+      "area": "수배·매칭 탭 「手配・マッチング」 - 후보 탐색(MatchingTab)",
+      "data": "`useNannyCandidates`(→ `MatchingCandidate`), `COOSYS_NANNIES`, `useOrders`, `useOperationalOrders`, `NANNY_APP_OWN_ORDERS`, `useMatchingWeightsStore.weights`, `MatchingCandidate.rank`, `MatchingCandidate.compatibility`, `MatchingCandidate.travelTimeMin`, `MatchingCandidate.historyCount`, `MatchingCandidate.score`, `FitAnalysis`, `FinderResult`",
+      "usage": "필터·집계: 후보 목록에 과거 주문 인상(impressions)으로 상성을 재계산하고 고객 NG를 반영한 뒤 `weightedScore`로 점수를 매겨, 필터·정렬 후 상위 20명을 표시한다. 상태 보드, 긴급 안건 게시, 「引き続き探す」, 지명 나니, AI 나니 파인더 패널도 같은 탭에 있다."
+    },
+    {
+      "area": "수배·매칭 탭 - 배정 카드·배정 상황표 「アサイン状況」",
+      "data": "`useOrderOverlayStore.overlays`의 `approach`(ApproachState), `NANNY_APP_SEED_APPROACHES`, `AssignStatusRow`(staffCode, name, status, autoRelease), `CooSysNanny.phone`, `CooSysNanny.lineId`, `useNannyFlagsStore.dashinStop`",
+      "usage": "표시·변경: 타진 상태를 시드 타진과 합치고 자동 해제(`resolveAutoRelease`)를 적용해 후보별 상태(타진 중/승낙/사퇴/확정)를 표로 보여준다. 행에서 승낙 대행, 사퇴 대행, 전화 확정, 단건 타진, 연락 기록을 한다. 타진 정지 나니는 차단 사유를 표시한다."
+    },
+    {
+      "area": "수배·매칭 탭 - 고객 카드·기록(AssignTab, ArrangeClientCard)",
+      "data": "`CooSysClient.phone`, `CooSysClient.email`, `CooSysClient.branchName`, `useFamilyProfileRecordStore.records`, `mockFamilyProfiles`, `OrderLogEntry`, `useNannySignStore.nannySigns`, `useClientAssignNoteStore.notes`",
+      "usage": "표시·입력: 고객 연락처와 가족 프로필 카드, 배정 이력 타임라인, 「プレミアム優先の振替」 체크리스트, 「候補打診 NG 戻し履歴」, 「同顧客のオーダー履歴」, 「お戻し連絡ステータス」, 「低評価アラート・フォロー記録」을 표시하고 고객 연락 기록을 입력한다."
+    },
+    {
+      "area": "개요 탭 「概要」(OverviewTab)",
+      "data": "`CooSysOrder.serviceCategory`, `CooSysOrder.orderCategory`, `CooSysOrder.receivedMethod`, `CooSysOrder.contactMethod`, `CooSysOrder.careLocation`, `CooSysOrder.childrenInfo`, `CooSysOrder.homeStation`, `CooSysOrder.pickup`, `CooSysOrder.optionRows`(`OptionRow`), `CooSysOrder.coupons`(`CouponRow`), `CooSysOrder.staffNotes`, `IrregularCase`, `useIrregularStore.cases`",
+      "usage": "표시·입력: 기본 정보, 자녀/장소, 옵션·쿠폰(청구에 영향)을 보여주고 항목별 인라인 편집을 받는다. 인라인 편집은 변경 확인 모달을 거쳐 `setOrderEdit`로 저장된다. 진행 중인 이레귤러 대응과 수배 상황 카드도 표시한다."
+    },
+    {
+      "area": "자녀 탭 「お子様」(ChildrenTab)",
+      "data": "`useFamilyProfileRecordStore.records`, `mockFamilyProfiles`, `CooSysClient.children`(`CooSysChild.usrno`, `CooSysChild.name`, `CooSysChild.allergies`, `CooSysChild.diseases`)",
+      "usage": "표시·변경: 고객 앱에서 입력한 가족 프로필(알레르기·배려사항·보육 방침)과 회원 마스터 자녀 정보를 나눠 표시한다. 「マスタ情報を編集」으로 자녀 마스터를 고치면 `useClientOverlayStore.patchChild`로 저장된다."
+    },
+    {
+      "area": "연락사항 탭 「連絡事項」(RequestThreadPanel, NotesTab)",
+      "data": "`useRequestThreadStore.threads`(`RequestThread`), `OrderNotes`(customerRequest, cdn, assign, approach, accepted, staffCaution), `CooSysOrder.nannyVisibleRequest`, `useOrderOverlayStore.overlays`의 `attachments`(`OrderAttachment`)",
+      "usage": "표시·입력: 회원 앱 예약 상세의 고객 메시지 스레드에 회신(`useRequestThreadStore.reply`)하고, 공개 범위별 4그룹(고객 요망/사내 인계/타진 시/확정 후)의 연락사항을 인라인 편집한다. 첨부 파일 추가·삭제·나니 공유·보류는 `setAttachments`로 저장된다."
+    },
+    {
+      "area": "대화 탭 「会話」(DirectTab)",
+      "data": "`useOrderOverlayStore.overlays`의 `directMessages`(`DirectMessage`), `directHidden`, `directSuspended`, `useClientOverlayStore.overlays`, `useNannyFlagsStore.directStop`, `NannyResultEntry`, `DirectMessageWindow`",
+      "usage": "표시·변경: 배정 확정 후에만 고객–나니 대화 스레드와 수신 가능 기간(開始前/受付中/終了/停止中)을 보여준다. 주문·회원·나니 단위 정지 중 가장 좁은 범위를 적용하며, 관리자가 대화 정지·재개, 메시지 숨김·해제를 한다."
+    },
+    {
+      "area": "실적 탭 「実績」(ResultTab)",
+      "data": "`CooSysOrder.result`(`OrderResult`/`OrderResultInput`: actualStart, actualEnd, transportYen, advanceYen, payKind), `NannyResultEntry`(나니 앱 보고), `useMediaStore.records`(`MediaRecord`), `CalcMasters`",
+      "usage": "입력·변경: 나니 보고가 있으면 그 값을, 없으면 예정 시간과 직전 교통비로 초기값을 만들어 실적 시간·2인 동시 돌봄·실비·인계사항을 입력하고 지급 예상액을 계산한다. 저장 시 `setResult`와 처리 이력이 기록되며, 청구서 발행 후 금액 변경은 막는다. 보육 리포트 사진은 회원 공개를 내릴 수 있다(`useMediaStore.setMemberVisibility`)."
+    },
+    {
+      "area": "청구지급 탭 「請求支払」(BillingTab)",
+      "data": "`CalcMasters`(priceBooks, priceOverrides, attributes), `useMemberPaymentRegistrationStore.byMember`, `useBizCouponStore.voucherObservations`, `useCouponSettlementStore.items`, `CooSysClient.corpName`, `CooSysClient.corpContractNo`",
+      "usage": "집계·표시: 요금표로 기본요금을 계산하고 다자녀 배율·병아 수당·긴급 수당·방문자 요금·교통비를 더해 소계·소비세·합계를 낸다. 청구 상태(料金の計算・OBIC連携), 청구처 안분, 법인/개인 안분, 같은 고객의 이번 달 누적과 과거 지급 이력을 보여준다."
+    },
+    {
+      "area": "청구 명세 탭 「請求明細」/「個人請求明細」・「法人請求明細」・지급 명세 탭 「支払明細」",
+      "data": "`InvoiceLine`(lineKind, useDay, staffName, planTime, actualTime, baseFeeYen, taxKbn, totalInclYen), `orderInvoiceLines`, `useBizReceivablesStore.clearedPayments`, `useBizReceivablesStore.differences`, `useBizPeriodStore.locks`, `useBizApprovalStore.requests`, `CooSysNanny.hourlyWage`, `CooSysNanny.employeeType`",
+      "usage": "집계·변경: 확정 후 주문 1건의 청구 명세를 행 단위 외세로 계산하고, 법인 계약이 있으면 합계만 부담 비율로 개인/법인에 나눈다. 업무관리 청구서 상태를 함께 보이며, 「請求明細」에서 청구 조정을 추가·삭제(`addInvoiceAdjustment`/`removeInvoiceAdjustment`)한다. 지급 명세는 승인된 시급 개정 이력으로 그날의 시급을 구해 계산하고, 급여계 고용이나 지급 대상 외 실적이면 안내만 표시한다."
+    },
+    {
+      "area": "처리 이력 탭 「処理履歴」(LogTab)",
+      "data": "`OrderLogEntry`(at, operator, action, detail), `useOrderOverlayStore.overlays`의 `logs`, `useMemberRequestActionStore.actions`, `COOSYS_NANNIES`",
+      "usage": "표시·필터: 주문에서 생성한 기본 이력과 오버레이 이력·자동 해제 이력·회원 앱 신청 이력을 합쳐 시간순으로 보여준다. 행위 주체를 분류하고 현행 시스템 처리 코드(`ACTION_ORDACT_CODE`)를 병기한다."
+    }
+  ],
+  "filters": [
+    "탭 선택: URL 쿼리 `tab`(overview/children/notes/direct/arrange/result/billing/invoice/invoice-corp/payslip/log, `assign`·`matching`은 arrange로 치환). 미지정 시 매칭이 필요하면 「手配・マッチング」, 아니면 다음 할 일(`nextActionForOrder`)의 탭",
+    "URL 쿼리 `open=candidates`: 수배 탭의 후보 탐색을 열고 스크롤",
+    "URL 쿼리 `premiumTransfer`: 프리미엄 우선 대체의 대체 원본 주문번호",
+    "후보 필터(수배 탭): 최저 랭크(`rank`), 상성(`compatibility`), 연령대(`age`), 최대 이동 시간(`travelTimeMin`), 이력 유무(`historyCount`), 지사(`branchName`), 지역(`startStation`), 다른 주문 유무(`hasOtherOrder`), 비활동 제외(`isInactive`), 동물 NG 제외(`okAnimals` 대 `CooSysClient.pets`), 자격(`qualifications`), 스킬·경험(AND/OR), 이름·스태프 코드 검색",
+    "후보 정렬: 점수·상성·랭크·이동 시간·이력 수·거절 수·연령·교통비·스태프 코드·기존 순서, 신규 나니 우선 옵션",
+    "처리 이력 필터: 분류 칩 「すべて」/타진/연락/변경/기타(`logCategory`), 「主体・操作者」(`operator`), 「詳細検索」(`detail`·`action` 부분 일치)"
+  ],
+  "actions": [
+    { "label": "担当にする / 担当中（解除）", "effect": "`setHeld`로 담당 표시를 바꾸고 `appendLogs`에 担当設定/担当解除를 기록. 다른 사람이 담당 중이면 확인 모달을 거친다" },
+    { "label": "キャンセル → キャンセルを実行", "effect": "사유·통지·도착 여부·진단서로 타이밍 구분과 고객 차지율·나니 수당률을 계산해 `setCancel`로 저장하고 `appendLogs`에 기록" },
+    { "label": "編集 / 日時を変更 / 인라인 편집 → この変更を保存しますか", "effect": "변경 항목 차분을 확인한 뒤 `setOrderEdit`로 저장(CDN 코멘트는 `setCdnComment`). 금액 영향 변경은 청구서 발행 후 차단, 변경 원인 필수 검사, 타진 메모 자동 추기, `appendLogs`에 オーダー変更 기록" },
+    { "label": "マッチング開始 / 打診（打診の確認）", "effect": "선택한 후보에 `approachCandidates`로 타진 상태를 만들어 `setApproach`로 저장하고 スタッフ打診 이력을 남긴다. 이미 타진한 사람은 건너뜀" },
+    { "label": "承諾の代行入力 / 電話で確定 / 直接アサイン", "effect": "`setApproach`와 `setAssignment`로 확정 나니(`assignedNannyUid`, `assignedNannyName`)와 상태를 반영. 2명 수배는 1/2명 결정 진행으로 처리" },
+    { "label": "辞退の代行 / アサイン解除", "effect": "`ProxyDeclineModal`·`ReleaseReasonModal`의 사유로 타진 상태를 갱신(`setApproach`)하고, 해제 시 `setAssignment`로 다음 상태(자동/수동/보류)를 정한다" },
+    { "label": "自動マッチング停止・再開 / ボード上書き", "effect": "`setAssignment`로 자동 매칭 상태를 바꾸고 `setBoardOverride`로 상태 보드를 수동 지정" },
+    { "label": "緊急案件に出す / 緊急案件の確定", "effect": "`setUrgentPosting`, `confirmUrgentCandidate`로 긴급 게시와 지원자 확정을 저장" },
+    { "label": "引き続き探す", "effect": "`setKeepSearching`으로 계속 탐색 표시를 켜고 끔" },
+    { "label": "お戻し連絡ステータス 저장 / 低評価フォロー 저장", "effect": "`setReturnContact`, `setNannyFollowUp`(해제는 `clearNannyFollowUp`)으로 저장" },
+    { "label": "アサイン連絡・お客様連絡 기록", "effect": "`appendLogs`에 アサイン連絡/会員連絡 이력을 추가" },
+    { "label": "返信（お客様との連絡）", "effect": "`useRequestThreadStore.reply`로 컨시어지 회신 메시지를 스레드에 추가" },
+    { "label": "첨부 추가·삭제·ナニーに渡す・ナニーに渡さない", "effect": "`setAttachments`로 주문 첨부 목록과 공유 상태를 갱신" },
+    { "label": "この会話を停止する / 再開 / メッセージ非表示", "effect": "`suspendDirect`, `resumeDirect`, `hideDirectMessage`, `unhideDirectMessage`" },
+    { "label": "実績の保存", "effect": "`setResult`로 실적을 저장하고 実績入力 이력 추가. 청구서 발행 후 금액 변경은 저장하지 않음" },
+    { "label": "保育レポート写真の取り下げ", "effect": "`useMediaStore.setMemberVisibility`로 회원 공개를 끔" },
+    { "label": "請求調整の追加・削除", "effect": "`addInvoiceAdjustment`, `removeInvoiceAdjustment`(기간 잠금 `useBizPeriodStore.locks` 확인)" },
+    { "label": "イレギュラー対応を記録", "effect": "`useIrregularStore.addCase`로 이레귤러 케이스를 등록" },
+    { "label": "マスタ情報を編集（お子様）", "effect": "`useClientOverlayStore.patchChild`로 회원 자녀 마스터를 수정" },
+    { "label": "この内容で複製", "effect": "취소된 주문의 자녀·장소·송영·요망을 넘겨 신규 주문 화면으로 이동(일시·옵션·쿠폰은 비움)" },
+    { "label": "CSV 出力（処理履歴）", "effect": "목업 스텁(`useMockStubAction`)으로 실제 동작 없음" }
+  ],
+  "notes": [
+    "모든 변경은 `useOrderOverlayStore`의 주문별 오버레이에만 쌓이고 원본 `COOSYS_ORDERS`는 그대로다. 실제 구현에서는 주문·타진·배정·실적·취소·변경 이력을 각각 API/DB에 저장해야 한다.",
+    "`useOrderDetail`은 300ms 지연 후 `COOSYS_ORDERS` → 나니 앱 주문 → `useMemberOrderStore.orders` 순으로 찾는 목업 조회다.",
+    "타진 상태는 `NANNY_APP_SEED_APPROACHES` 시드와 합쳐지고, 자동 해제·자동 해제 이력은 화면에서 `MOCK_TODAY` 기준으로 매번 계산된다(저장되지 않음).",
+    "청구 탭의 병아 수당·긴급 수당(각 1500엔), 긴급도 5 초과 판정, 소비세 10%, 인출일 「毎月27日」이 화면 코드에 하드코딩되어 있다.",
+    "후보 점수·상성 재계산과 상위 20명 제한, 청구/지급 명세 계산이 모두 클라이언트에서 이루어진다. 실제 구현에서는 서버 측 매칭·요금 계산으로 옮겨야 한다(추정)."
+  ]
+}

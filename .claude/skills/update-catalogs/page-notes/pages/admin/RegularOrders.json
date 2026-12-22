@@ -1,0 +1,70 @@
+{
+  "page": "pages/admin/RegularOrders.tsx",
+  "sourceHash": "843f844f6e89",
+  "title": "定例オーダー",
+  "purpose": "월정액 회원의 정기(定例) 오더 계약을 목록·요일×시간 히트맵으로 한눈에 보고, 화면에서 정기 패턴을 새로 등록해 대상 월의 오더를 생성하는 화면. 본 운영에서는 매월 자동 생성을 전제로 하지만 목업에서는 수동 생성만 한다.",
+  "sections": [
+    {
+      "area": "오더 접수에서 이어받기 배너 「オーダー新規入力から引き継ぎ」",
+      "data": "`loadRegularOrderHandoff`(sessionStorage의 인계 정보: `mbrno`, `clientName`, `orderDate`, `startTime`, `endTime`, `careContents`)",
+      "usage": "이동: 오더 신규 입력 화면에서 정기로 넘긴 내용을 배너로 보여 주고, 「この内容でフォームへ」로 신규 등록 폼의 초기값(회원·시간·요일)으로 넣는다. 「破棄」하면 인계 정보를 지운다."
+    },
+    {
+      "area": "신규 등록 폼 「定例オーダーの新規登録」",
+      "data": "`useCoosysClientsMerged`(회원 `CooSysClient.mbrno`·`nameSei`·`nameMei`), `COOSYS_NANNIES`(`staffCode`, 이름), `REGULAR_FALLBACK_LABEL`, `RegularOrderPattern`, `useRegularOrderPatternStore.addPattern`",
+      "usage": "입력: 회원·요일(매주)·시간·사전 지정 나니·「行けない場合の後続アクション（仮）」를 입력해 정기 패턴을 만든다. `validatePattern`으로 검증하고, 「生成プレビュー」에 2개월 뒤 한 달분 생성 예정 일자 수를 계산해 보여 준다. 나니를 비우면 「枠だけ登録」(타진 없음)."
+    },
+    {
+      "area": "등록된 패턴 표 「登録済みパターン」",
+      "data": "`useRegularOrderPatternStore.patterns`, `RegularOrderPattern.id`·`clientName`·`mbrno`·`weekday`·`startTime`·`endTime`·`nannyName`·`fallbackAction`, `useBizMemberRequestStore.received`·`tracks`(`memberRequestLedger` → `suspensionRequestOf`)",
+      "usage": "표시: 이 화면에서 등록한 패턴을 나열하고, 고객이 정지를 신청한 패턴에는 「お客様から停止の申請 ◯から」 배지를 붙인다. 「削除」로 패턴을 지운다."
+    },
+    {
+      "area": "패널 「定例の設定・オーダー登録」 (`RegularOrderGeneration`)",
+      "data": "`RegularOrderPattern`, 회원의 자녀(`children.usrno`)·계약(`contracts.memberTypeCode`, `remainingHours`), `useOperationalOrders`, `useMemberOrderStore.orders`, `useOrderOverlayStore.overlays`, `useRegularOrderPatternStore.updatePattern`, `COOSYS_NANNIES`",
+      "usage": "변경: 대상 자녀·계약 서비스·돌봄 내용·이용 기간·매회 요청을 설정하고, 대상 월의 해당 요일 날짜 중 이미 등록된 날짜를 제외해 `buildCdnOrders`로 오더를 만들어 `useMemberOrderStore`에 추가한다. 서비스 규칙(시간대·인원·이용 상한·필요 서류 만료)을 검사해 오류·경고를 표시한다."
+    },
+    {
+      "area": "KPI 「稼働中」「期限接近 (60日以内)」「一時停止」「月次生成数（稼働中・期限接近）」",
+      "data": "`RegularOrder.status`, `RegularOrder.monthlyVisits` (`useRegularOrders` → `REGULAR_ORDERS`)",
+      "usage": "집계: 상태별 계약 건수와, 稼働中·期限接近 계약의 월간 방문 횟수 합계를 보여 준다."
+    },
+    {
+      "area": "검색·필터 행",
+      "data": "`RegularOrder.clientName`, `RegularOrder.nannyName`, `RegularOrder.id`, `RegularOrder.mbrno`, `RegularOrder.status`, `RegularOrder.weekdays`",
+      "usage": "필터: 키워드·상태·요일로 목록과 히트맵을 함께 좁힌다."
+    },
+    {
+      "area": "히트맵 「曜日・時間別の配置」",
+      "data": "`RegularOrder.weekdays`, `RegularOrder.startTime`, `RegularOrder.endTime`",
+      "usage": "집계: 6시~22시 각 시간대에 걸친 정기 계약 수를 요일별로 세어 색 농도로 표시한다."
+    },
+    {
+      "area": "정기 오더 목록 표 (열 「REG-ID」「会員」「担当ナニー」「曜日」「時間」「契約サービス」「送迎」「月次件数」「契約期間」「状態」「操作」)",
+      "data": "`RegularOrder.id`, `RegularOrder.clientName`, `RegularOrder.mbrno`, `RegularOrder.nannyName`, `RegularOrder.nannyCode`, `RegularOrder.weekdays`, `RegularOrder.startTime`, `RegularOrder.endTime`, `RegularOrder.pickupType`, `RegularOrder.monthlyVisits`, `RegularOrder.contractStart`, `RegularOrder.contractEnd`, `RegularOrder.status`",
+      "usage": "표시: 정기 계약마다 회원·담당 나니·요일·시간·계약 서비스(`regularServiceLabel`)·송영·월간 건수·계약 기간·상태를 보여 준다. 계약 종료가 60일 이내이면 종료일을 강조한다. 행에 마우스를 올리면 요약 카드를 띄운다."
+    }
+  ],
+  "filters": [
+    "「検索 (会員 / ナニー / REG-ID)」 → `RegularOrder.clientName`·`nannyName`·`id`·`mbrno` 부분 일치 (URL 미반영)",
+    "「状態」 → `RegularOrder.status` (稼働中·期限接近·一時停止·終了)",
+    "「曜日」 → `RegularOrder.weekdays`에 포함"
+  ],
+  "actions": [
+    { "label": "＋ 定例オーダー新規登録", "effect": "신규 등록 폼을 연다(인계 정보가 있으면 초기값으로 넣음)" },
+    { "label": "この内容で登録する", "effect": "`useRegularOrderPatternStore.addPattern`으로 `RP-nnn` ID의 정기 패턴을 추가(작성일·작성자 포함)" },
+    { "label": "削除 (登録済みパターン)", "effect": "`useRegularOrderPatternStore.removePattern`으로 패턴 삭제" },
+    { "label": "設定を保存 (設定・オーダー登録)", "effect": "생성 설정을 sessionStorage 레시피에 저장하고 `useRegularOrderPatternStore.updatePattern`으로 생성 휴지 여부를 반영" },
+    { "label": "対象日のオーダーを登録", "effect": "확인 체크 후, 선택한 날짜의 오더를 `buildCdnOrders`로 만들어 `useMemberOrderStore`에 추가(`isRegular: true`, CDN 코멘트에 정기 표시). 생성된 오더 상세로 가는 링크 표시" },
+    { "label": "この内容でフォームへ / 破棄 (引き継ぎ)", "effect": "인계 정보를 폼 초기값으로 사용 / `clearRegularOrderHandoff`로 sessionStorage에서 삭제" },
+    { "label": "案件", "effect": "`/admin/orders?mbrno=<회원>&regularOnly=1&tab=all&branch=all&from=any&to=any`(해당 회원의 정기 오더만 보이는 오더 목록)으로 이동" },
+    { "label": "編集 / CSV 一括出力", "effect": "목업 스텁(`useMockStubAction`), 데이터 변경 없음" }
+  ],
+  "notes": [
+    "정기 계약 목록 `RegularOrder`는 `useRegularOrders`가 `REGULAR_ORDERS` 목업(18건 생성)을 300ms 지연 후 반환한다. 화면에서 등록한 `RegularOrderPattern`은 이 목록에 합쳐지지 않고 별도 표로만 표시된다. 실제 구현에서는 하나의 정기 계약 테이블로 통합해야 한다(추정).",
+    "「期限接近」 강조 기준 `EXPIRING_SOON_THRESHOLD`는 실제 현재 시각(`Date.now()`)+60일로 계산하고, 생성 프리뷰·오더 생성은 목업 시계 `mockNow`를 쓴다.",
+    "본 운영에서는 매월 자동으로 오더를 만들고 타진을 보내는 배치가 필요하지만, 목업은 수동 생성만 하며 Kintone 기록·자동 타진을 하지 않는다고 화면에 명시되어 있다.",
+    "오더 번호는 기존 `061nnnnn` 형식 번호의 최대값+1로 프런트에서 채번한다. 실제로는 서버 채번이 필요하다.",
+    "「行けない場合の後続アクション」 선택지는 「仮の仕様」(미확정)으로 표시되어 있다."
+  ]
+}

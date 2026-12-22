@@ -1,0 +1,73 @@
+{
+  "page": "pages/admin/MatchingOverview.tsx",
+  "sourceHash": "3c58f8210c9c",
+  "title": "マッチングダッシュボード",
+  "purpose": "매칭 성립률 KPI·주간 추이·불성립 사유·성공 사례·지역별/스킬별 수급·AI 기여도를 한 화면에서 보는 분석 대시보드. 조회 전용이며 데이터를 변경하지 않는다.",
+  "sections": [
+    {
+      "area": "헤더 기간 필터 「DateFilter」 + KPI 카드",
+      "data": "`useMatchingOverviewData(period)` → `KpiDataSet.kpis` (`KpiData`), 원천은 `mockDataByPeriod[period]`",
+      "usage": "표시: 선택한 기간(`DateFilterPeriod`)별 KPI 카드 4장을 표시한다. 기간을 바꾸면 쿼리 키 `['matchingOverviewData', period]`로 다시 불러온다."
+    },
+    {
+      "area": "수요 예측 「需要予測」",
+      "data": "`DemandForecast` 컴포넌트 내부 하드코딩 배열 `forecasts` (`ForecastItem`)",
+      "usage": "표시: 향후 수요 예측 카드를 표시한다. 기간 필터와 연동되지 않는다."
+    },
+    {
+      "area": "주간 성립률 차트 「一次マッチング成立率 推移（週次）」",
+      "data": "`KpiDataSet.weeklyChart` (`ChartDataPoint[]`)",
+      "usage": "집계: 주별 1차 매칭 성립률을 막대 차트로 표시하고 목표선 80%를 함께 그린다."
+    },
+    {
+      "area": "불성립 사유 도넛 「不成立理由の内訳」",
+      "data": "`KpiDataSet.donutData` (`DonutSegment[]`)",
+      "usage": "집계: 매칭 불성립 사유별 비율을 도넛 차트로 표시한다."
+    },
+    {
+      "area": "성공 사례 목록 「直近の特筆マッチング案件（成功事例）」",
+      "data": "화면 내 상수 `HIGHLIGHTS` (id, client, nanny, nannyCode, matchType, skills, rating, effect, matchedAt)",
+      "usage": "표시: 최근 특기할 매칭 건의 고객×나니, 매칭 유형(「AI推奨」「通常指名」 등), 스킬, 평점, 효과 문구를 나열한다."
+    },
+    {
+      "area": "지역별 매칭 표 「エリア別マッチング状況」",
+      "data": "`AREA_WEEK_STATS` (`AreaWeekStat.area`, `weekOffset`, `requests`, `matched`), `aggregateAreaStats`, `resolvePeriod`, `MOCK_TODAY`",
+      "usage": "집계: 선택 기간에 해당하는 주 데이터를 구(区)별로 합산해 「依頼」「成立」「成立率」을 표시하고 의뢰 수 내림차순으로 정렬한다."
+    },
+    {
+      "area": "스킬별 수급 「スキル別マッチング状況（需給バランス）」",
+      "data": "화면 내 상수 `SKILL_MATCHING` (skill, demand, supply, successRate, avgRating)",
+      "usage": "집계: 스킬별 수요·공급 나니 수·성립률·평균 평가를 표시하고, 공급/수요 비율을 계산해 「供給不足」 배지를 붙인다."
+    },
+    {
+      "area": "AI 기여도 「AIマッチングの貢献度」",
+      "data": "화면 내 상수 `AI_CONTRIBUTION` (totalMatches, aiSuggested, aiAccepted, aiAcceptanceRate, manualAvgTime, aiAvgTime, aiRepeatRate, manualRepeatRate)",
+      "usage": "표시: 이번 기 매칭 수, AI 제안 수·수락률, 수동 vs AI 처리 시간, 고객 리피트율을 비교 표시한다."
+    },
+    {
+      "area": "요대응 알림 「要対応アラート（マッチング起因）」",
+      "data": "`KpiDataSet.alerts` (`Alert[]`)",
+      "usage": "표시: 매칭 기인 알림 목록을 `AlertPanel`로 표시한다."
+    },
+    {
+      "area": "AI 인사이트 「AiInsight」",
+      "data": "`useMatchingInsights()` → `Insight[]` (원천 `mockInsights`)",
+      "usage": "표시: AI가 생성한 개선 제안 인사이트를 표시한다."
+    }
+  ],
+  "filters": [
+    "헤더 기간 필터 `DateFilterPeriod` (기본 `this-week`) — KPI·주간 차트·도넛·알림에 적용",
+    "지역별 표 기간 프리셋 「今週」「先週」「今月」「先月」 (`AreaPeriodPreset`) — `AREA_WEEK_STATS.weekOffset`을 `MOCK_TODAY` 기준 날짜로 환산해 필터",
+    "지역별 표 「期間指定」 시작일~종료일(date 입력) — `validateRange`로 검증, 오류 시 직전 유효 기간 유지"
+  ],
+  "actions": [
+    { "label": "기간 필터 선택 (DateFilter)", "effect": "화면 상태 `period`만 바뀌고 `useMatchingOverviewData`가 재조회된다. 데이터 변경 없음" },
+    { "label": "「今週」「先週」「今月」「先月」 / 期間指定", "effect": "지역별 표의 집계 기간(로컬 상태)만 바뀐다. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "`HIGHLIGHTS`·`SKILL_MATCHING`·`AI_CONTRIBUTION`과 `DemandForecast`의 예측값은 화면/컴포넌트 안에 하드코딩되어 있고 기간 필터와 연동되지 않는다. 실제 구현 시 매칭·의뢰 실적 집계 API가 필요하다.",
+    "「AI 提案 平均成立件数/日」은 `aiAccepted / 30`으로 화면에서 계산하며, 처리 시간 비교 막대 폭(100% vs 12%)과 「1/8」「+16 pt」 문구는 고정값이다.",
+    "지역별 성립률은 `Math.round(matched / requests * 100)`, 의뢰 0건이면 「—」로 표시한다. 기준일은 실제 오늘이 아니라 `MOCK_TODAY`.",
+    "`useMatchingOverviewData`/`useMatchingInsights`는 300ms 지연 후 목업 데이터를 반환하는 react-query 훅으로, API 호출 지점이 될 자리다(추정)."
+  ]
+}

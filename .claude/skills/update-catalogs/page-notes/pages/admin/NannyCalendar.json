@@ -1,0 +1,39 @@
+{
+  "page": "pages/admin/NannyCalendar.tsx",
+  "sourceHash": "194d57acdf00",
+  "title": "ナニーカレンダー",
+  "purpose": "시터 한 명(`employeeUid`)의 한 주 일정(배정된 오더와 본인이 등록한 근무 불가 시간)을 보여 주는 화면. 오더 상세에서 `odrno`를 넘겨 들어오면, 검토 중인 오더가 그 시터 일정에 들어갈 수 있는지(시간 겹침·앞뒤 간격)를 함께 보여 준다.",
+  "sections": [
+    {
+      "area": "시터 헤더 「COORDINATION SYSTEM / ナニーカレンダー」",
+      "data": "`useNannySchedule(employeeUid)`의 `nanny`(`CooSysNanny`). `CooSysNanny.staffCode`, `CooSysNanny.nameSei`, `CooSysNanny.nameMei`, `CooSysNanny.rank`(`NANNY_RANK_LABEL`로 「対応年齢」 표시), `CooSysNanny.homeStation`, `CooSysNanny.homeLine`, `CooSysNanny.hourlyWage`",
+      "usage": "표시: 직원코드·이름·랭크·대응 연령·자택 역(노선)·시급을 보여 준다. 시터가 없으면 「従業員UID … に該当するナニーが見つかりません」과 「ナニー管理へ」 버튼을 보여 준다."
+    },
+    {
+      "area": "검토 중 오더 적합도 요약 (「検討中: …」)",
+      "data": "URL 쿼리 `odrno`로 찾은 `contextOrder`(`CooSysOrder.orderDate`, `CooSysOrder.startTime`, `CooSysOrder.endTime`, `CooSysOrder.clientName`)와 `nannyCalendarSchedule`이 계산한 `fit`(`conflict`, `isTight`, `prevDayLongShift`, `before`/`after`, `beforeGapMinutes`/`afterGapMinutes`), `useNannyAvailabilityStore.entries`에서 구한 본인 NG(`selfNgFor`)",
+      "usage": "집계: 같은 시터의 다른 배정과 시간이 겹치면 「時間が重複」, 앞뒤 간격이 `TIGHT_GAP_MINUTES`분 미만이면 「前後がタイト」, 아니면 「空きあり」로 판정하고, 전날 장시간 근무면 「前日ロング勤務」, 본인 근무 불가 시간과 겹치면 「本人NG」를 붙인다. 직전·직후 일정의 시간·회원명·역과 빈 시간(분)을 보여 준다."
+    },
+    {
+      "area": "주간 일정 「週間予定」",
+      "data": "`useOperationalOrders`의 `orders` 중 `CooSysOrder.assignedNannyUid`가 이 시터이고 `status`가 '40'·'99'가 아닌 오더(`toScheduleAssignments`), `useNannyAvailabilityStore.entries`를 `toScheduleNgs`로 바꾼 본인 NG",
+      "usage": "표시: 7일 칸마다 본인 NG(「終日」 또는 시간대, 내용은 숨김), 배정 오더(시간·회원명·역), 검토 중 오더의 후보 슬롯, 하루 가동 시간(「稼働 Nh」)을 보여 준다. 가동 8시간 이상인 날은 「ロング」 배지를 단다."
+    }
+  ],
+  "filters": [
+    "표시 주: URL 쿼리 `date` (없으면 검토 중 오더 날짜, 그것도 없으면 오늘)",
+    "검토 중 오더: URL 쿼리 `odrno`",
+    "배정 오더는 취소·삭제 상태(`status` '40'·'99')를 뺀다"
+  ],
+  "actions": [
+    { "label": "← 前週 / 翌週", "effect": "데이터 변경 없음. URL `date`를 7일 앞뒤로 바꿔 다시 그린다" },
+    { "label": "← オーダー {odrno} へ戻る", "effect": "데이터 변경 없음. 검토 중 오더 상세(`/admin/orders/<odrno>`)로 돌아간다(돌아올 경로를 state로 넘김)" },
+    { "label": "배정 오더 클릭", "effect": "데이터 변경 없음. `/admin/orders/<odrno>`로 이동" },
+    { "label": "ナニー管理へ", "effect": "시터를 찾지 못했을 때 `/admin/nannies`로 이동" }
+  ],
+  "notes": [
+    "`useNannySchedule`은 300ms 지연 뒤 `getNannyByUid` 또는 `ADMIN_MANAGED_NANNY_BASE`에서 시터를 찾는 목업 조회다. 반환하는 `orders`(`COOSYS_ORDERS`)는 이 화면에서 쓰지 않고, 일정은 `useOperationalOrders` 전체를 받아 화면에서 거른다. 실제로는 시터·기간 조건의 일정 조회 API가 필요하다.",
+    "적합도 판정(겹침, `TIGHT_GAP_MINUTES` 미만 간격, 전날 장시간 근무, 하루 8시간 이상 「ロング」)은 `lib/nanny-schedule`의 화면 쪽 계산이다. 배정 가능 여부 판단 규칙이라 서버 쪽 규칙으로 옮길지 정해야 한다.",
+    "본인 NG(`useNannyAvailabilityStore.entries`)는 시간대만 보이고 메모 등 내용은 관리자에게 보여 주지 않는다."
+  ]
+}
