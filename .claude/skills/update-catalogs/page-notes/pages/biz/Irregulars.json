@@ -1,0 +1,98 @@
+{
+  "page": "pages/biz/Irregulars.tsx",
+  "sourceHash": "e78c8f31d71e",
+  "title": "イレギュラー対応",
+  "purpose": "청구·보수·소거 데이터를 대조해 통제 예외를 찾아 해소 화면으로 안내하고, 마감 전후의 조정(발행된 청구서의 적흑(赤黒) 정정 기표와 승인 신청)을 입력하는 업무 관리 화면. `/biz/controls`는 이 화면의 「対応が必要な例外」 탭(`?tab=exceptions`)으로 리다이렉트된다.",
+  "sections": [
+    {
+      "area": "KPI 「統制例外」「実在性」「網羅性」「正確性」",
+      "data": "`detectControlExceptions({orders: COOSYS_ORDERS, clients: COOSYS_CLIENTS, offOrderRewardLines: allRewardLines(useRewardLinesStore.lines), clearedPayments: useBizReceivablesStore.clearedPayments, tariffRegistrations: PS_TARIFF_REGISTRATIONS, approvals: useBizApprovalStore.requests})` → `ControlException[]`, `summarizeControls()` → `ControlSummary` (total, byObjective, byCode)",
+      "usage": "집계: 통제 예외 총수와 통제 목표(실재성·망라성·정확성)별 건수를 표시한다. 0건이 정상."
+    },
+    {
+      "area": "탭 「対応が必要な例外」 (`?tab=exceptions`, `/biz/controls` 리다이렉트 대상)",
+      "data": "`ControlException` (code, detail, odrno, memberNo, staffCode, rewardOrderId, path), `controlDefinition(code).label`",
+      "usage": "표시: 예외를 1건씩 통제명·내용·오더·회원·스태프 CD와 함께 나열하고, 예외마다 해소할 화면(`path`)으로 가는 링크를 둔다."
+    },
+    {
+      "area": "탭 「調整入力」 — 대상 월 「調整したい月」과 「この月の扱い」",
+      "data": "`currentMonth()`, `closedThroughMonth()`, `useBizPeriodStore.locks` → `closedThroughWithLocks`, `isInvoiceMonthIssued`, `resolveAdjustmentRoute(targetMonth, issued, current)` (kind, termLabel, note, actions, canEditOrderInSystem, reflectsInSystemSales), `FORCED_ENTRY_WARNING`",
+      "usage": "입력: 당월부터 6개월 전까지 대상 월을 고르면, 그 월이 미도래/이레귤러(발행 전)/수정(발행 완료) 중 무엇인지와 취할 수 있는 수단, 시스템상 오더 수정 가능 여부·매출 반영 여부를 보여 준다. 마감 완료 월이면 강제 입력 경고를 표시한다."
+    },
+    {
+      "area": "탭 「調整入力」 — 발행 전 안내 (이레귤러 월)",
+      "data": "없음(고정 안내문)",
+      "usage": "이동: 발행 전 금액 수정은 오더 상세/편집(이유 필수·감사 로그)이 정규 경로라고 안내하고 `/admin/orders`로 보낸다."
+    },
+    {
+      "area": "탭 「調整入力」 — 적흑 정정 기표 폼 「赤黒訂正を起票する」",
+      "data": "`useBillingOrders().invoices` (`OrderInvoiceRow`), `COOSYS_ORDERS` + `useOrderOverlayStore.overlays` → `buildInvoiceLines` → `redBlackCandidateLines`, `approvedBlackLines(useBizRedBlackStore.pairs, ...)`, `categoryOfOrder`, `accountingCompanyOfOrder`, `RED_BLACK_MODE_LABEL`, `RED_BLACK_CAUSES`/`SALES_CORRECTION_CAUSE_LABEL`, `CORRECTION_CLASS_LABEL`/`DEFAULT_CORRECTION_CLASS`, `PERIOD_ATTRIBUTION_LABEL`, `effectiveJournalMappings(JOURNAL_MAPPINGS, approvals, asOf)`",
+      "usage": "입력: 「元オーダー番号」로 원 청구서와 명세 행을 불러와 「対象の明細行」「訂正の形」(금액 정정/전액 취소/흑 추가)「正しい金額」「役務提供月」「原因区分」「訂正の区分」「期間帰属」「訂正理由」를 입력하고, `validateRedBlack`로 검증한 뒤 초안 행으로 쌓는다. 서비스 구분·원 금액·원 제공월은 읽기 전용으로 자동 채움."
+    },
+    {
+      "area": "탭 「調整入力」 — 초안 행 목록·서류 형식",
+      "data": "초안 `RedBlackInput[]` (originalLineId, lineLabel, mode, originalYen, correctedYen, serviceYm/rebookServiceYm), `correctionDocumentFormOf(draft, {memberSheets: groupInvoicesByMemberMonth(...)})`",
+      "usage": "표시: 적(취소)·흑(정) 금액 초안을 보여 주고, 정정을 다음 달 청구서에 실을지(next-invoice) 별도 대변표/차변표를 발행할지 서류 형식을 안내한다."
+    },
+    {
+      "area": "탭 「調整入力」 — 해당 월의 적흑 쌍 목록",
+      "data": "`useBizRedBlackStore.pairs` (id, originalOdrno, originalLineId, lineLabel, category, cause, originalYen, correctedYen, period, reason, requestedBy, createdAt, approvalId, targetMonth), 승인 상태 `useBizApprovalStore.requests` (`APPROVAL_STATUS_LABEL`), `buildCorrectionDocuments(pairs, issuedCorrectionsOf(approvals), useBizRedBlackStore.documentNos, carryovers, ...)`",
+      "usage": "표시: 대상 월에 기표된 적흑 쌍의 적/흑/정미 금액, 기간 귀속, 이유, 승인 상태를 보여 주고, 승인된 쌍에는 정정 서류 번호와 결제 정지 신청 링크를 붙인다."
+    },
+    {
+      "area": "탭 「調整入力」 — 정정 서류 미리보기 (CorrectedInvoicePanel)",
+      "data": "`CorrectionDocument` (kindLabel, documentNo, issuedOn, originalInvoiceNo, form, carriedOn, company, lines, originalYen, redYen, blackYen, netYen, causeLabel, correctionClassLabel, approvalId), `ACCOUNTING_COMPANY_LABEL`",
+      "usage": "표시: 승인된 정정의 대변표/차변표(또는 다음 달 청구서 게재 안내)를 원 청구서 번호·적/흑/차액·정정 이유와 함께 보여 주고 인쇄할 수 있다."
+    },
+    {
+      "area": "탭 「調整入力」 — 「よくある起票理由」",
+      "data": "`ADJUSTMENT_REASONS`",
+      "usage": "표시: 자주 쓰는 기표 이유를 칩으로 나열한다(입력에 연결되지는 않음)."
+    },
+    {
+      "area": "탭 「統制の一覧」 (`?tab=catalog`)",
+      "data": "`CONTROL_CATALOG` (`ControlDefinition` code/objective/kind/label/description/path), `CONTROL_KIND_LABEL`, `ControlSummary.byCode`",
+      "usage": "집계: 통제 7종의 목표·종별(예방/발견)·대조 내용과 통제별 예외 건수, 해소 화면 링크를 표시한다."
+    }
+  ],
+  "filters": [
+    "탭 — URL `?tab=` (exceptions 기본 / entry / catalog). `/biz/controls`는 `?tab=exceptions`로 리다이렉트",
+    "「調整したい月」 — 적흑 쌍 목록을 `RedBlackPair.targetMonth`로 필터하고 조정 경로를 결정 (화면 state)"
+  ],
+  "actions": [
+    {
+      "label": "解消する画面へ / 통제 일람의 화면 링크",
+      "effect": "이동: 예외·통제 정의의 `path`(예: `/biz/incentives?tab=rewards`)"
+    },
+    {
+      "label": "この行を依頼に足す",
+      "effect": "`validateRedBlack`로 검증 후 화면 state의 초안 배열에 `RedBlackInput`을 추가(스토어 변경 없음)"
+    },
+    {
+      "label": "外す",
+      "effect": "초안에서 해당 행을 제거"
+    },
+    {
+      "label": "まとめて承認申請（n 行）",
+      "effect": "`validateRedBlackDraft` 검증 후 `useBizRedBlackStore.create(draft + requestedBy, carryover)` — 적흑 쌍을 기표하고 승인 신청(締め後訂正)을 만든다. 기표자는 `useBizOperatorStore.current`, 다음 달 청구서 게재 시 carryover(memberNo, month)를 함께 저장"
+    },
+    {
+      "label": "訂正の書類を開く / この書類を印刷 / 閉じる",
+      "effect": "정정 서류 미리보기 표시·`window.print()`·닫기 (데이터 변경 없음)"
+    },
+    {
+      "label": "決済停止を申請",
+      "effect": "이동: `/biz/collections?tab=errors&stopRef=…&stopMember=…&stopMonth=…&stopYen=…&stopReason=…` (승인된 쌍에만 표시)"
+    },
+    {
+      "label": "オーダー一覧を開く",
+      "effect": "이동: `/admin/orders`"
+    }
+  ],
+  "notes": [
+    "통제 예외는 저장되지 않고 매번 화면에서 `detectControlExceptions`로 계산한다(`COOSYS_ORDERS`·`COOSYS_CLIENTS` 목업 + 보수 행·소거·요금 등록·승인 데이터). 실제 구현 시 대조 배치와 예외 테이블(또는 뷰)이 필요하다. 같은 로직이 請求・経理 화면의 OBIC 연계 「統制例外」 수에도 쓰인다.",
+    "적흑 쌍·서류 번호·이월은 zustand persist(`biz-red-black`), 승인 신청은 `biz-approvals`, 기간 잠금은 `biz-period`로 브라우저에만 저장된다. 실제로는 정정 전표·승인 워크플로·회계 기간 잠금 테이블이 필요하다.",
+    "마감 완료 월 `closedThroughMonth()`와 당월 `currentMonth()`는 `mockNow()` 기준 계산값이며, 잠금(`useBizPeriodStore.locks`)으로 보정된다.",
+    "원 청구서는 수정하지 않고 적(취소)+흑(정정) 쌍으로만 정정하는 설계이며, 승인자는 기표자와 다른 조작자여야 한다고 화면에 안내된다."
+  ]
+}

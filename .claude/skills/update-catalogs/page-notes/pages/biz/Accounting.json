@@ -1,0 +1,61 @@
+{
+  "page": "pages/biz/Accounting.tsx",
+  "sourceHash": "efc071ee2f5a",
+  "title": "経理連携・売上訂正",
+  "purpose": "회계 시스템으로 보내는 분개 서머리(SU)·보수 서머리(SS)·TKC/V-one 연계 폼을 대상 월·회사 구분별로 만들어 CSV로 출력하고, 마감 후 매출 정정이 시스템 집계와 회계 측 매출 사이에 만드는 차이를 보여 주는 경리 연계 화면.",
+  "sections": [
+    {
+      "area": "헤더 「システム集計との差」 + 차이 경고",
+      "data": "`reconcileSales(...)` 결과에 대한 `totalDivergence`",
+      "usage": "집계: kintone 정정 합계(시스템에 돌아오지 않는 차이)를 계산해 표시하고, 0이 아니면 DataSpider/SQL 추출 매출이 그만큼 어긋난다는 경고를 띄운다."
+    },
+    {
+      "area": "서비스 구분별 대사 표 (「サービス区分」「システム売上」「PS 赤黒（承認済）」「締め後の訂正」「会計側の売上」「支払」)",
+      "data": "`useBillingOrders()`의 orders/invoices/masters/clients → `salesOrderFacts`, `payoutYenByOrder`(`getNannyByUid`), `salesByCategory(invoices, targetMonth, ...)`, 정정 목록 `corrections`",
+      "usage": "집계: 대상 월 청구 명세를 서비스 구분별로 합산하고 승인된 PS 적흑 정정과 마감 후 정정을 더해 회계 측 매출을 산출, 지급액과 함께 합계행을 표시한다."
+    },
+    {
+      "area": "발행 후 매출 정정 목록 「発行後の売上訂正（kintone 売上訂正アプリ ＋ PS 赤黒）」",
+      "data": "`buildSalesCorrections()`(목업 kintone 정정) + `toSalesCorrections(useBizRedBlackStore.pairs, 승인된 useBizApprovalStore.requests)` → `correctionsInMonth(..., targetMonth)`",
+      "usage": "표시: 대상 월 정정을 출처(PS 赤黒/kintone)·구분·원인 구분(`SALES_CORRECTION_CAUSE_LABEL`)·정정액·이유로 나열한다."
+    },
+    {
+      "area": "경리 출력 컨트롤 「経理向け出力」",
+      "data": "회사 구분 `AccountingCompany` (`ACCOUNTING_COMPANY_LABEL`: family-care / professional)",
+      "usage": "필터: 아래 SU·SS·연계 폼 세 표를 같은 회사 구분으로 거른다."
+    },
+    {
+      "area": "분개 서머리 「仕訳サマリー（SU 相当・科目別）」",
+      "data": "`buildJournalSummary({ orders: COOSYS_ORDERS+useOrderOverlayStore.overlays, clients: COOSYS_CLIENTS, offSystemSales, journalMappings, masters, coupons: useBillingCoupons() })` 행(code, integrationLabel, companyLabel, side, account, subAccount, payer, taxKbn, yen, lineCount), `journalSummaryTotals`",
+      "usage": "집계: 대상 월 확정 실적과 오더 외 매출(`useOffSystemSalesStore.sales`, 법인 계약료 `buildCorporateFeeOffSystemSales`, 회비 `buildMembershipFeeOffSystemSales`)을 계정과목·부담자·세구분별로 합산하고 매출/지급 합계를 표시한다."
+    },
+    {
+      "area": "보수 서머리 「報酬サマリー（SS 相当・スタッフ別）」",
+      "data": "`usePayoutSummaryRows()` → `PayoutSummaryRow` (route, companyLabel, employmentLabel, staffCode, nannyName, yearMonth, serviceYen, transportYen, amountYen, orderCount), `monthlyPayoutMonth()`, `payoutExportBlocker(useBizApprovalStore.requests, payoutMonthTotals)`",
+      "usage": "표시: 지급 결재 월의 스태프별 보수를 인계처(경리/인사)별로 보여 주고, 지급 결재 미승인이면 CSV 출력을 막고 インセンティブ 화면으로 안내한다."
+    },
+    {
+      "area": "TKC／V-one 연계 폼 「TKC／V-one 連携フォーム」",
+      "data": "`buildAccountingFormRows`(적흑 `pairs`, 정정 전표 번호 `buildCorrectionDocuments(pairs, issuedCorrectionsOf(approvals), useBizRedBlackStore.documentNos, carryovers, ...)`, `journalMappings`, 시스템 외 매출) + 법인 계약료 행(`useEffectiveCorporateFees().contracts` → `buildCorporateFeeLedger`, `summarizeCorporateFeeContract`) → `AccountingFormRow`",
+      "usage": "표시: 승인된 매출 정정과 시스템 외 매출을 연계처·회사·거래 구분(赤/黒)·대상 번호·승인 번호·금액·적요로 나열하고, `accountingFormRowProblems`로 검출한 문제가 있으면 목록을 띄우고 CSV를 막는다."
+    }
+  ],
+  "filters": [
+    "「対象月」 — 분개 서머리·대사 표·정정·연계 폼(법인 계약료 월할)의 대상 월. URL 쿼리 `month`, 기본값 `closingTargetMonthIso(mockNow())`(마감 대상 월), 선택지는 `recentMonths`",
+    "「会社区分」 — `AccountingCompany`(すべて/family-care/professional)로 SU·SS·연계 폼 행을 거른다 (화면 내 상태)",
+    "보수 서머리 인계처 「すべて／経理へ／人事へ」 — `PayoutSummaryRow.route`(accounting/human-resources)로 거른다"
+  ],
+  "actions": [
+    { "label": "SU CSV 出力", "effect": "표시 중인 분개 서머리 행을 `JOURNAL_SUMMARY_CSV_COLUMNS`로 `receivable-summary-su.csv` 다운로드 (`exportToCsv`). 데이터 변경 없음" },
+    { "label": "表示中を CSV 出力 (보수 서머리)", "effect": "표시 중 SS 행을 `PAYOUT_SUMMARY_CSV_COLUMNS`로 `payout-summary-ss.csv`(인사 필터 시 `payout-summary-hr.csv`) 다운로드. 지급 결재 미승인 시 비활성" },
+    { "label": "連携フォーム CSV", "effect": "표시 중 연계 폼 행을 `ACCOUNTING_FORM_CSV_COLUMNS`로 `tkc-vone-link-form.csv` 다운로드. 문제 행이 있으면 비활성" },
+    { "label": "インセンティブ画面の支払決裁へ", "effect": "이동: `/biz/incentives`" }
+  ],
+  "notes": [
+    "화면은 읽기·출력 전용으로 스토어를 변경하지 않는다. 기준일은 `mockNow()`, 오더·고객은 목업 상수 `COOSYS_ORDERS`/`COOSYS_CLIENTS`에 오버레이를 얹은 값이다.",
+    "kintone 매출 정정은 `buildSalesCorrections()` 목업 데이터이며, 실제로는 kintone 매출 정정 앱 연동(또는 정정 테이블)이 필요하다.",
+    "분개 서머리의 계정과목명은 화면 문구대로 '모두 가치(仮値)'이며, 경리 히어링 결과로 교체 예정이다.",
+    "연계 폼 열 정의는 `ACCOUNTING_EXPORT_SCHEMA_STATUS`/`ACCOUNTING_EXPORT_SCHEMA_SOURCE`(생성 파일)로 잠정/확정 상태를 표시한다. 실제 파일 수령 후 교체 예정.",
+    "법인 계약료 행은 TKC(월할 수익, 대상 월 > 0일 때)와 V-one(연간 계약료, 계약 시작 월) 두 줄로 화면에서 직접 조립한다."
+  ]
+}

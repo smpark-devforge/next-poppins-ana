@@ -1,0 +1,42 @@
+{
+  "page": "pages/biz/DataExport.tsx",
+  "sourceHash": "b2ff87aede22",
+  "title": "データ抽出・集計",
+  "purpose": "현재 DataSpider/SQL로 받던 데이터 추출 의뢰를 재고 조사(棚卸し)하고, 반복되는 추출은 저장 뷰로 만들어 CSV로 바로 내려받으며, 새 추출 의뢰를 등록·철회하는 화면.",
+  "sections": [
+    {
+      "area": "새 추출 의뢰 폼 「新しい抽出を依頼」 (「依頼元」「用途」「頻度」「希望日」「条件（自由記述）」)",
+      "data": "입력값 requestedBy/purpose/frequency(`ExtractRequestFrequency`, `EXTRACT_FREQUENCY_LABEL`)/desiredOn/condition, 길이 제한 `EXTRACT_REQUEST_LIMITS`, `useBizOperatorStore.current`",
+      "usage": "입력: 추출 의뢰 내용을 받는다. 희망일은 오늘(`mockNow()`) 이후만 고를 수 있고, 검증 오류는 폼 아래에 표시한다."
+    },
+    {
+      "area": "추출 재고 표 「抽出の棚卸し」 — 의뢰 중 행",
+      "data": "`useBizSavedViewsStore.requests` 중 withdrawn이 아닌 것(최신순) (requestedBy, purpose, condition, frequency, desiredOn, id)",
+      "usage": "표시: 이 화면에서 등록한 의뢰를 「依頼中」 배지와 희망일로 표 위쪽에 보이고 철회 버튼을 둔다."
+    },
+    {
+      "area": "추출 재고 표 「抽出の棚卸し」 — 기존 추출 행 (「依頼元」「用途」「頻度」「区分」「ビュー」)",
+      "data": "`buildDataExtractRequests()` (`DataExtractRequest` requestedBy, purpose, tool, frequency), `isRoutineRequest` → 「定型／都度」, `savedViewDefinitionOf(purpose)` → `SAVED_VIEW_DEFINITIONS`, `useBizSavedViewsStore.views[purpose]` (savedAt)",
+      "usage": "표시: 기존 추출 8건을 정형/수시로 구분하고, 뷰 정의가 있는 용도는 저장 상태·CSV 출력·저장/해제를, 없는 용도는 「条件が毎回違うため保存できません」을 보인다."
+    },
+    {
+      "area": "저장 뷰 CSV 출력 (뷰 정의 5종)",
+      "data": "`SavedViewDefinition` (purpose, fileStem, columns, rows(ctx)); ctx = `useCouponPipeline()`(クーポンリスト出力), `useBillingOrders()`의 invoices·orders + `salesOrderFacts`·`payoutYenByOrder`(KPI, 당월 `salesMonth`), `COOSYS_NANNIES`(スタッフ×月の実働時間); 레귤러 정의·입금 예상은 정의 내부에서 목업 생성",
+      "usage": "집계: 용도별 정의의 rows 함수로 행을 만들어 `<fileStem>-<YYYYMMDD>.csv`로 내려받고 행 수를 토스트로 알린다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "新しい抽出を依頼 → 依頼する", "effect": "`useBizSavedViewsStore.request({ requestedBy, purpose, condition, frequency, desiredOn, by: operator, at })` — 성공 시 의뢰 id를 붙여 저장하고 폼을 비움, 실패 시 오류 표시" },
+    { "label": "取り下げ", "effect": "`useBizSavedViewsStore.withdrawRequest(id, at, operator)` — 의뢰를 철회 처리(목록에서 사라짐)" },
+    { "label": "ビューとして保存", "effect": "`useBizSavedViewsStore.save({ purpose, savedBy: operator, savedAt })` — 용도를 저장 뷰로 등록" },
+    { "label": "外す", "effect": "`useBizSavedViewsStore.remove(purpose)` — 저장 뷰 해제" },
+    { "label": "CSV を出す", "effect": "`exportToCsv({ filename: <fileStem>-<YYYYMMDD>.csv, columns: def.columns, rows })` 다운로드. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "기존 추출 목록 `buildDataExtractRequests()`는 현행 업무(DataSpider/SQL 직접 추출)를 옮긴 하드코딩 목록 8건이다.",
+    "저장 뷰는 용도 문자열(purpose)을 키로 `SAVED_VIEW_DEFINITIONS`와 매칭한다. 실제 구현 시 뷰 정의(조건·열) 마스터와 저장 뷰·추출 의뢰 테이블이 필요하다.",
+    "의뢰 중 행의 「頻度」 열은 빈 칸(`EMPTY_CELL`)으로 두고 빈도는 「区分」 배지로만 보인다(목업 표시 그대로).",
+    "CSV 출력 행은 클라이언트에서 계산한다(쿠폰 파이프라인, 청구서 등). 실제로는 서버 측 추출 API/배치가 될 것(추정)."
+  ]
+}

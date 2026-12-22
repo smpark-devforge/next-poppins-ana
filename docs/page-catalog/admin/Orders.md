@@ -122,7 +122,7 @@
 
 [`CalcMasters`](../../data-catalog/06-master.md#calcmasters) · [`CooSysClient`](../../data-catalog/03-order.md#coosysclient) · [`CooSysOrder`](../../data-catalog/03-order.md#coosysorder) · [`HoverCardPosition`](../../data-catalog/09-system.md#hovercardposition) · [`IrregularCase`](../../data-catalog/03-order.md#irregularcase) · [`OrderDraft`](../../data-catalog/03-order.md#orderdraft) · [`SuggestItem`](../../data-catalog/03-order.md#suggestitem)
 
-### 목업 레코드 데이터 13개
+### 목업 레코드 데이터 10개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
@@ -131,10 +131,7 @@
 | `DUNNING_RULES` | 5 | [`DunningRule`](../../data-catalog/05-billing.md#dunningrule) | lib | `lib/biz-dunning.ts` |
 | `FEE_DEFINITIONS` | 3 | [`FeeDefinition`](../../data-catalog/05-billing.md#feedefinition) | lib | `lib/membership-fee.ts` |
 | `JOURNAL_MAPPINGS` | 13 | [`JournalMappingRow`](../../data-catalog/05-billing.md#journalmappingrow) | lib | `lib/journal-mapping.ts` |
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 | `ORDER_TYPE_MASTER_ROWS` | 730 | [`OrderTypeMasterRow`](../../data-catalog/06-master.md#ordertypemasterrow) | lib | `lib/master/order-type-master.generated.ts` |
-| `PLAN_CONTRACTS` | 11 | [`PlanContract`](../../data-catalog/04-corporate.md#plancontract) | lib | `lib/master/plan-contract.ts` |
 | `PRICE_BOOKS` | 6 | [`PriceBook`](../../data-catalog/06-master.md#pricebook) | lib | `lib/service-catalog.ts` |
 | `PRICE_OVERRIDES` | 3 | [`PriceOverride`](../../data-catalog/05-billing.md#priceoverride) | lib | `lib/billing-rate.ts` |
 | `REWARD_KINDS` | 22 | [`RewardKind`](../../data-catalog/05-billing.md#rewardkind) | lib | `lib/reward-master.ts` |
@@ -148,11 +145,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 30개, 라벨·표시용 상수 23개</summary>
+<details><summary>마스터·설정 상수 17개, 라벨·표시용 상수 7개</summary>
 
-**마스터·설정 상수**: `APPROACH_NOTE_FIELDS`¹, `CANCEL_REASONS`¹, `CDN_TEAM`¹, `CHANGE_CAUSES`¹, `CHANGE_NOTIFY`¹, `COMMENT_FILTERS`, `COOSYS_BRANCHES`, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `CORP_CONTRACTS`¹, `DRAFT_FIELDS`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `ENTITLEMENT_SCOPE_VALUES`¹, `ENTRY_PLACE_VALUES`¹, `LEGACY_CATEGORY_TO_ODRCL`¹, `MASTER_VERSION_FIELDS`¹, `MATCHING_TERMINAL_STATUSES`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `ORDER_LIST_CONDITION_KEYS`¹, `PRODUCT_ROWS`¹, `RECEIVED_METHODS`, `REQUIRED_TAB_STATUSES`¹, `STAFFING_SETTLED_STATUSES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹, `WEEKDAYS`¹
+**마스터·설정 상수**: `CDN_TEAM`¹, `COMMENT_FILTERS`, `COOSYS_BRANCHES`, `COOSYS_CLIENTS`¹, `COOSYS_ORDERS`¹, `CORP_CONTRACTS`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `LEGACY_CATEGORY_TO_ODRCL`¹, `MATCHING_TERMINAL_STATUSES`¹, `NANNY_APP_OWN_ORDERS`¹, `NOTE_FIELD_OF`¹, `ORDER_LIST_CONDITION_KEYS`¹, `PRODUCT_ROWS`¹, `RECEIVED_METHODS`, `REQUIRED_TAB_STATUSES`¹, `STAFFING_SETTLED_STATUSES`¹, `STORED_ORDER_NOTE_KEYS`¹
 
-**라벨·표시용**: `CANCEL_CHARGE_CATEGORY_LABEL`¹, `CANCEL_NOTIFY_LABEL`¹, `CATEGORY_LABEL`¹, `CHANGE_CAUSE_DESCRIPTION`¹, `CHANGE_NOTIFY_LABEL`¹, `CHANGE_NOTIFY_SHORT_LABEL`¹, `CHILD_CARED_LABEL`¹, `COMMENT_FILTER_LABEL`, `COMPATIBILITY_LABEL`¹, `HOPEPOPEXPT_OPTIONS`¹, `INVOICE_ADJUSTMENT_KIND_LABEL`¹, `IRREGULAR_CATEGORY_LABEL`, `IRREGULAR_STATUS_LABEL`, `IRREGULAR_TONE`, `MASTER_VERSION_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`, `ORDER_TAB_LABEL`, `RETURN_CONTACT_STATUS_LABEL`, `SERVICE_CATEGORY_LABEL`¹, `SUBSIDY_PROGRAM_LABEL`¹
+**라벨·표시용**: `COMMENT_FILTER_LABEL`, `IRREGULAR_CATEGORY_LABEL`, `IRREGULAR_STATUS_LABEL`, `IRREGULAR_TONE`, `ORDER_STATUS_LABEL`, `ORDER_TAB_LABEL`, `RETURN_CONTACT_STATUS_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

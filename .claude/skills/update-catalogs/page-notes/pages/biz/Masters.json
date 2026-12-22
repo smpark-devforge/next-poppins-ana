@@ -1,0 +1,119 @@
+{
+  "page": "pages/biz/Masters.tsx",
+  "sourceHash": "d910c7eb3f9b",
+  "title": "マスタ・お知らせ管理",
+  "purpose": "업무 관리 앱의 자동 처리를 움직이는 마스터(서비스 구분·플랜·요금·계약 서비스·실적 속성·회비·보수·독촉·분개 매핑·자치체 등)를 탭별로 조회하고, 버전(版) 추가를 승인 신청하며, 공지 게재·입금 통지·다이렉트 검지어를 설정하는 화면.",
+  "sections": [
+    {
+      "area": "공통: 버전 열 「版」 + 버전 추가 폼 「新しい版を追加」 (「項目」「効力発生日」「有効終了日」「理由」)",
+      "data": "`useMasterVersions()` (승인 요청 `useBizApprovalStore.requests`를 기준일 `asOf`에 적용한 유효 마스터), `pendingMasterVersions(approvals, kind, code)`, `MasterVersionKind`, `MASTER_VERSION_FIELDS`, 행별 현재값 `current`",
+      "usage": "변경: 각 마스터 행에서 「版を追加」로 항목·새 값·효력 발생일·종료일·이유를 넣어 승인 신청한다. 승인 대기 중인 버전은 「承認待ち」 배지로 표시하고, 승인되면 효력 발생일부터 유효 마스터에 반영된다."
+    },
+    {
+      "area": "탭 「マスタ更新・お知らせ」 (tasks)",
+      "data": "`buildMasterTasks()` (`MasterTask` name, system, timing, note)",
+      "usage": "표시: 현행 kintone 등에서 하던 마스터 갱신·공지 작업 목록(작업·시스템·타이밍·비고)을 보여 준다."
+    },
+    {
+      "area": "탭 「お知らせ」 (notices) — `NoticePostingPanel`",
+      "data": "`useNoticeStore.notices` → `noticesForBizDesk` (`PostedNotice` id, audience/staffAudience, title, important, attachments, startDate, endDate, postedBy), `NoticeAudience`, `noticePhaseOf` → `NoticePhase`, `noticeRequestCount`, 첨부 `useNoticeAttachmentObjectUrls`",
+      "usage": "입력/표시: 수신처(`NOTICE_AUDIENCE_LABEL`)·제목·본문·중요·게재 기간으로 공지를 게재하거나 임시 저장하고, 게재 목록에 단계(게재 전/중/종료 등)와 CDN 게재 의뢰 건수를 보인다."
+    },
+    {
+      "area": "탭 「サービス区分」 (service-categories)",
+      "data": "`SERVICE_CATEGORIES` (code, label, divisionCode), 유효 `priceBooks`(category별 label), `SERVICE_PLANS` 중 categoryCode=support",
+      "usage": "표시: 서비스 구분별 사업(チャイルドケア/シルバーケア)과 연결된 요금 플랜을 나열하고, 지원 사업(support) 행을 별도로 붙인다. 읽기 전용."
+    },
+    {
+      "area": "탭 「サービスプラン」 (service-plans)",
+      "data": "`SERVICE_PLANS` (planId, name, categoryCode, pricedBy, membershipRequired, validFrom)",
+      "usage": "표시: 플랜별 구분·요금 결정 주체(자치체/ポピンズ)·회원 자격 필요 여부·유효 시작일. 읽기 전용."
+    },
+    {
+      "area": "탭 「料金プラン」 (price-books)",
+      "data": "유효 `priceBooks` (id, label, category, rates.requnikin/requniextkin/baspaytm, legacyPriceCode, validFrom/validTo, source), `MEMBER_COURSE_PRICE_BOOKS`, `SERVICE_CATEGORY_LABEL`",
+      "usage": "변경: 기본 단가·연장 단가·최저 시간·구 요금 코드·유효 기간을 표시하고, 단가가 있는 플랜만 버전 추가(`price-book`)로 단가·종료일을 바꾼다. 승인 후 청구 명세·청구서·분개 단가에 반영."
+    },
+    {
+      "area": "탭 「単価の上書き」 (price-overrides)",
+      "data": "유효 `priceOverrides` (code, branchName, corpContractNo, detailCode, priceBookId, factor, rates, validFrom/validTo)",
+      "usage": "변경: 지사·법인 계약 번호·세목 조건으로 플랜 단가를 덮어쓰는 예외를 보여 주고 버전 추가(`price-override`)로 단가·배율·종료일을 바꾼다."
+    },
+    {
+      "area": "탭 「契約者」 (contractors)",
+      "data": "`CONTRACTORS` (contractorId, name, kind, corpContractNo, billing.issueInvoice/closingDay/addressee), `PLAN_CONTRACTS`(contractorId→planId)",
+      "usage": "표시: 계약자(개인/법인/자치체)별 계약 플랜과 청구 설정(청구서 발행·마감일·수신명). 읽기 전용."
+    },
+    {
+      "area": "탭 「料金・条件設定」 (contract-services)",
+      "data": "유효 `contractServices` (`ProductRow` productId, title, priceBookIds, contractorKind/contractorName, eligibility, costBearers(`CostBearerRule`), costBearersByBook, entitlements, billingRules, validFrom/validTo), `costSummaryOf`, `formatProductEntitlement`, `formatBillingRules`",
+      "usage": "변경: 계약처별 계약 서비스의 비용 부담·이용 범위·청구 룰·유효 기간을 보여 주고, 버전 추가(`contract-service`)로 부담률·이용 범위·플랜별 스폰서 비율 등을 바꾼다. 승인 후 신규 오더의 비용 부담 미리보기·청구서 안분에 반영."
+    },
+    {
+      "area": "탭 「施設」 (facilities)",
+      "data": "`FACILITIES` (facilityId, name, facilityType, contractorId, addressee), `CONTRACTORS`",
+      "usage": "표시: 계약자 아래 시설과 시설 앞 청구의 수신명. 읽기 전용."
+    },
+    {
+      "area": "탭 「実績属性」 (work-attributes)",
+      "data": "유효 `workAttributes` (`WorkAttribute` code, kind(`WORK_ATTRIBUTE_KINDS`), label, entryPlace, customerEffect, workerEffect, taxKind, source)",
+      "usage": "변경: 종류(공제/할증/옵션 등)별로 정렬해 고객·내니 효과와 과세·출처를 보여 주고, 버전 추가(`work-attribute`)로 효과 값·입력 장소를 바꾼다."
+    },
+    {
+      "area": "탭 「会費」 (membership-fees)",
+      "data": "유효 `feeDefinitions` (code, label, cycle(`FEE_CYCLE_LABEL`), appliesTo, tier, amountYen, validFrom/validTo)",
+      "usage": "변경: 회비 주기·적용 대상(회원 자격/서비스 등급)·금액·유효 기간을 보여 주고 버전 추가(`membership-fee`)로 금액·종료일을 바꾼다."
+    },
+    {
+      "area": "탭 「報酬ルール」 (rewards)",
+      "data": "유효 `rewardKinds` (rewardCode, category, name, condition, note, amount, period, evidence, origin, source), `xlsxRewardKinds()`",
+      "usage": "변경: 원본 xlsx 보수 종류를 구분·조건·금액·근거 유형과 출처(원본대로/원본 대조 대기/추가)로 보여 주고, 버전 추가(`reward`)로 금액을 바꾼다. 대조 대기 건수를 경고로 표시."
+    },
+    {
+      "area": "탭 「督促・休会ルール」 (dunning)",
+      "data": "유효 `dunningRules` (code, name, overdueDays, action(`DUNNING_ACTION_LABEL`), note)",
+      "usage": "변경: 기일 초과 일수별 독촉 메일·전화 리스트·강제 휴회 룰을 보여 주고, 버전 추가(`dunning`)로 기일 초과 일수를 바꾼다. 승인 후 회수 화면 판정에 반영."
+    },
+    {
+      "area": "탭 「仕訳マッピング」 (journal)",
+      "data": "유효 `journalMappings` (code, side, category(`SalesCategory`/`PayableCategory`), payer(`PAYER_LABEL`), taxKbn, account, subAccount, source, effectiveFrom)",
+      "usage": "변경: 매출(売掛)/지급(買掛) 종별·부담자별 계정과목(가치)을 보여 주고, 버전 추가(`journal`)로 계정과목·보조과목을 바꾼다."
+    },
+    {
+      "area": "탭 「通知設定」 (notifications) — `PaymentNotificationSettings`",
+      "data": "`usePaymentNotificationStore.preferences` (`PaymentNotificationPreferences` portalEnabled, recipientName, emailEnabled, email), `usePaymentNotificationStore.notifications` (deliveries channel/destination)",
+      "usage": "입력: 입금 통지 경로(포털/메일)와 수신처를 설정하고, 최근 6건의 입금 통지 배신 이력을 표시한다."
+    },
+    {
+      "area": "탭 「区・自治体」 (municipalities) — `MunicipalityMasterPanel`",
+      "data": "`MUNICIPALITY_MASTER_ROWS` (municipalityName, businessName, vendorCode, addressee, formType, closeDay, paymentCycle, extensionRule 등), `useMunicipalityContractStore.cancelledSubsidySettings`/`overrides`, 유효 `subsidyRates`(`SubsidyRate` fiscalYear, 자치체 부담, 고객 부담 기준, 월 상한), `buildMunicipalReceivables`, `COOSYS_CLIENTS`의 자녀 계약",
+      "usage": "변경: 구·사업을 골라 청구 조건을 보고, 캔슬 보상분 조성 청구 포함 여부·조성 단가(버전 추가/행 추가 `SubsidyProgram` 승인 신청)·자녀 계약별 청구처 자치체를 설정한다."
+    },
+    {
+      "area": "탭 「ダイレクト検知語」 (direct-words) — `DirectModerationWordsPanel`",
+      "data": "`useDirectModerationWordsStore.words` (초기값 `DEFAULT_DIRECT_MODERATION_WORDS`)",
+      "usage": "변경: 직접 거래 유도 검지어를 추가·삭제·초기화한다. 탭 라벨에 단어 수를 표시."
+    }
+  ],
+  "filters": [
+    "탭 선택 — URL 쿼리 `tab` (기본 tasks, 17개 탭)",
+    "「区・事業を確認」 — 구·자치체 탭에서 대상 자치체 사업 선택(`MUNICIPALITY_MASTER_ROWS.code`, 화면 내 상태)"
+  ],
+  "actions": [
+    { "label": "版を追加 → 承認を申請", "effect": "`useBizApprovalStore.submit(masterVersionRequest({ kind, code, field, value, effectiveFrom, effectiveTo }, 현재값, reason, operator))` — `validateMasterVersion` 통과 시 승인 요청 등록(승인 전에는 마스터 불변)" },
+    { "label": "助成単価 「行を追加」 → 承認を申請", "effect": "`useBizApprovalStore.submit(...)` — kind `subsidy-rate`, field `row`로 구×연도×제도 단가 행 추가를 신청" },
+    { "label": "お知らせ 「掲載する」/「下書き保存」", "effect": "`useNoticeStore.post({ audience, title, body, startDate, endDate, important, status, postedBy, postedAt })` — `validateNoticeInput` 통과 시 등록" },
+    { "label": "掲載する (목록 행, CDN 의뢰 등)", "effect": "`useNoticeStore.publish(id, operator, at)` — 게재 의뢰·임시 저장 공지를 게재 상태로" },
+    { "label": "通知設定を保存", "effect": "`usePaymentNotificationStore.updatePreferences(draft)` — 경로 미선택·수신처 공란이면 비활성" },
+    { "label": "キャンセル補償分の助成請求 체크", "effect": "`useMunicipalityContractStore.setIncludeCancelled(code, checked)` (고정 제외 사업은 변경 불가)" },
+    { "label": "請求先の区・自治体 선택 (자녀 계약 행)", "effect": "`useMunicipalityContractStore.setMunicipality(usrno, memberTypeCode, code)`" },
+    { "label": "検知語を追加 / 削除 / 초기화", "effect": "`useDirectModerationWordsStore.addWord` / `removeWord` / `reset`" }
+  ],
+  "notes": [
+    "서비스 구분·서비스 플랜·계약자·시설 탭은 `SERVICE_CATEGORIES`/`SERVICE_PLANS`/`CONTRACTORS`/`FACILITIES` 상수를 그대로 보여 주는 읽기 전용이다. 나머지 버전 관리 마스터는 상수(`DUNNING_RULES`, `JOURNAL_MAPPINGS`, `REWARD_KINDS`, `PRODUCT_ROWS`, `WORK_ATTRIBUTES`, `FEE_DEFINITIONS`, `PRICE_BOOKS`, `PRICE_OVERRIDES`, `SUBSIDY_RATES`)에 승인된 버전을 `resolveMasterVersions`로 덮어써 만든다(`lib/effective-masters`).",
+    "실제 구현 시 각 마스터 테이블과 별도로 '버전(효력 발생일·종료일·승인 상태)' 이력 테이블과 승인 워크플로가 필요하다. 기준일 `asOf`는 `mockNow()`에서 계산된다.",
+    "계약 서비스·단가·자치체 조건 등 다수 값이 화면 문구대로 더미/가치(要確認, 未回収, 値未確定, 原本突合待ち)이며 실제 자료로 교체 예정이다.",
+    "다이렉트 검지어는 sessionStorage persist(`direct-moderation-words`)라 브라우저 세션 한정이다.",
+    "작업 목록 `buildMasterTasks()`는 현행 업무(kintone 기반)를 정리한 하드코딩 목록이다."
+  ]
+}

@@ -62,23 +62,22 @@ LINE WORKS 토크 하나의 대화를 보고, 회원과 연결·해제하며, �
 
 [`ClientSearchTarget`](../../data-catalog/01-member.md#clientsearchtarget) · [`ExtractedItem`](../../data-catalog/08-dashboard.md#extracteditem) · [`LwMessage`](../../data-catalog/07-communication.md#lwmessage) · [`OrderIntent`](../../data-catalog/08-dashboard.md#orderintent) · [`QaEntry`](../../data-catalog/07-communication.md#qaentry)
 
-### 목업 레코드 데이터 3개
+### 목업 레코드 데이터 2개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
-| `LW_TALKS` | 7 | [`LwTalk`](../../data-catalog/07-communication.md#lwtalk) | lib | `lib/mock-data-lineworks.ts` |
 | `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
 | `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 9개, 라벨·표시용 상수 8개</summary>
+<details><summary>마스터·설정 상수 4개, 라벨·표시용 상수 1개</summary>
 
-**마스터·설정 상수**: `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `NANNY_BRANCHES`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `STATION_ADDRESS`¹, `STATIONS`¹
+**마스터·설정 상수**: `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`, `STATION_ADDRESS`¹, `STATIONS`¹
 
-**라벨·표시용**: `COMPATIBILITY_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹, `SPONSOR_KIND_LABEL`¹
+**라벨·표시용**: `SPONSOR_KIND_LABEL`¹
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

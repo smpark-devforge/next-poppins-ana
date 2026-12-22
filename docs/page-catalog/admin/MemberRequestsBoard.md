@@ -53,27 +53,15 @@
 |---|---|---|---|
 | [`useBizMemberRequestStore`](../../data-catalog/10-stores.md#bizmemberrequeststate) | `received`, `tracks` | `transition` | biz/RequestStatusControls, 화면 본체 |
 
-### 목업 레코드 데이터 3개
-
-실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
-
-| 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
-|---|--:|---|---|---|
-| `BILLING_SEGMENTS` | 15 | [`BillingSegment`](../../data-catalog/05-billing.md#billingsegment) | lib | `lib/biz-billing.ts` |
-| `CONTRACTORS` | 13 | [`Contractor`](../../data-catalog/04-corporate.md#contractor) | lib | `lib/master/contractor.ts` |
-| `PLAN_CONTRACTS` | 11 | [`PlanContract`](../../data-catalog/04-corporate.md#plancontract) | lib | `lib/master/plan-contract.ts` |
-
 ### 코드값 4개
 
 [`MemberRequestStatus`](../../code-catalog/01-member.md#memberrequeststatus) · [`MemberRequestType`](../../code-catalog/01-member.md#memberrequesttype) · [`RequestChannel`](../../code-catalog/01-member.md#requestchannel) · [`RequestStatusTab`](../../code-catalog/01-member.md#requeststatustab)
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 10개, 라벨·표시용 상수 8개</summary>
+<details><summary>마스터·설정 상수 0개, 라벨·표시용 상수 4개</summary>
 
-**마스터·설정 상수**: `ADJUSTMENT_REASONS`¹, `BILLING_INFO_BLANKS`¹, `BILLING_UNIT_MINUTES`¹, `BIZ_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_ORDERS`¹, `EXECUTABLE_CHANGE_TYPES`¹, `MEMBER_APP_REQUEST_KINDS`¹, `MEMBER_ROSTER`¹, `STAFF_REQUEST_CHANGE_TYPES`¹
-
-**라벨·표시용**: `MEMBER_FACING_STATUS_LABEL`¹, `MEMBER_REQUEST_STATUS_LABEL`, `MEMBER_REQUEST_TYPE_LABEL`, `NANNY_NOTICE_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `PAYMENT_CHANNEL_LABEL`¹, `REQUEST_CHANNEL_LABEL`, `REQUEST_STATUS_TAB_LABEL`
+**라벨·표시용**: `MEMBER_REQUEST_STATUS_LABEL`, `MEMBER_REQUEST_TYPE_LABEL`, `REQUEST_CHANNEL_LABEL`, `REQUEST_STATUS_TAB_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

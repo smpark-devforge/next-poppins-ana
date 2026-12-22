@@ -1,0 +1,45 @@
+{
+  "page": "pages/biz/ClosingSettings.tsx",
+  "sourceHash": "b9b0fd1aff53",
+  "title": "締めの処理設定",
+  "purpose": "마감일·청구서 발행일·지불기한·급여 이체일·기간 잠금일·J05 배치 실행 시각·야간/심야/조조 단가 차액을 한곳에서 관리하는 마감 처리 마스터 화면. 변경은 바로 반영되지 않고 항목별 승인 신청으로 올라가 경리 매니저 승인 후 반영된다.",
+  "sections": [
+    {
+      "area": "변경 이유 「変更理由」 (필수)",
+      "data": "화면 상태 `reason`",
+      "usage": "입력: 승인 신청 시 모든 항목 신청에 공통으로 붙는 변경 이유. 비어 있으면 신청할 수 없다."
+    },
+    {
+      "area": "마감 섹션 「締め」",
+      "data": "편집값 `settings` (`BillingSettingsInput.closeDay`, `invoiceIssueOffset`, `paymentDueOffset`, `payoutOffset`, `lockDay`, `autoLock`), `pendingClosingSettingKeys(requests)`",
+      "usage": "입력: 마감일(15/20/25/월말), 발행일·지불기한·급여 이체일 오프셋, 기간 잠금일(1~15일), 자동 잠금을 편집한다. 승인 대기 중인 항목에는 「承認待ち」 배지를 단다."
+    },
+    {
+      "area": "J05 요금 계산 배치 「J05 料金計算バッチ」",
+      "data": "`settings.j05Schedule` (실행 시각 3개)",
+      "usage": "입력: 하루 3회 실행 시각을 편집한다."
+    },
+    {
+      "area": "단가 차액 「夜間・深夜・早朝の単価差額」",
+      "data": "`settings.nightDiff`, `lateNightDiff`, `earlyMorningDiff`",
+      "usage": "입력: J05 요금 계산 때 가산되는 시간대별 단가 차액(엔)을 편집한다."
+    },
+    {
+      "area": "변경 이력 「変更履歴」 (「変更日時」「変更者」「項目」「旧値」「新値」「承認」)",
+      "data": "`closingSettingsHistory(useBizApprovalStore.requests)` + `buildClosingAuditLog()` (at, user, field, from, to, approved)",
+      "usage": "표시: 마감 설정 관련 승인 신청 이력과 목업 이력을 합쳐 승인 여부와 함께 보여 준다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "承認申請", "effect": "`validateBillingSettings`로 검증 후, 현재 반영값과의 차이(`closingSettingsDiffs(applied, settings)`)를 항목마다 `closingSettingRequest(diff, reason, operator)`로 만들어 `useBizApprovalStore.submit` — 설정값 자체는 바뀌지 않고 승인 신청만 추가" },
+    { "label": "初期値に戻す", "effect": "편집값을 `DEFAULT_BILLING_SETTINGS`로 되돌린다(스토어 변경 없음, 신청 전까지 미저장)" },
+    { "label": "パンくず 「締め処理」 / 「バッチ・OBIC連携」", "effect": "/biz/closing, /biz/billing/system으로 이동" }
+  ],
+  "notes": [
+    "화면 초기값은 `useClosingSettingsStore.settings`(persist `closing-settings`)에 승인 완료된 신청을 덮어쓴 값(`applyApprovedClosingSettings`)이다. 승인돼도 `settings` 스토어 자체는 갱신되지 않고 읽을 때마다 승인 이력을 적용한다.",
+    "화면 문구대로 이 마스터에 대응하는 현행 DB 테이블은 없고(차세대에서 신설 예정), 마감 실행 이력만 `hstclsact`에 기록된다. 실제 구현 시 마감 설정 테이블과 변경 신청(승인) 테이블이 필요하다.",
+    "승인된 값은 다음 J05/J06 배치 실행부터 유효하며 소급하지 않는다고 안내되지만, 목업에서 배치 연동은 없다.",
+    "변경 이력의 일부(`buildClosingAuditLog`)는 목업 하드코딩 데이터이다."
+  ]
+}

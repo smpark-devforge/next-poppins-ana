@@ -1,0 +1,48 @@
+{
+  "page": "pages/dx/Recruiting.tsx",
+  "sourceHash": "116eccd5db88",
+  "title": "採用ファネル分析",
+  "purpose": "나니 채용을 응모부터 데뷔·3/6개월·1년 계속까지 8단계 퍼널로 보고, 채널별·면접관별 성과와 진행 중 응모자를 분석하는 화면(HubSpot 연동 표기). '숫자만이 아니라 반년 후 계속률'로 채용의 질을 잰다.",
+  "sections": [
+    {
+      "area": "KPI 「累計応募数」「デビュー数」「6ヶ月継続」「目標6ヶ月継続率」",
+      "data": "`useRecruitingFunnel` → `recruitingFunnel` (`Record<FunnelStage, number>`: applied, debuted, retained_6m)",
+      "usage": "집계: 응모 수, 데뷔 수와 응모→데뷔율, 6개월 계속 수와 데뷔→6개월 계속률, 목표 70%와의 갭(pt)을 계산한다."
+    },
+    {
+      "area": "탭 「ファネル」 퍼널 시각화 「ファネル可視化」",
+      "data": "`FUNNEL_STAGES` (id, label, color) × `recruitingFunnel` 단계별 인원",
+      "usage": "집계: 단계별 인원, 응모 대비 비율(막대 폭), 직전 단계 대비 전환율을 계산하고, 1년 계속 비율과 데뷔→3개월 이탈률을 안내 문구로 계산해 보여 준다."
+    },
+    {
+      "area": "탭 「ファネル」 월차 추이 「月次推移（直近6ヶ月）」",
+      "data": "`useRecruitingMonthlyTrend` → `MonthlyTrend.month`, `applied`, `debuted`, `retained6m`",
+      "usage": "표시: 응모·데뷔·6개월 계속 3선 그래프."
+    },
+    {
+      "area": "탭 「チャネル別」 「採用チャネル別パフォーマンス」",
+      "data": "`useChannelStats` → `ChannelStats.channel`, `applied`, `debuted`, `debutRate`, `retention6mRate`, `avgRating`, `costPerHire`",
+      "usage": "집계: 채널별 지표를 표로 보여 주고, 데뷔율 30%·6개월 계속률 50%·평균 평가 20% 가중 점수로 종합 등급 A~D를 계산한다."
+    },
+    {
+      "area": "탭 「面接官別」 「面接官別パフォーマンス」",
+      "data": "`useInterviewers` → `Interviewer.name`, `role`, `totalInterviewed`, `debuted`, `retained3m`, `retained6m`, `avgRatingOfHires`",
+      "usage": "집계: 채용률(debuted/totalInterviewed), 3·6개월 계속률(retained/debuted)을 계산하고, 6개월 계속률 70% 이상인 면접관을 ⭐로 표시한다."
+    },
+    {
+      "area": "탭 「進行中」 「進行中の応募者」",
+      "data": "`useActiveApplicants` → `Applicant.name`, `channel`, `appliedAt`, `currentStage` (`FunnelStage`), `interviewerName`",
+      "usage": "표시: 진행 중 응모자의 이름·채널·응모일·현재 단계(단계 색 배지)·담당 면접관을 나열한다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "탭 「ファネル」「チャネル別」「面接官別」「進行中」", "effect": "로컬 상태 `tab` 전환. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "모든 데이터는 `lib/mock-data-recruiting.ts`의 상수(`recruitingFunnel`, `monthlyTrend`, `channelStats`, `interviewers`, `activeApplicants`)를 hook으로 감싼 것이다. 화면의 「HubSpot 連携」「最終同期: 2026/05/05 09:30」은 고정 표기로, 실제로는 HubSpot 등 채용 관리 시스템 동기화가 필요하다(추정).",
+    "채널 종합 등급의 가중치(0.3/0.5/0.2)와 등급 임계값(65/55/45), 목표 6개월 계속률 70%는 화면 하드코딩이다.",
+    "「チャネル別」「面接官別」 탭의 인사이트 문구(紹介 78.6%, 山田 真理 72% 등)는 데이터와 연동되지 않는 고정 문장이다.",
+    "퍼널 8단계 `FunnelStage`는 응모자 화면(`/dx/applicants`)의 17단계 스테이지와 별개의 체계다."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "page": "pages/dx/AiInsights.tsx",
+  "sourceHash": "ffa6a0ed8c2d",
+  "title": "AIコンシェルジュ分析",
+  "purpose": "고객 포털(앱)의 AI 컨시어지 대화를 내려다보며 감정·주요 테마·돌봄 희망(お世話の希望) 입력률·경영 인사이트·AI 경유 서비스 의뢰를 정리하는 VoC 분석 화면. 개별 대화로 들어가지 않고 요약과 다음 액션만으로 판단하도록 설계되어 있다.",
+  "sections": [
+    {
+      "area": "KPI 「今月のAI会話数」「ポジティブ率」「お世話の希望の入力率」「主要テーマ数」「解約予兆検出」「即時対応推奨」",
+      "data": "`useConversations` (건수), 화면 상수 `CONVERSATION_SNAPSHOTS` (sentiment), `useClientProfilingOverviews` → `ClientProfilingOverview.overallCompletion`, `status`; 화면 상수 `EMERGING_THEMES`, `EXEC_INSIGHTS` (priority)",
+      "usage": "집계: 대화 수(hook 대화 + 스냅샷 수), 스냅샷 중 positive 비율과 concern·negative 건수, 고객별 overallCompletion 평균과 status=profiled 수, 테마 수·HIGH 인사이트 수를 계산한다. 해약 예조 1건·즉시 대응 3건은 하드코딩."
+    },
+    {
+      "area": "최신 대화 스냅샷 「最新の会話スナップショット」",
+      "data": "화면 상수 `CONVERSATION_SNAPSHOTS` (id, clientName, clientId, timestamp, when, topicTags, sentiment, summary, aiAction, extractedItems)",
+      "usage": "필터·표시: 센티먼트 버튼으로 거르고, 대화 ID·고객·감정·토픽 태그·일시·요약·「AI次アクション」·추출 항목 수를 나열한다."
+    },
+    {
+      "area": "주요 테마 「主要テーマ (頻出キーワード / 関心領域)」",
+      "data": "화면 상수 `EMERGING_THEMES` (theme, mentions, trend, sentiment, detail)",
+      "usage": "표시: 테마별 언급 수 막대(최대값 대비)·증감률·감정·설명을 보여 준다."
+    },
+    {
+      "area": "카테고리별 입력률 「カテゴリ別 お世話の希望の入力率」",
+      "data": "`ClientProfilingOverview.categoryCompletions` (categoryId, completion); 카테고리 family_structure/childcare_philosophy/schedule_needs/special_requirements/communication_preferences",
+      "usage": "집계: 5개 카테고리마다 전 고객의 completion 평균을 계산해 80%/60% 기준 색 막대로 표시한다."
+    },
+    {
+      "area": "경영 인사이트 「経営判断につながるインサイト」",
+      "data": "화면 상수 `EXEC_INSIGHTS` (priority HIGH/MID, tag, title, body, action)",
+      "usage": "표시: 우선순위·태그·제목·본문·「推奨アクション」을 나열한다."
+    },
+    {
+      "area": "상위 고객 입력률 「お世話の希望の入力率 (上位顧客)」",
+      "data": "`ClientProfilingOverview.clientId`, `clientName`, `overallCompletion`, `totalConversations`, `status` (profiled/in_progress/new)",
+      "usage": "집계·표시: overallCompletion 내림차순 상위 6명의 고객 코드(CL-…)·이름·입력률·대화 수·상태를 보여 준다."
+    },
+    {
+      "area": "AI 경유 최근 의뢰 「AI コンシェルジュ経由 直近サービス依頼」",
+      "data": "`useServiceRequests` → `ServiceRequest.id`, `requestedDate`, `timeSlot`, `status`, `childNames`, `matchedNannyName`, `requirements`",
+      "usage": "표시: 앞에서 3건을 골라 의뢰 ID·일시·상태(確定/完了/申請中/キャンセル)·자녀 이름·담당 나니·요건 태그를 보여 준다."
+    }
+  ],
+  "filters": ["센티먼트 「全て」「ポジティブ」「ニュートラル」「懸念」「ネガティブ」 — `CONVERSATION_SNAPSHOTS.sentiment`. 화면 로컬 상태, URL 쿼리 없음"],
+  "actions": [
+    { "label": "お客様の声 (アンケート) を見る →", "effect": "`/dx/voices`로 이동" },
+    { "label": "顧客管理 (하단 링크)", "effect": "`/admin/clients`로 이동" }
+  ],
+  "notes": [
+    "대화 스냅샷·주요 테마·경영 인사이트는 화면 하드코딩이며, KPI 「今月のAI会話数」도 hook 대화 수에 스냅샷 수를 더한 값이다. 실제로는 AI 컨시어지 대화 로그와 그 AI 분석 결과(감정·토픽·요약·다음 액션) 저장소에서 와야 한다.",
+    "「解約予兆検出」「即時対応推奨」 KPI, 하단 「受諾率 92% / 平均成立時間 4 分」 문구는 하드코딩이다.",
+    "「直近サービス依頼」는 날짜 정렬 없이 배열 앞 3건을 쓴다. 실제로는 AI 경유 의뢰를 최신순으로 조회해야 한다.",
+    "카테고리 라벨 `CATEGORY_LABEL`은 화면 파일 안에 정의되어 있다(자동 추출에서는 `lib/order-log.ts`의 동명 상수로 잡혔으나 이 화면은 그것을 import하지 않는다)."
+  ]
+}

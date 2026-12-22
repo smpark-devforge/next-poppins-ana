@@ -1,0 +1,54 @@
+{
+  "page": "pages/dx/Retention.tsx",
+  "sourceHash": "bc07ba45c8cb",
+  "title": "離職予兆ダッシュボード",
+  "purpose": "방문 수·평가·Thanks 수신·연수 진척에서 산출한 나니별 이직 리스크 스코어(0~100)를 레벨별로 보고, 개인별 요인·추이·추천 액션을 확인해 조기 개입을 돕는 화면(AI 예조 검지 표기).",
+  "sections": [
+    {
+      "area": "리스크 레벨 카드 「緊急」「高」「中」「低」「安定」 (`RISK_LEVEL_CONFIG.label`)",
+      "data": "`useNannyRetentionRisks` → `NannyRetentionRisk.riskLevel` (`RetentionRiskLevel`: critical/high/medium/low/safe), `getRiskSummary(risks).byLevel`",
+      "usage": "집계·필터: 레벨별 인원과 스코어 구간(80+/60-79/40-59/20-39/0-19)을 보여 주고, 카드를 클릭하면 표를 그 레벨로 거른다(다시 클릭하면 해제)."
+    },
+    {
+      "area": "긴급 배너 「要介入」",
+      "data": "`getRiskSummary(...).needsAttention` (critical + high), `byLevel.critical`, `byLevel.high`",
+      "usage": "표시: 개입 필요 인원이 있을 때만 표시하고 「緊急対応リストを見る →」로 critical 필터를 건다."
+    },
+    {
+      "area": "나니별 리스크 스코어 표 「ナニー別リスクスコア」",
+      "data": "`NannyRetentionRisk.nannyName`, `yearsOfService`, `tier`, `riskLevel`, `riskScore`, `factors` (factor, description, severity), `daysSinceLastVisit`, `thanksTrend`",
+      "usage": "표시: riskScore 내림차순으로 정렬해 이름·근속·계층·레벨·스코어 막대·severity 최대 요인·마지막 방문 경과일(14일 초과 강조)·Thanks 추세(↑↓→)를 보여 준다. 행 클릭으로 상세 패널을 연다."
+    },
+    {
+      "area": "AI 인사이트 「AI インサイト」",
+      "data": "critical 레벨 첫 나니의 `nannyName` + 고정 문장",
+      "usage": "표시: 긴급 나니 이름만 데이터에서 넣고 나머지 인사이트 3줄은 고정 문구다."
+    },
+    {
+      "area": "상세 사이드 패널 「離職予兆詳細: <ナニー名>」 헤더·「同僚・現場からの情報」",
+      "data": "`NannyRetentionRisk.riskLevel`, `riskScore`, `yearsOfService`, `tier`, `selfReportedConcern`",
+      "usage": "표시: 레벨·스코어·근속·계층과, 있으면 동료·현장에서 받은 정보를 보여 준다."
+    },
+    {
+      "area": "상세 「直近6ヶ月の推移」",
+      "data": "`NannyRetentionRisk.visitTrend` (month, count), `ratingTrend` (rating)",
+      "usage": "표시: 월별 방문 수 막대와 평가 선을 겹친 차트(인덱스로 두 배열을 결합)."
+    },
+    {
+      "area": "상세 「リスク要因の内訳」·「推奨アクション」",
+      "data": "`NannyRetentionRisk.factors` (factor, description, severity, weight), `recommendedActions`",
+      "usage": "표시: 요인을 severity 내림차순으로 severity(/10)·설명·가중치(%)와 함께 보여 주고, 추천 액션 목록을 나열한다."
+    }
+  ],
+  "filters": ["리스크 레벨 카드 클릭 / 「緊急対応リストを見る →」 — `NannyRetentionRisk.riskLevel`. 화면 로컬 상태, URL 쿼리 없음. 정렬은 `riskScore` 내림차순 고정"],
+  "actions": [
+    { "label": "행 클릭", "effect": "로컬 상태 `selected`에 넣어 상세 사이드 패널을 연다" },
+    { "label": "1on1 ヒアリング設定 / Thanks を送る", "effect": "핸들러 없음(목업 버튼). 실제로는 면담 일정 등록·Thanks 메시지 발송(추정)" }
+  ],
+  "notes": [
+    "리스크 스코어·레벨·요인·추천 액션은 `lib/mock-data-retention.ts`의 `nannyRetentionRisks`(7명)에 미리 들어 있는 값이다. 화면 설명대로라면 실제로는 방문 실적·평가·Thanks·연수 진척에서 스코어를 산출하는 배치/모델이 필요하다(산출식은 목업에 없음, 레벨 판정 `getRiskLevel`만 있음).",
+    "헤더의 「最終更新: 2026/05/05 09:30」은 하드코딩이다. 스코어 갱신 시각을 저장해야 한다.",
+    "AI 인사이트 중 '근속 1~2년 평균 55점', '5년 이상 전원 safe'는 데이터로 계산하지 않은 고정 문구다.",
+    "경영 대시보드(`/dx/executive`)·홈의 이직 리스크 인원(12명)과 이 화면 데이터(7명)는 연동되지 않는다."
+  ]
+}

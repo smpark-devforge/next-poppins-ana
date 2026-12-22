@@ -77,11 +77,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 4개, 라벨·표시용 상수 2개</summary>
+<details><summary>마스터·설정 상수 1개, 라벨·표시용 상수 1개</summary>
 
-**마스터·설정 상수**: `CDN_TEAM`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `RESOURCE_KINDS`¹
+**마스터·설정 상수**: `COOSYS_NANNIES`¹
 
-**라벨·표시용**: `MEDIA_KIND_LABEL`, `RESOURCE_KIND_LABEL`¹
+**라벨·표시용**: `MEDIA_KIND_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

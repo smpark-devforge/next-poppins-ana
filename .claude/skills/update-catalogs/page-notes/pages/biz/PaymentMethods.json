@@ -1,0 +1,38 @@
+{
+  "page": "pages/biz/PaymentMethods.tsx",
+  "sourceHash": "705663656fa6",
+  "title": "支払方法一覧",
+  "purpose": "회원별 결제수단(계좌이체·신용카드·계좌송금)의 등록 상태를 한눈에 보고, 신용카드 회원을 계좌이체(口座振替)로 전환하도록 유도한 진행 상태를 기록하는 업무 관리 화면.",
+  "sections": [
+    {
+      "area": "결제수단 구성 KPI 「決済手段の構成（KPI）」",
+      "data": "`PAYMENT_MIX_BASELINE` (directDebitPercent, creditPercent, otherPercent), `DIRECT_DEBIT_FEE_NOTE`",
+      "usage": "표시: 계좌이체·신용카드·기타(송금 등) 비율과 수수료 메모를 「仮値」 배지와 함께 보여 준다. 값은 상수이며 목록에서 집계하지 않는다."
+    },
+    {
+      "area": "목록 표 「会員」「支払方法」「状態」「反映」「備考」",
+      "data": "`usePaymentMethodRegister()` → `EffectivePaymentMethodEntry` (memberNo, memberName, kind, state, reflectedAt, note). 원천: `buildPaymentMethods()`의 `PaymentMethodEntry`, `useBizReceivablesStore.methodChangeRequests` (`PaymentMethodChangeRequest`), `COOSYS_CLIENTS` + `useRegisteredClientsStore.clients` + `useClientOverlayStore.overlays`, `useMemberPaymentRegistrationStore.byMember` (`MemberDebitApplication`)",
+      "usage": "표시: 기본 결제수단 목록에 회원별 최신 결제수단 변경 요청을 덮어쓰고(切替手続き中/有効), 계약이 있는데 등록 정보가 없는 회원은 「登録情報なし」로 추가하며, 회원 앱에서 계좌이체를 신청한 회원은 「登録手続き中」으로 바꿔 보여 준다."
+    },
+    {
+      "area": "전환 유도 열 「切替誘導（口座振替へ）」",
+      "data": "`useBizPaymentSwitchStore.statuses` (memberNo → `SwitchStatus`: 未案内/案内済/登録待ち/完了), `isSwitchGuideTarget`, `isSwitchCue`",
+      "usage": "변경: 신용카드이면서 「未登録」이 아닌 회원에게만 안내 상태 선택 상자를 보여 주고, 카드가 「エラー」「有効期限切れ」이면 「切替の契機」 배지를 붙인다."
+    },
+    {
+      "area": "안내 「口座振替の登録の流れ」",
+      "data": "없음(고정 문구)",
+      "usage": "표시: 마이페이지 → 야마토 시스템 → 금융기관 사이트에서 계좌를 등록하고 결과가 다음 날 자동 반영된다는 업무 흐름을 설명한다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "切替誘導 상태 선택 (未案内/案内済/登録待ち/完了)", "effect": "`useBizPaymentSwitchStore.setStatus(memberNo, status)` — 회원별 계좌이체 전환 안내 진행 상태를 저장" }
+  ],
+  "notes": [
+    "KPI 비율 `PAYMENT_MIX_BASELINE`(65/23/12%)은 「仮値」 하드코딩이며 목록 데이터와 연동되지 않는다. 실제로는 결제 실적(결제대행 데이터)에서 집계해야 한다.",
+    "기본 결제수단 6건은 `buildPaymentMethods()`의 목업 고정값이다. 실제 구현 시 회원별 결제수단 등록 테이블(카드/계좌 등록 결과 연동 포함)이 필요하다.",
+    "표시 행은 기본값 + 결제수단 변경 요청 + 회원 앱 계좌이체 신청을 화면 안에서 합성한 결과다(`paymentMethodRegister`, `withMemberDebitApplications`). 같은 회원의 요청은 id 순으로 가장 마지막 것만 반영한다.",
+    "전환 안내 상태는 zustand persist(`biz-payment-switch`)로 브라우저에만 저장된다. 실제로는 회원별 안내 이력 테이블이 필요하다."
+  ]
+}

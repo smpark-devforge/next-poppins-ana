@@ -1,0 +1,39 @@
+{
+  "page": "pages/biz/Billing.tsx",
+  "sourceHash": "473452afca5c",
+  "title": "請求・支払状況一覧",
+  "purpose": "서비스 구분(개인·BS법인·자치체·호텔 등)별로 개인/법인·자치체 청구서의 발행 방식과 당월 확인 진척을 한눈에 보는 업무 관리 화면. 요금표·청구서 일람 화면으로 가는 입구 역할도 한다.",
+  "sections": [
+    {
+      "area": "헤더 「当月の確認済み」",
+      "data": "`buildSegmentProgress()` → `SegmentProgress` (targetCount, doneCount)",
+      "usage": "집계: 전 구분의 확인 완료 건수/대상 건수 합계를 「n / m 件」으로 표시한다."
+    },
+    {
+      "area": "발행 방식 KPI 카드 「システム発行」「システム発行＋編集」「Excel手作成」「手作業を含む区分」",
+      "data": "`countByIssueMethod()` (`BILLING_SEGMENTS`의 `BillingSegment.personal`·`corporate`를 `IssueMethod`별로 카운트), `manualIssueSegments()`",
+      "usage": "집계: 발행 방식별 건수(개인·법인 양쪽을 각각 셈)와, 수작업(manual 또는 system-edited)을 포함하는 구분 수를 표시한다."
+    },
+    {
+      "area": "구분 목록 표 (「区分」「個人請求」「法人・自治体請求」「締切」「担当」「当月の進捗」)",
+      "data": "`BILLING_SEGMENTS` (`BillingSegment.name`, `personal`, `corporate`, `note`), `ISSUE_METHOD_LABEL`, `SegmentProgress` (deadline, owner, targetCount, doneCount)",
+      "usage": "표시: 구분마다 개인/법인·자치체 청구의 발행 방식 배지와 비고, 마감·담당자, 당월 진척(완료/대상, 잔여 건수)을 보여 준다. 진척은 구분 이름(`segmentName`)으로 매칭한다."
+    },
+    {
+      "area": "하단 안내문",
+      "data": "없음(고정 문구)",
+      "usage": "표시: 「個別様式」 구분은 자치체 지정 양식을 템플릿으로 가지고 기간 확정 후 자동 생성한다는 운영 방침을 안내한다."
+    }
+  ],
+  "filters": [
+    "「手作業を含む区分だけ表示」 토글 — `manualIssueSegments()`로 personal/corporate 중 하나라도 `manual`·`system-edited`인 구분만 표시 (URL 쿼리 없음, 화면 state)"
+  ],
+  "actions": [
+    { "label": "料金表・請求書一覧・請求の仕組み", "effect": "이동: `/biz/billing/system`(BillingSystem 화면)으로 이동. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "구분 정의 `BILLING_SEGMENTS`(15건)와 발행 방식은 `lib/biz-billing.ts`의 하드코딩 상수다. 실제 구현 시 청구 구분 마스터(발행 방식·양식)로 관리해야 한다.",
+    "당월 진척 `buildSegmentProgress()`는 고정 시드 난수로 대상/완료 건수를 만들고, 마감·담당자도 함수 안에 하드코딩되어 있다. 실제로는 청구 확인 작업 실적 집계와 담당자 배정 데이터에서 와야 한다.",
+    "이 화면은 store를 쓰지 않는 읽기 전용 화면이며 조작으로 바뀌는 데이터가 없다."
+  ]
+}

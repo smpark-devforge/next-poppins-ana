@@ -78,7 +78,7 @@
 
 [`ContactTemplate`](../../data-catalog/07-communication.md#contacttemplate) · [`CooSysClient`](../../data-catalog/03-order.md#coosysclient) · [`FunnelRow`](../../data-catalog/01-member.md#funnelrow)
 
-### 목업 레코드 데이터 4개
+### 목업 레코드 데이터 2개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
@@ -86,8 +86,6 @@
 |---|--:|---|---|---|
 | `CONTACT_TEMPLATES` | 13 | [`ContactTemplate`](../../data-catalog/07-communication.md#contacttemplate) | lib | `lib/customer-contact.ts` |
 | `LW_TALKS` | 7 | [`LwTalk`](../../data-catalog/07-communication.md#lwtalk) | 직접 | `lib/mock-data-lineworks.ts` |
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 
 ### 코드값 4개
 
@@ -95,11 +93,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 22개, 라벨·표시용 상수 15개</summary>
+<details><summary>마스터·설정 상수 3개, 라벨·표시용 상수 2개</summary>
 
-**마스터·설정 상수**: `CDN_TEAM`¹, `CONTACT_PURPOSES`¹, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `ENROLLMENT_CONTACT_PURPOSES`, `EXECUTABLE_CHANGE_TYPES`¹, `FUNNEL_STAGES`, `MAINLINE_STAGES`¹, `MEMBER_APP_REQUEST_KINDS`¹, `NANNY_BRANCHES`¹, `ORDER_CARE_CONTENTS`¹, `ORDER_CATEGORIES`¹, `RECEIVED_METHODS`¹, `REPORT_PURPOSES`¹, `REPORT_RECIPIENT`¹, `REQUIRED_TAB_STATUSES`¹, `STAFF_REQUEST_CHANGE_TYPES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `TRANSPORT_MODES`¹
+**마스터·설정 상수**: `ENROLLMENT_CONTACT_PURPOSES`, `FUNNEL_STAGES`, `MAINLINE_STAGES`¹
 
-**라벨·표시용**: `COMPATIBILITY_LABEL`¹, `CONTACT_PURPOSE_LABEL`, `MEMBER_FACING_STATUS_LABEL`¹, `MEMBER_REQUEST_STATUS_LABEL`, `MEMBER_REQUEST_TYPE_LABEL`¹, `NANNY_NOTICE_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `REPORT_PURPOSE_LABEL`¹, `REQUEST_CHANNEL_LABEL`¹, `REQUEST_STATUS_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹
+**라벨·표시용**: `CONTACT_PURPOSE_LABEL`, `MEMBER_REQUEST_STATUS_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

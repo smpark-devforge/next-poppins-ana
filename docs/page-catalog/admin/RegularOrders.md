@@ -81,27 +81,17 @@
 
 [`HoverCardPosition`](../../data-catalog/09-system.md#hovercardposition) · [`RegularOrder`](../../data-catalog/03-order.md#regularorder) · [`RegularOrderPattern`](../../data-catalog/03-order.md#regularorderpattern)
 
-### 목업 레코드 데이터 3개
-
-실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
-
-| 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
-|---|--:|---|---|---|
-| `KYOTAKU_WARD_RULES` | 6 | [`KyotakuWardRule`](../../data-catalog/06-master.md#kyotakuwardrule) | lib | `lib/service-rules.ts` |
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
-
 ### 코드값 3개
 
 [`RegularFallbackAction`](../../code-catalog/03-order.md#regularfallbackaction) · [`RegularOrderStatus`](../../code-catalog/03-order.md#regularorderstatus) · [`Weekday`](../../code-catalog/05-billing.md#weekday)
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 24개, 라벨·표시용 상수 21개</summary>
+<details><summary>마스터·설정 상수 11개, 라벨·표시용 상수 2개</summary>
 
-**마스터·설정 상수**: `CDN_TEAM`¹, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `COOSYS_ORDERS`¹, `DUAL_CARE_RATE`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `EXECUTABLE_CHANGE_TYPES`¹, `EXTENSION_RATE`¹, `MEMBER_APP_REQUEST_KINDS`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `RECEIVED_METHODS`¹, `REGULAR_ORDERS`¹, `REQUIRED_TAB_STATUSES`¹, `SERVICE_RULES_BY_CODE`¹, `STAFF_REQUEST_CHANGE_TYPES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹, `TRAVEL_FEE_BILLINGS`¹, `TRAVEL_FEE_FLAT_EXCEPTIONS`¹, `WEEKDAYS`
+**마스터·설정 상수**: `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `EMPTY_ORDER_NOTES_RECORD`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `REGULAR_ORDERS`¹, `SERVICE_RULES_BY_CODE`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹, `WEEKDAYS`
 
-**라벨·표시용**: `COMPATIBILITY_LABEL`¹, `INVOICE_ADJUSTMENT_KIND_LABEL`¹, `MEMBER_FACING_STATUS_LABEL`¹, `MEMBER_REQUEST_STATUS_LABEL`¹, `MEMBER_REQUEST_TYPE_LABEL`¹, `NANNY_NOTICE_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `PAY_KIND_LABEL`¹, `REGULAR_FALLBACK_LABEL`, `REQUEST_CHANNEL_LABEL`¹, `REQUEST_STATUS_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹, `SERVICE_TIER_LABEL`¹, `TAXI_PAYER_LABEL`¹, `TRAVEL_FEE_BILLING_LABEL`¹, `TRAVEL_FEE_BILLING_TITLE`¹, `TRAVEL_FEE_FLAT_EXCEPTION_LABEL`¹
+**라벨·표시용**: `REGULAR_FALLBACK_LABEL`, `SERVICE_TIER_LABEL`¹
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

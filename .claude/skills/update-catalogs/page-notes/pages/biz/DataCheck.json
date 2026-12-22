@@ -1,0 +1,44 @@
+{
+  "page": "pages/biz/DataCheck.tsx",
+  "sourceHash": "bc3543a91e23",
+  "title": "データ整合性チェック",
+  "purpose": "구 시스템 /employee/manage/datacheck를 재현한 데이터 정합성 오류 집계 화면. 카테고리×지점별 미해소 건수를 보여 주고, 오류 코드별로 담당자·기한·대응 내용을 기록해 해소 처리한다. 남은 오류는 마감 처리의 차단 요인이 된다.",
+  "sections": [
+    {
+      "area": "헤더 「未解消の総計」·「期限超過」",
+      "data": "`buildDataCheckCategories()` + `useBizDataCheckStore.assignments` → `withoutResolved`, `dataCheckCount`, `isDataCheckOverdue(assignment, mockNow())`, `dataCheckExecutedAt()`",
+      "usage": "집계: 해소된 오류를 뺀 미해소 총 건수와 기한 초과 건수를 계산해 표시하고, 최종 실행 일시를 보여 준다."
+    },
+    {
+      "area": "카테고리×지점 표 (「カテゴリ名」「優先度」 지점 열 「総計」)",
+      "data": "`DataCheckCategory` (categoryCode, categoryName, priority, errors[].countByBranch), `BIZ_BRANCHES` (code, name)",
+      "usage": "집계: 카테고리별·지점별 미해소 건수를 표시하고, 0이 아닌 셀을 클릭하면 상세 패널을 연다."
+    },
+    {
+      "area": "상세 패널 (지점 / 카테고리)",
+      "data": "선택한 카테고리의 `errors[]` (errorCode, tableName, message, countByBranch[branch])",
+      "usage": "표시: 오류 코드·테이블명·오류 내용·건수를 나열한다."
+    },
+    {
+      "area": "상세 패널 대응 열 「対応（担当・期限・状態）」",
+      "data": "`useBizDataCheckStore.assignments[dataCheckKey(branch, errorCode)]` (`DataCheckAssignment.status`, `assignee`, `dueDate`, `note`, `updatedAt`), `DATA_CHECK_STATUS_LABEL`",
+      "usage": "변경: 담당자·기한을 입력하면 즉시 저장되고(담당자가 들어가면 상태가 対応中로 바뀜), 대응 내용을 넣고 해소하면 解消 상태와 대응 기록을 표시한다."
+    }
+  ],
+  "filters": [
+    "카테고리×지점 셀 선택으로 상세 대상 지정 (URL 쿼리 없음)"
+  ],
+  "actions": [
+    { "label": "건수 셀 클릭", "effect": "상세 패널을 연다(화면 상태 `selected`만 변경)" },
+    { "label": "担当者 / 期限 입력", "effect": "`useBizDataCheckStore.assign(key, { assignee | dueDate, updatedAt })` — 배정 기록 갱신, 담당자 지정 시 open→in-progress" },
+    { "label": "解消にする", "effect": "`useBizDataCheckStore.resolve(key, note, updatedAt)` — 대응 내용 필수, 상태를 resolved로 바꿔 집계에서 제외" },
+    { "label": "CSV をダウンロード", "effect": "`dataCheckCsvRows` + `DATA_CHECK_CSV_COLUMNS`로 `exportToCsv` (파일명 datacheck-카테고리-지점-YYYYMMDD.csv)" },
+    { "label": "閉じる", "effect": "상세 패널을 닫는다" }
+  ],
+  "notes": [
+    "오류 카테고리와 지점별 건수(`buildDataCheckCategories`, `BIZ_BRANCHES`)는 목업 생성 데이터이다. 실제로는 정합성 체크 배치의 실행 결과 테이블에서 와야 한다.",
+    "배정·해소 기록은 zustand persist(`biz-data-check`)로 브라우저에만 저장되며, 키는 '지점코드+오류코드' 단위이다(개별 레코드 단위가 아님).",
+    "해소 처리는 실제 데이터를 고치지 않고 기록만 남긴다. 미해소 오류는 마감 처리(`buildClosingExceptions`의 `dataCheckAssignments`)와 홈 큐 집계에 쓰인다.",
+    "일시는 `mockNow()` 기준 문자열(YYYY/MM/DD HH:mm)로 기록된다."
+  ]
+}

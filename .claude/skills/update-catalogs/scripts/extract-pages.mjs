@@ -82,6 +82,36 @@ function importsOf(file) {
   walk(sf);
   return out;
 }
+// names declared at the top level of a file (const/let/function/class/type/interface/enum)
+function localNamesOf(file) {
+  const sf = parse(file); const out = new Set();
+  for (const st of sf.statements) {
+    if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) { if (ts.isIdentifier(d.name)) out.add(d.name.text); }
+    else if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st) || ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isEnumDeclaration(st)) && st.name) out.add(st.name.text);
+  }
+  return out;
+}
+// top-level declaration -> identifiers used in it (to follow an imported function to what it reads)
+function declRefsOf(file) {
+  const sf = parse(file); const out = new Map();
+  const ids = (n) => { const set = new Set(); const w = (x) => { if (ts.isIdentifier(x)) set.add(x.text); ts.forEachChild(x, w); }; w(n); return set; };
+  for (const st of sf.statements) {
+    if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) { if (ts.isIdentifier(d.name)) out.set(d.name.text, d.initializer ? ids(d.initializer) : new Set()); }
+    else if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name) out.set(st.name.text, ids(st));
+  }
+  return out;
+}
+// identifiers reachable from the given entry names through same-file declarations
+function reachableIds(file, entries, depth = 4) {
+  const refs = declRefsOf(file); const seen = new Set(); const ids = new Set(); let frontier = [...entries];
+  for (let i = 0; i <= depth && frontier.length; i++) {
+    const next = [];
+    for (const n of frontier) { if (seen.has(n)) continue; seen.add(n); ids.add(n); for (const r of refs.get(n) || []) { ids.add(r); if (refs.has(r) && !seen.has(r)) next.push(r); } }
+    frontier = next;
+  }
+  return ids;
+}
+const importedNamesOf = (file) => new Set(importsOf(file).flatMap((i) => i.names));
 function identifiersOf(file) {
   const sf = parse(file); const ids = new Set();
   const walk = (n) => { if (ts.isIdentifier(n)) ids.add(n.text); ts.forEachChild(n, walk); };
@@ -198,14 +228,19 @@ function analyzePage(pageFile) {
       if (codeNames.has(id)) via(codes, id, f);
     }
   };
-  const hookFiles = new Set(); const libFiles = new Set();
+  const hookFiles = new Set(); const libFiles = new Set(); const usedFrom = new Map(); // data file -> names the page imports from it
+  const localNames = new Set();
   for (const f of ui) {
-    const ids = identifiersOf(f);
+    // only names this file imports: a same-named local declaration is not the catalog's entity/dataset
+    const imported = importedNamesOf(f);
+    for (const n of localNamesOf(f)) if (!imported.has(n)) localNames.add(n);
+    const ids = [...identifiersOf(f)].filter((id) => imported.has(id));
     scanDataNames(ids, f, 'direct');
     for (const [s, ms] of storeAccessOf(f)) { const e = via(stores, s, f, { members: new Set() }); for (const m of ms) e.members.add(m); }
     for (const k of queryKeysOf(f)) queryKeys.add(k);
     for (const imp of importsOf(f)) {
       const k = kindOf(imp.target);
+      if (k === 'hook' || k === 'data') { if (!usedFrom.has(imp.target)) usedFrom.set(imp.target, new Set()); for (const n of imp.names) usedFrom.get(imp.target).add(n); }
       if (k === 'hook') { for (const n of imp.names) if (/^use[A-Z]/.test(n)) via(hooks, n, f, { file: rel(imp.target) }); hookFiles.add(imp.target); }
       if (k === 'data') { const e = via(libs, rel(imp.target), f, { names: new Set() }); for (const n of imp.names) e.names.add(n); libFiles.add(imp.target); }
       if (k === 'store') for (const n of imp.names) if (storeByName.has(n) && !stores.has(n)) via(stores, n, f, { members: new Set() });
@@ -213,7 +248,9 @@ function analyzePage(pageFile) {
   }
   // one hop into data hooks and lib modules: datasets / entities they read
   for (const f of [...hookFiles, ...libFiles]) {
-    const ids = identifiersOf(f);
+    // only what the imported functions/constants actually reach (not everything the module defines)
+    const imported = importedNamesOf(f); const rf = path.relative(ROOT, f);
+    const ids = [...reachableIds(f, usedFrom.get(f) || [])].filter((id) => imported.has(id) || datasetByName.get(id)?.file === rf);
     for (const id of ids) {
       if (datasetByName.has(id)) { const d = datasetByName.get(id); if (!datasets.has(id)) { via(datasets, id, f, { hop: 'lib' }); } else if (datasets.get(id).hop !== 'direct') datasets.get(id).via.add(rel(f)); void d; }
     }
@@ -223,6 +260,7 @@ function analyzePage(pageFile) {
   const ser = (m, fn = (x) => x) => [...m.values()].map((x) => fn({ ...x, via: [...x.via].sort() })).sort((a, b) => a.name.localeCompare(b.name));
   return {
     uiFiles: ui.map(rel),
+    localNames: [...localNames].sort(),
     lines: ui.reduce((n, f) => n + fs.readFileSync(f, 'utf8').split('\n').length, 0),
     sourceHash: hash.digest('hex').slice(0, 12),
     stores: ser(stores, (x) => {

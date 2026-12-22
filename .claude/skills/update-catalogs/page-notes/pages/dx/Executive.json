@@ -1,0 +1,69 @@
+{
+  "page": "pages/dx/Executive.tsx",
+  "sourceHash": "f09e017c5eda",
+  "title": "経営ダッシュボード",
+  "purpose": "매출·매칭 성립률·나니 가동률·채용·이직 리스크·CSAT 등 현장 운영 KPI와 경영 알림·AI 전략 인사이트를 한 화면에서 보는 경영 대시보드. 모든 값은 화면 내 상수(목업)이다.",
+  "sections": [
+    {
+      "area": "헤더 기간 선택 「今月」「先月」「今四半期」「年初来 (YTD)」",
+      "data": "화면 로컬 상태 `Period` ('this-month' | 'last-month' | 'q' | 'ytd')",
+      "usage": "필터: 기간을 바꾸면 월차 매출 KPI 값에만 고정 배율(1 / 0.96 / 2.92 / 5.4)을 곱한다. 인쇄 시 표시 기간·출력 일시를 찍는다."
+    },
+    {
+      "area": "위치 안내 배너 「このダッシュボードの位置付け」",
+      "data": "없음 (고정 문구)",
+      "usage": "표시: 현장 운영 KPI 전용이며 IR·경영 판단용 숫자는 별도 스코프라는 안내."
+    },
+    {
+      "area": "KPI 6개 「月次売上」「一次マッチング成立率」「ナニー稼働率」「採用リードタイム」「離職リスク (高)」「お客様 CSAT」",
+      "data": "화면 상수 `REVENUE_TREND` (month, kjn, ckjn, corp), `MATCHING_TREND` (primary, manual), `TIER_UTILIZATION` (total, active)",
+      "usage": "집계: 최신월 3계층(個人·法人内個人·法人) 매출 합과 전월 대비 증감률, 최신월 1차 성립률·수동 매칭 비율, 계층별 active/total 합으로 전체 가동률을 계산한다. 채용 리드타임 47일·이직 리스크 12명·CSAT 4.7과 MoM 차이 일부는 하드코딩."
+    },
+    {
+      "area": "월차 매출 추이 「月次売上推移 (三層内訳)」",
+      "data": "`REVENUE_TREND` 12개월",
+      "usage": "표시: 個人(kjn)·法人内個人(ckjn)·法人(hojin) 누적 막대 그래프와 최신월 계층별 금액·구성비."
+    },
+    {
+      "area": "매칭 추이 「一次マッチング成立率 / 手動マッチング比率」",
+      "data": "`MATCHING_TREND` 12개월",
+      "usage": "표시: 1차 성립률과 수동 매칭 비율 선 그래프. 목표(1차 70%/수동 15% 이하)는 고정 문구."
+    },
+    {
+      "area": "나니 가동률 「ナニー稼働率 (階層別)」",
+      "data": "`TIER_UTILIZATION` (tier プレミアム/スタンダード/ベーシック, total, active, utilization)",
+      "usage": "표시: 계층별 가동 인원 도넛 차트와 가동률 막대. 85% 초과는 강조한다."
+    },
+    {
+      "area": "채용 퍼널 「採用ファネル スナップショット」",
+      "data": "화면 상수 `FUNNEL_SNAPSHOT` (stage 応募→書類選考通過→面接通過→デビュー→3ヶ月継続, value)",
+      "usage": "집계: 단계별 인원 막대와 직전 단계 대비 전환율(%)을 계산해 색으로 구분한다."
+    },
+    {
+      "area": "이직 예조 Top5 「離職予兆スコア 高リスク Top 5」",
+      "data": "화면 상수 `RETENTION_RISKS` (code, name, tier, score, factor)",
+      "usage": "표시: 나니 코드·이름·계층·스코어·요인을 나열하고 75 이상은 빨간색으로 강조한다."
+    },
+    {
+      "area": "경영 알림 「経営アラート (要判断事項)」",
+      "data": "화면 상수 `EXEC_ALERTS` (level red/amber/blue, title, desc, area)",
+      "usage": "표시: HIGH/MID/INFO 태그와 담당 영역으로 판단 필요 사항 5건을 나열한다."
+    },
+    {
+      "area": "AI 전략 인사이트 「AI 戦略インサイト」",
+      "data": "화면 상수 `STRATEGIC_INSIGHTS` (tag, title, body)",
+      "usage": "표시: 수급 갭·지역 수익성·계절 요인·인사 전략 인사이트 4건."
+    }
+  ],
+  "filters": ["기간 「今月」「先月」「今四半期」「年初来 (YTD)」 — 화면 로컬 상태, URL 쿼리 없음. 월차 매출 KPI 값에만 반영"],
+  "actions": [
+    { "label": "기간 버튼", "effect": "로컬 상태 `period` 변경. 데이터 변경 없음" },
+    { "label": "🖨️ 印刷 / PDF 出力", "effect": "`window.print()`로 브라우저 인쇄. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "화면의 모든 수치·리스트는 화면 파일 안의 상수이며 store·hook을 쓰지 않는다. 화면 하단 문구대로 실데이터 연결(Firestore + OBIC)은 이후 단계 예정이다.",
+    "기간 전환은 매출 KPI 하나에만 고정 배율을 곱하는 흉내이며 차트·다른 KPI는 바뀌지 않는다. 실제로는 기간 조건으로 집계 API를 호출해야 한다.",
+    "실제 구현 시 필요한 집계원: 매출(고객 구분 個人/法人内個人/法人별 청구), 매칭 실적(1차 성립/수동), 나니 계층별 가동, 채용 퍼널, 이직 리스크 스코어, CSAT(고객의 소리·설문).",
+    "이직 리스크 Top5의 이름·코드는 `/dx/retention`의 `nannyRetentionRisks`와 별도로 하드코딩되어 있어 연동되지 않는다."
+  ]
+}

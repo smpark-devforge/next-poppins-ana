@@ -62,15 +62,13 @@
 
 [`Alert`](../../data-catalog/02-nanny.md#alert) · [`AreaPeriod`](../../data-catalog/03-order.md#areaperiod) · [`ChartDataPoint`](../../data-catalog/02-nanny.md#chartdatapoint) · [`DonutSegment`](../../data-catalog/02-nanny.md#donutsegment) · [`Insight`](../../data-catalog/08-dashboard.md#insight) · [`KpiData`](../../data-catalog/02-nanny.md#kpidata)
 
-### 목업 레코드 데이터 3개
+### 목업 레코드 데이터 1개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
 | `mockInsights` | 3 | [`Insight`](../../data-catalog/08-dashboard.md#insight) | lib | `lib/mock-data-dashboard.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 
 ### 코드값 2개
 
@@ -78,11 +76,9 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 11개, 라벨·표시용 상수 7개</summary>
+<details><summary>마스터·설정 상수 2개, 라벨·표시용 상수 0개</summary>
 
-**마스터·설정 상수**: `AREA_WEEK_STATS`, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `mockDataByPeriod`¹, `NANNY_BRANCHES`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `STATION_ADDRESS`¹, `STATIONS`¹
-
-**라벨·표시용**: `COMPATIBILITY_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹
+**마스터·설정 상수**: `AREA_WEEK_STATS`, `mockDataByPeriod`¹
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

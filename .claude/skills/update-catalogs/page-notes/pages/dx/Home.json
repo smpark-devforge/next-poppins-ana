@@ -1,0 +1,47 @@
+{
+  "page": "pages/dx/Home.tsx",
+  "sourceHash": "3321ff297120",
+  "title": "ホーム",
+  "purpose": "DX 앱(운영관리·경영 포털)의 입구 화면. 연수·고객의 소리·체험담·정보발신 데이터에서 간단한 KPI를 계산해 보여 주고, 각 기능 화면으로 이동하는 카드와 중요사항·AI 인사이트를 나열한다.",
+  "sections": [
+    {
+      "area": "경영 대시보드 배너 「経営ダッシュボード」",
+      "data": "없음 (고정 문구)",
+      "usage": "이동: 클릭하면 `/dx/executive`로 이동한다."
+    },
+    {
+      "area": "KPI 행 「研修平均修了率」「お客様の声」「承認済 体験談」「採用ファネル」「離職リスク高」",
+      "data": "`useTrainingCourses` → `TrainingCourse.completedCount`, `totalTarget`; `useEnrichedVoices` → `EnrichedVoice.sentiment`; `useApprovedTestimonials` (건수); `usePublishedContent` → `PublishedContent.status`",
+      "usage": "집계: 코스별 수료율(completedCount/totalTarget) 평균, 고객의 소리 건수와 개선 기회(sentiment가 improvement·neutral) 건수, 승인 체험담 건수, 공개 완료(status=published) 콘텐츠 건수를 계산한다. 채용 퍼널(86명)·이직 리스크(12명)는 하드코딩."
+    },
+    {
+      "area": "퀵 카드 8개 「採用ファネル分析」「応募者一覧」「研修管理」「離職予兆ダッシュボード」「AIコンシェルジュ分析」「お客様の声」「請求・経理」「情報発信」",
+      "data": "위에서 계산한 수료율·개선 기회 건수·공개 건수",
+      "usage": "이동: 각 DX 화면(`/dx/recruiting`, `/dx/applicants`, `/dx/training`, `/dx/retention`, `/dx/ai-insights`, `/dx/voices`, `/dx/export`)과 업무관리 앱 `/biz`로 이동한다. 카드 하단 수치 일부만 데이터에서 계산하고 나머지는 고정 문구."
+    },
+    {
+      "area": "본일의 중요사항 「本日の重要事項」",
+      "data": "화면 내 하드코딩 배열 (tag HIGH/MID/INFO, title, detail, area, path)",
+      "usage": "표시: 중요도 태그와 함께 5건을 나열하고, 클릭하면 해당 화면 경로로 이동한다."
+    },
+    {
+      "area": "DX 인사이트 「DX インサイト」 (AI生成)",
+      "data": "화면 내 하드코딩 배열 (tag 採用/体験/需給/財務, body)",
+      "usage": "표시: AI 생성 인사이트라는 체의 고정 문장 4건을 보여 준다."
+    },
+    {
+      "area": "시스템 설정 링크 「設定」",
+      "data": "없음",
+      "usage": "이동: `/dx/settings`로 이동한다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "経営ダッシュボード / 각 퀵 카드 / 중요사항 행 / 設定", "effect": "데이터 변경 없음. 해당 화면으로 이동만 한다." }
+  ],
+  "notes": [
+    "KPI 중 「採用ファネル」 86명·통과율 60%, 「離職リスク高」 12명, 퀵 카드의 「進行中 18 名」「2 家族 進行中」 등은 하드코딩이다. 실제로는 채용 퍼널·이직 리스크·AI 컨시어지 집계 API에서 와야 한다.",
+    "「本日の重要事項」「DX インサイト」는 전부 고정 문구다. 실제 구현 시 알림/태스크 집계와 AI 인사이트 생성 결과 저장소가 필요하다(추정).",
+    "4개 hook은 `mock-data-admin.ts`의 목업 배열(`mockTrainingCourses`, `mockEnrichedVoices`, `mockApprovedTestimonials`, `mockPublishedContent`)을 반환한다."
+  ]
+}

@@ -54,7 +54,7 @@
 - 오더 원본은 `useOperationalOrders`([`COOSYS_ORDERS`](../../data-catalog/11-datasets.md) + 나니 앱 자체 오더 [`NANNY_APP_OWN_ORDERS`](../../data-catalog/11-datasets.md) + 회원 앱 오더 [`useMemberOrderStore`](../../data-catalog/10-stores.md#memberorderstate)에 [`useOrderOverlayStore.overlays`](../../data-catalog/10-stores.md#orderoverlaystate)를 덮어씀)이며, 실적 상태 분류·KPI 집계가 모두 프런트 계산이다. 실제로는 실적 테이블 기반 서버 검색이 필요하다.
 - 호버 카드의 「基本料金（概算）」은 시급 4,500엔 하드코딩에 시(hour) 단위만으로 계산한 개산치다.
 - 상세 검색의 오더 종료·고객 담당·접수 담당·법인 조건은 화면에 「試作では絞り込みません」로 명시된 미구현 항목이다.
-- 자동 추출상 [`useCouponSettlementStore`](../../data-catalog/10-stores.md#couponsettlementstate)·[`useResultReturnStore`](../../data-catalog/10-stores.md)·[`useMediaStore`](../../data-catalog/10-stores.md#mediastate)가 잡히지만, 이는 같은 파일([`ResultOperationsReview.tsx`](../../data-catalog/03-order.md#resultoperationsreview))의 다른 컴포넌트가 쓰는 것으로 이 화면은 `PendingOperationsReviews`(목록)만 사용한다. 확인·반려·쿠폰 정산 처리는 오더 상세 실적 탭에서 한다(추정).
+- 자동 추출상 [`useCouponSettlementStore`](../../data-catalog/10-stores.md#couponsettlementstate)·[`useResultReturnStore`](../../data-catalog/10-stores.md)·[`useMediaStore`](../../data-catalog/10-stores.md#mediastate)가 잡히지만, 이는 같은 파일(`ResultOperationsReview.tsx`)의 다른 컴포넌트가 쓰는 것으로 이 화면은 `PendingOperationsReviews`(목록)만 사용한다. 확인·반려·쿠폰 정산 처리는 오더 상세 실적 탭에서 한다(추정).
 
 ## 사용 데이터 (자동 추출)
 
@@ -82,19 +82,17 @@
 | `useCoosysNannies` | `hooks/data/useCoosysNannies.ts` | 화면 본체 |
 | `useOperationalOrders` | `hooks/data/useOperationalOrders.ts` | admin/CouponSettlementPanel, admin/ResultOperationsReview, 화면 본체 |
 
-### 엔티티·타입 14개
+### 엔티티·타입 13개
 
-[`CareReport`](../../data-catalog/03-order.md#carereport) · [`ClientSearchTarget`](../../data-catalog/01-member.md#clientsearchtarget) · [`CooSysOrder`](../../data-catalog/03-order.md#coosysorder) · [`CouponChildUsage`](../../data-catalog/03-order.md#couponchildusage) · [`CouponRow`](../../data-catalog/03-order.md#couponrow) · [`HoverCardPosition`](../../data-catalog/09-system.md#hovercardposition) · [`NannyPhotoLedgerContext`](../../data-catalog/02-nanny.md#nannyphotoledgercontext) · [`NannyResultEntry`](../../data-catalog/02-nanny.md#nannyresultentry) · [`NannySearchTarget`](../../data-catalog/02-nanny.md#nannysearchtarget) · [`OrderOverlay`](../../data-catalog/03-order.md#orderoverlay) · [`ResultOperationsReview`](../../data-catalog/03-order.md#resultoperationsreview) · [`ThanksMessage`](../../data-catalog/07-communication.md#thanksmessage) · [`ThanksRecipient`](../../data-catalog/07-communication.md#thanksrecipient) · [`ThanksSender`](../../data-catalog/07-communication.md#thankssender)
+[`CareReport`](../../data-catalog/03-order.md#carereport) · [`ClientSearchTarget`](../../data-catalog/01-member.md#clientsearchtarget) · [`CooSysOrder`](../../data-catalog/03-order.md#coosysorder) · [`CouponChildUsage`](../../data-catalog/03-order.md#couponchildusage) · [`CouponRow`](../../data-catalog/03-order.md#couponrow) · [`HoverCardPosition`](../../data-catalog/09-system.md#hovercardposition) · [`NannyPhotoLedgerContext`](../../data-catalog/02-nanny.md#nannyphotoledgercontext) · [`NannyResultEntry`](../../data-catalog/02-nanny.md#nannyresultentry) · [`NannySearchTarget`](../../data-catalog/02-nanny.md#nannysearchtarget) · [`OrderOverlay`](../../data-catalog/03-order.md#orderoverlay) · [`ThanksMessage`](../../data-catalog/07-communication.md#thanksmessage) · [`ThanksRecipient`](../../data-catalog/07-communication.md#thanksrecipient) · [`ThanksSender`](../../data-catalog/07-communication.md#thankssender)
 
-### 목업 레코드 데이터 7개
+### 목업 레코드 데이터 5개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
 | `COUPON_MASTER_ROWS` | 58 | [`CouponMasterRow`](../../data-catalog/06-master.md#couponmasterrow) | lib | `lib/master/coupon-master.generated.ts` |
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 | `ORDER_TYPE_MASTER_ROWS` | 730 | [`OrderTypeMasterRow`](../../data-catalog/06-master.md#ordertypemasterrow) | lib | `lib/master/order-type-master.generated.ts` |
 | `PRICE_BOOKS` | 6 | [`PriceBook`](../../data-catalog/06-master.md#pricebook) | lib | `lib/service-catalog.ts` |
 | `SERVICE_CATEGORIES` | 4 | [`ServiceCategoryRow`](../../data-catalog/06-master.md#servicecategoryrow) | lib | `lib/service-catalog.ts` |
@@ -102,11 +100,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 29개, 라벨·표시용 상수 18개</summary>
+<details><summary>마스터·설정 상수 5개, 라벨·표시용 상수 3개</summary>
 
-**마스터·설정 상수**: `ADVANCE_KINDS`¹, `CARE_CONTENTS`¹, `CDN_TEAM`¹, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `COOSYS_ORDERS`¹, `COUPON_GROUPS`¹, `COUPON_TYPES`¹, `DELAY_REASONS`¹, `DUAL_CARE_RATE`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `EXTENSION_RATE`¹, `IMPRESSIONS`¹, `LEGACY_CATEGORY_TO_ODRCL`¹, `LEGACY_COUPON_NAME_TO_ID`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `OPERATION_CATEGORIES`¹, `ORDER_OPTION_TYPES`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `SELF_RATING_GRADES`¹, `SELF_RATING_POINTS`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹, `WEEKDAYS`¹
+**마스터·설정 상수**: `COOSYS_NANNIES`, `LEGACY_CATEGORY_TO_ODRCL`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `STATIONS`¹
 
-**라벨·표시용**: `CATEGORY_LABEL`¹, `CHILD_CARED_LABEL`¹, `COMPATIBILITY_LABEL`¹, `COUPON_MEDIUM_LABEL`, `INVOICE_ADJUSTMENT_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`, `ORDER_TAB_LABEL`¹, `PAY_KIND_LABEL`¹, `PREMIUM_ONLY_OPTIONS`¹, `RESULT_LIST_STATUS_LABEL`, `SENDER_TYPE_LABEL`¹, `SENDER_TYPE_TONE`¹, `SERVICE_CATEGORY_LABEL`¹, `TAXI_PAYER_LABEL`¹
+**라벨·표시용**: `COUPON_MEDIUM_LABEL`, `ORDER_STATUS_LABEL`, `RESULT_LIST_STATUS_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

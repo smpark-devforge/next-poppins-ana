@@ -1,10 +1,10 @@
 // Generate docs/page-catalog: one document per routed page of the selected apps.
 // Combines the automatic extraction (extract-pages.mjs) with hand-written usage notes (page-notes/*.json).
-// Usage: node gen-pages.mjs <pages.json> <data-catalog.json> <code-catalog.json> <notes dir> <out dir> [apps=admin]
+// Usage: node gen-pages.mjs <pages.json> <data-catalog.json> <code-catalog.json> <notes dir> <out dir> [apps=admin,biz,dx]
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [PAGES_JSON, DATA_JSON, CODE_JSON, NOTES, OUT, APPS = 'admin'] = process.argv.slice(2);
+const [PAGES_JSON, DATA_JSON, CODE_JSON, NOTES, OUT, APPS = 'admin,biz,dx'] = process.argv.slice(2);
 const P = JSON.parse(fs.readFileSync(PAGES_JSON, 'utf8'));
 const D = JSON.parse(fs.readFileSync(DATA_JSON, 'utf8'));
 const C = JSON.parse(fs.readFileSync(CODE_JSON, 'utf8'));
@@ -32,8 +32,10 @@ const code = (s) => `\`${s}\``;
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
 // `Name` or `Name.field` inside note text -> link to the catalogs
-function linkify(text) {
+// names declared inside the page's own files are not linked (they only share a name with a catalog item)
+function linkify(text, local = new Set()) {
   return esc(text).replace(/`([A-Za-z_$][\w$]*)((?:\.[\w$]+)*)(\(\))?`/g, (m, n, rest, call) => {
+    if (local.has(n)) return m;
     if (entDomain.has(n)) return `[${code(n + rest)}](${entHref(n)})`;
     if (codeAnchor.has(n)) return `[${code(n + rest)}](${codeHref(n)})`;
     if (storeByName.has(n)) return `[${code(n + rest)}](${storeHref(n)})`;
@@ -82,21 +84,22 @@ function pageDoc(r, app) {
   if (p.queryKeys.length) L.push(`| URL 쿼리 키 | ${p.queryKeys.map(code).join(', ')} |`);
   L.push(`| 포함 파일 | 화면·컴포넌트 ${p.uiFiles.length}개, ${p.lines.toLocaleString('en-US')}줄 |`, '');
 
+  const LOCAL = new Set(p.localNames || []);
   // hand-written usage
   if (n) {
-    L.push('## 화면 개요', '', linkify(n.purpose || ''), '');
+    L.push('## 화면 개요', '', linkify(n.purpose || '', LOCAL), '');
     if (n.sections?.length) {
       L.push('## 영역별 데이터 활용', '', '| 영역 | 데이터 | 활용 |', '|---|---|---|');
-      for (const s of n.sections) L.push(`| ${linkify(s.area)} | ${linkify(s.data)} | ${linkify(s.usage)} |`);
+      for (const s of n.sections) L.push(`| ${linkify(s.area, LOCAL)} | ${linkify(s.data, LOCAL)} | ${linkify(s.usage, LOCAL)} |`);
       L.push('');
     }
-    if (n.filters?.length) { L.push('## 검색·필터 조건', ''); for (const f of n.filters) L.push(`- ${linkify(f)}`); L.push(''); }
+    if (n.filters?.length) { L.push('## 검색·필터 조건', ''); for (const f of n.filters) L.push(`- ${linkify(f, LOCAL)}`); L.push(''); }
     if (n.actions?.length) {
       L.push('## 조작과 데이터 변경', '', '| 조작 | 바뀌는 데이터 |', '|---|---|');
-      for (const a of n.actions) L.push(`| ${linkify(a.label)} | ${linkify(a.effect)} |`);
+      for (const a of n.actions) L.push(`| ${linkify(a.label, LOCAL)} | ${linkify(a.effect, LOCAL)} |`);
       L.push('');
     }
-    if (n.notes?.length) { L.push('## 목업 특이사항', ''); for (const x of n.notes) L.push(`- ${linkify(x)}`); L.push(''); }
+    if (n.notes?.length) { L.push('## 목업 특이사항', ''); for (const x of n.notes) L.push(`- ${linkify(x, LOCAL)}`); L.push(''); }
   } else {
     L.push('## 화면 개요', '', '_데이터 활용 요약이 아직 없습니다. 아래 자동 추출 결과만 있습니다._', '');
   }
@@ -169,7 +172,7 @@ const readme = [
   '| 화면 개요 · 영역별 데이터 활용 · 검색·필터 조건 · 조작과 데이터 변경 · 목업 특이사항 | 화면에서 데이터가 어떻게 표시·입력·변경되는지 | 소스를 읽고 쓴 요약(`.claude/skills/update-catalogs/page-notes/`). 생성기가 합쳐 넣음 |',
   '| 사용 데이터 (자동 추출) | store(읽는 상태·액션), 데이터 hook, 엔티티, 목업 레코드 데이터, 코드값, 상수, 업무 로직 모듈 | `App.tsx` 라우트에서 화면 파일을 찾고, 화면·컴포넌트의 import와 호출을 따라가 자동 추출 |', '',
   '- 요약에는 화면 소스의 해시가 함께 저장됩니다. 목업이 바뀌어 해시가 달라지면 화면 문서 맨 위에 ⚠️ 표시가 붙습니다.',
-  '- 자동 추출은 이름이 소스에 직접 나타나는 것만 셉니다. 다른 라우트 화면 파일로는 따라 들어가지 않고, lib 모듈은 한 단계까지만 따라갑니다.',
+  '- 자동 추출은 화면·컴포넌트 파일이 import한 이름만 셉니다(화면 안에서 직접 정의한 같은 이름은 세지 않고 링크도 걸지 않음). 다른 라우트 화면 파일로는 따라 들어가지 않습니다. lib 모듈과 데이터 hook은, 화면이 import한 함수·상수가 같은 파일 안에서 참조하는 것과 그 모듈이 import한 데이터셋까지 한 단계만 따라갑니다.',
   '- 컴포넌트는 파일 단위로 따라갑니다. 한 파일에 컴포넌트가 여러 개 있으면, 화면이 쓰지 않는 컴포넌트의 store 호출도 자동 추출에 잡힐 수 있습니다. 실제로 화면에서 쓰는지는 위쪽 「영역별 데이터 활용」과 「조작과 데이터 변경」을 기준으로 봅니다.',
   '- store의 「읽는 상태」와 「호출하는 액션」은 store 파일의 State 타입에서 함수형 멤버인지로 나눕니다.',
   '- 「목업 레코드 데이터」는 요소 타입이 데이터 카탈로그 엔티티인 배열·생성 함수입니다. 실제 구현에서 API·DB 조회로 바뀌어야 할 대상입니다.', '',

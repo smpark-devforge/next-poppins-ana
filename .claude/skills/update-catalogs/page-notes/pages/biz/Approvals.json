@@ -1,0 +1,68 @@
+{
+  "page": "pages/biz/Approvals.tsx",
+  "sourceHash": "024fd8fbae69",
+  "title": "申請手続",
+  "purpose": "나니 시급 개정·일괄 단가 개정·요금표 마스터 변경 등을 '신청 → 기표자와 다른 승인자의 판단 → 반영'으로 처리하는 승인 워크플로 화면. 각하·반려·철회·취소 신청도 기록하고, kintone 승인 연계(CSV 송출/결과 취입)를 제공한다.",
+  "sections": [
+    {
+      "area": "헤더 조작자 「操作者」",
+      "data": "`useBizOperatorStore.current`",
+      "usage": "표시: 현재 조작자를 보여 준다(사이드바 하단에서 전환). 기표자·판단자 판정에 쓰인다."
+    },
+    {
+      "area": "KPI 「承認待ち」「うち自分が判断できる」「判断済み（承認・却下・差戻し・取り下げ）」",
+      "data": "`useBizApprovalStore.requests` (`ApprovalRequest.status`, `requestedBy`), `canDecide(r, operator)`",
+      "usage": "집계: pending 건수, 그중 기표자가 아니라 판단 가능한 건수, pending 이외 건수를 표시한다."
+    },
+    {
+      "area": "kintone 승인 연계 「kintone 承認連携」",
+      "data": "`buildKintoneApprovalExportRows(requests)`, `KINTONE_APPROVAL_EXPORT_COLUMNS`, `FileImportPanel`(fixedKind `kintone-approval`: `useIntegrationJobStore.importCsv`, `useBizApprovalStore.applyExternalDecisions`)",
+      "usage": "변경: PS 신청 ID를 붙여 신청을 CSV로 내보내고, kintone 승인 결과 CSV를 취입해 같은 신청의 status·decidedBy(`kintone／…`)를 갱신한다."
+    },
+    {
+      "area": "신청 폼 (「種別」 「ナニー単価改定」「料金表マスタ変更」 / 「対象」「項目」「変更前」「変更後（円）」「理由」「根拠」)",
+      "data": "`COOSYS_NANNIES` 앞 20명 (staffCode, nameSei, nameMei, hourlyWage), `buildBillingRateRows()` (brancd, branchName, srvkbn, odrcl, requnikin, requniextkin), `APPROVAL_KIND_LABEL`",
+      "usage": "입력: 종류가 nanny-wage면 나니 시급, rate-table이면 지점/서비스/오더 구분의 「請求単価/h」「請求延長単価/h」를 대상으로 변경 전 값을 자동 표시하고 변경 후 값·이유·근거를 받는다."
+    },
+    {
+      "area": "일괄 단가 개정 폼 (「種別」 「単価改定（一括）」: 「対象の集合」「新単価（円）」「効力発生日」「外部CSV取込」)",
+      "data": "`targetNannies(COOSYS_NANNIES, { group })`, `WAGE_TARGET_GROUP_LABEL`, `parseWageCsv`, `wageRevisionBatchesFromCsv`, `estimateWageImpact({ orders: COOSYS_ORDERS, nannies, newWage })`",
+      "usage": "입력·집계: 대상 집합(또는 스태프CD·신단가·효력일 CSV)으로 대상 나니를 정하고, 직근 3개월 실적 시간으로 월 지급 증가액을 시산해 보여 준다. CSV 모드는 '단가×효력일'마다 신청을 나눈다."
+    },
+    {
+      "area": "승인 대기 표 「承認待ち」 (「ID」「種別・対象・項目」「変更」「判断」「起票」「理由・根拠」)",
+      "data": "pending `ApprovalRequest` (id, externalRef, kind, targetLabel, field, from, to, revertOf, requestedBy, requestedAt, reason, evidence), `decisionBlocker`, `withdrawBlocker`",
+      "usage": "변경: 판단 가능하면 승인·반려·각하 버튼을, 기표자 본인이면 차단 사유(직무 분장)와 철회 버튼을 보여 준다. 취소 신청은 「取消の申請（AP-xxxx）」 배지로 구분."
+    },
+    {
+      "area": "판단 완료 표 「判断済み（承認・却下・差戻し・取り下げ）」 (「結果」「起票者」「承認者」「コメント」)",
+      "data": "pending 이외 `ApprovalRequest` (status, decidedBy, decidedAt, withdrawnAt, revertedBy, comment), `revertBlocker`, `useBizRedBlackStore.pairs` → `liveRedBlackPairs`, `redBlackRevertBlocker`",
+      "usage": "표시·변경: 결과와 판단자를 역순으로 보여 주고, 승인된 건 중 취소 가능한 건에 「取消の申請」 버튼을 단다. 적흑 정정에 쓰인 승인은 취소가 막힌다."
+    },
+    {
+      "area": "확인 다이얼로그 (申請／一括申請／承認／差戻し／却下／取り下げ／取消の申請)",
+      "data": "`ConfirmActionDialog`, 화면 상태 `action`, `actionNote`",
+      "usage": "입력: 실행 전 요약을 보여 주고, 반려·각하는 이유 필수, 철회는 이유 임의로 받는다."
+    }
+  ],
+  "filters": [
+    "신청 폼 「種別」: `kind` (nanny-wage / wage-revision / rate-table)에 따라 폼 전환 (URL 쿼리 없음)",
+    "일괄 개정 「対象の集合」: `WageTargetGroup` (CSV 취입 시 listed)"
+  ],
+  "actions": [
+    { "label": "申請する（起票者: …）", "effect": "`useBizApprovalStore.submit({ kind, targetKey, targetLabel, field, from, to, reason, evidence, requestedBy })` — status pending, externalRef `KNT-<id>`로 신청 추가" },
+    { "label": "一括申請 (wage-revision)", "effect": "`submit({ kind: 'wage-revision', wageRevision: { effectiveFrom, newWage, staffCodes } ... })` — CSV 모드면 단가×효력일 묶음마다 여러 건 신청" },
+    { "label": "CSV 取込 (일괄 개정)", "effect": "`parseWageCsv`로 행·오류를 화면 상태에 넣을 뿐, 신청 전까지 반영되지 않음" },
+    { "label": "承認 / 差戻し / 却下", "effect": "`useBizApprovalStore.decide(id, decision, operator, comment)` — 기표자와 같은 조작자는 불가. 취소 신청 승인 시 `applyApprovedReverts`로 원 신청을 reverted로 바꿈" },
+    { "label": "取り下げ", "effect": "`useBizApprovalStore.withdraw(id, operator, comment)` — 기표자만 가능, status withdrawn" },
+    { "label": "取消の申請", "effect": "`useBizApprovalStore.requestRevert(id, operator)` — 원 신청을 되돌리는 새 신청(revertOf)을 추가. 적흑 정정에 연결된 승인은 차단" },
+    { "label": "kintone 申請 CSV 출력 / 承認結果 CSV 취입", "effect": "`exportToCsv(kintone-approval-requests.csv)` / `FileImportPanel` → `useIntegrationJobStore.importCsv` + `useBizApprovalStore.applyExternalDecisions`" }
+  ],
+  "notes": [
+    "승인 신청은 zustand persist(`biz-approvals`)로 브라우저에만 저장되며, 초기값 `SEEDED_APPROVALS`(AP-0001, AP-0002)가 들어 있다. 실제 구현 시 승인 신청 테이블(종류·대상·항목·변경 전/후·이유·근거·기표자·판단자·상태·취소 원본)이 필요하다.",
+    "직무 분장(기표자≠승인자) 판정은 `decisionBlocker`가 조작자 이름 문자열 비교로 한다. 실제로는 사용자 ID와 권한으로 판정해야 한다.",
+    "승인된 값의 반영은 이 화면에서 직접 쓰지 않고, 각 소비처(요금표·시급·마감 설정 등)가 승인 이력을 읽어 덮어쓰는 구조이다(`applyApprovedClosingSettings` 등).",
+    "대상 후보는 `COOSYS_NANNIES` 앞 20명과 `buildBillingRateRows()` 목업 데이터로 제한되어 있다.",
+    "kintone 연계는 CSV 왕복이며 API 연계는 없다."
+  ]
+}

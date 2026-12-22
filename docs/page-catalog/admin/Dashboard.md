@@ -79,15 +79,13 @@
 
 [`CooSysNanny`](../../data-catalog/03-order.md#coosysnanny) · [`CooSysOrder`](../../data-catalog/03-order.md#coosysorder) · [`Inquiry`](../../data-catalog/07-communication.md#inquiry) · [`Letter`](../../data-catalog/02-nanny.md#letter) · [`MyTask`](../../data-catalog/08-dashboard.md#mytask) · [`PriorityTask`](../../data-catalog/08-dashboard.md#prioritytask)
 
-### 목업 레코드 데이터 3개
+### 목업 레코드 데이터 1개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
 | `mockLetters` | 5 | [`Letter`](../../data-catalog/02-nanny.md#letter) | lib | `lib/mock-data.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 
 ### 코드값 3개
 
@@ -95,11 +93,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 16개, 라벨·표시용 상수 14개</summary>
+<details><summary>마스터·설정 상수 10개, 라벨·표시용 상수 5개</summary>
 
-**마스터·설정 상수**: `CANCEL_REASONS`¹, `CDN_TEAM`, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `MATCHING_TERMINAL_STATUSES`¹, `mockAdminNannies`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹
+**마스터·설정 상수**: `CDN_TEAM`, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `mockAdminNannies`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `REQUIRED_TAB_STATUSES`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹
 
-**라벨·표시용**: `CANCEL_CHARGE_CATEGORY_LABEL`¹, `CANCEL_NOTIFY_LABEL`¹, `COMPATIBILITY_LABEL`¹, `FOLLOW_UP_STATUS_LABEL`, `INVOICE_ADJUSTMENT_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`, `ORDER_TAB_LABEL`, `SERVICE_CATEGORY_LABEL`¹, `SOURCE_TONE`¹, `STATUS_LABEL`, `STATUS_TONE`
+**라벨·표시용**: `FOLLOW_UP_STATUS_LABEL`, `ORDER_STATUS_LABEL`, `ORDER_TAB_LABEL`, `STATUS_LABEL`, `STATUS_TONE`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

@@ -1,0 +1,83 @@
+{
+  "page": "pages/biz/Corporates.tsx",
+  "sourceHash": "eff271331129",
+  "title": "法人会員管理",
+  "purpose": "법인 계약의 조항(상한 연령·형제 예외·입회 승인·계약 기간·청구서 설정·플랜)과 이용자의 계약 범위 초과·상한 연령 판정을 관리하고, 법인 계약 등록·조항 변경 신청·해지·갱신 신청과 법인 계약료의 월별 안분(按分)을 다루는 업무 관리 화면.",
+  "sections": [
+    {
+      "area": "법인 계약 등록 「＋ 法人契約を登録」 / 「CSV で一括登録」 / 「登録の下書き」",
+      "data": "`CorporateRegistrationInput`(① 「法人・基本契約」 ② 「契約サービス」 ③ 「法人独自の上書き」), `useMasterVersions().priceBooks`, `useBizCorporateStore.drafts` (`CorporateRegistrationDraft`), CSV 헤더 `CORPORATE_CSV_HEADER`",
+      "usage": "입력: 3단계 폼으로 법인 계약을 등록하거나 임시 저장하고, CSV를 붙여 넣어 일괄 등록한다. 저장된 임시본은 목록에서 이어서 편집하거나 버린다."
+    },
+    {
+      "area": "탭 「契約・上限年齢・契約枠」 — KPI 「契約枠の超過」 + 상한 연령 경고",
+      "data": "`resolveCorporateChecks({baseContracts: buildCorporateContracts(), registered, children: buildCorporateChildren(), approvals, decisions, terminations, month, products: contractServices, feeContracts})` → `ResolvedCorporateContract`, `seatOverage`",
+      "usage": "집계: 유효한 계약의 계약 범위(枠) 초과 인원 합계와, 판단 대기 중 상한 연령 초과 아동 수를 계산해 경고한다."
+    },
+    {
+      "area": "법인 계약 표 「契約番号」「法人名」「条項」「法人負担」「利用者 / 枠」「請求」「操作」",
+      "data": "`ResolvedCorporateContract` (contractNo, name, limitAge, siblingExemption, ageEvaluationBasis, approvalRequired, contact, term/nextTerm/renewalGap, issueInvoice, closingDay, addressee, endDate, active, contractService.priceBookIds/costBearersByBook/entitlements, corporateShare), `useMasterVersions().priceOverrides`, 승인 신청 `useBizApprovalStore.requests` (`ApprovalRequest`)",
+      "usage": "표시/변경: 계약별 조항 배지(승인 대기 중인 조항 표시 포함), 법인 부담률, 이용자 수 대비 枠과 초과 요금, 해지 예정/종료를 보여 주고, 조항 편집·해지·금액 조건 재신청을 연다. 「請求」는 청구 시스템 화면(`/biz/billing/system?tab=invoices&q=법인명`)으로 이동한다."
+    },
+    {
+      "area": "갱신 필터와 일괄 신청 (법인 계약 표 상단)",
+      "data": "`isRenewalWindow(c, today)`, `isRenewalTarget(c, today)`",
+      "usage": "필터/변경: 갱신 시기가 된 계약만 보이게 하고, 다음 기 계약을 한 번에 신청한다."
+    },
+    {
+      "area": "「会員からの申請」 표 「申請日」「会員」「お子様」「契約先」「プラン」「法人番号」",
+      "data": "`corporateApplicationsOf(COOSYS_CLIENTS, useClientOverlayStore.overlays)` (appliedAt, memberName, mbrno, childName, contractorName, planNames, corporateNumber)",
+      "usage": "표시: 회원이 마이페이지 등에서 신청한 법인 소속 신청을 보여 준다."
+    },
+    {
+      "area": "「判断待ち」 표 「判定」「法人」「会員」「お子様」「年齢 / 上限」「下の兄弟」「アクション」",
+      "data": "`resolved.pending` — 아동 판정(child.childName, childAge, hasYoungerSibling, result: ok/exceeded/exempt-by-sibling)과 갱신 누락 `RenewalGapCheck`",
+      "usage": "변경: 연령만으로 결정할 수 없는 아동에 대해 예외 적용(계속) 또는 자격 종료를 기록하고, 계약 기간이 끝났는데 다음 기가 없는 계약은 다음 기 신청으로 이어 준다."
+    },
+    {
+      "area": "「判断の記録」 / 「自動判定の結果」",
+      "data": "`resolved.decided` (`useBizCorporateStore.decisions` 기반, 기록자·일시), `resolved.auto`",
+      "usage": "표시/변경: 사람이 내린 판단을 되돌리거나 청구 조정 화면으로 이동할 수 있게 하고, 조항대로 이용 가능하다고 자동 판정된 아동을 나열한다."
+    },
+    {
+      "area": "「半年以内に利用資格が切れる見込み（事前検知）」 표 「法人」「利用者 / お子さま」「年齢 / 上限」「誕生月」「判定時点」「資格切れ」",
+      "data": "`upcomingBreaches(rows, {today, monthsAhead: 6})` — 아동 childAge·birthMonth와 계약 limitAge·ageEvaluationBasis·siblingExemption",
+      "usage": "집계: 앞으로 6개월 안에 상한 연령을 넘어 자격이 끊길 아동과 그 시점을 미리 보여 준다."
+    },
+    {
+      "area": "「請求書の未ダウンロード（公開から N 日以上）」",
+      "data": "`useCorpInvoiceRows` → `publishedCorpInvoices(rows, useBizPeriodStore.locks, ...)`, `undownloadedCorporates(published, {today, locks, downloads: useCorpInvoiceDownloadStore.downloads, settings: useCorpNoticeStore.settings})`, `useCorpNoticeStore.sent`",
+      "usage": "표시/변경: 법인 마이페이지에 공개됐지만 일정 일수가 지나도록 내려받지 않은 청구서(법인, 이용월, 청구서 번호, 청구액, 공개일, 경과일)를 나열하고 다운로드 독촉 메일을 보낸다."
+    },
+    {
+      "area": "탭 「契約料の按分」 (`CorporateFeeDemo`) — 「法人契約料の自動按分台帳」",
+      "data": "`useEffectiveCorporateFees()` (contracts: `CorporateFeeContract` contractNo/corpName/annualYen/startMonth/endedMonth, invoiced, settlements), `buildCorporateFeeLedger`, `summarizeCorporateFeeContract`, `toJournalEntries`, `useBizReceivablesStore.clearedPayments`·`differences`",
+      "usage": "집계/변경: 선택한 법인의 연간 계약료를 월별로 안분해 계상 완료/예정/반려를 보여 주고(연간 계약료, 계상 대상 월, 계상 총액, 반려액), 회계(V-one)로 넘길 분개를 만든다. 계약료 조건을 편집해 저장한다."
+    }
+  ],
+  "filters": [
+    "탭 「契約・上限年齢・契約枠」「契約料の按分」 — URL 쿼리 `tab` (`contracts` | `fee`)",
+    "갱신 대상만 — URL 쿼리 `filter=renewal`",
+    "법인 계약 표 정렬: 「契約番号」(contractNo), 「法人名」(name), 「法人負担」(corporateShare)",
+    "계약료 안분: 법인 계약 선택(contractNo)"
+  ],
+  "actions": [
+    { "label": "登録する / 下書き保存 / 金額の条件を申請 (CorporateRegisterForm)", "effect": "`useBizCorporateStore.registerCorporate(input, operator, existingContractNos, priceBooks)` / `saveDraft({id, input, rateText}, operator)` / `resubmitRegistrationConditions(input, reason, operator, priceBooks)` — 금액 조건은 승인 신청으로 올라가며 승인 전에는 본인 전액 부담" },
+    { "label": "取り込む (CSV 一括登録)", "effect": "`useBizCorporateStore.importCorporatesCsv(csv, operator, existingContractNos, priceBooks, source)`" },
+    { "label": "続ける / 破棄 (下書き)", "effect": "임시본으로 등록 폼을 다시 열거나 `useBizCorporateStore.discardDraft(id)`" },
+    { "label": "条項を編集 → 承認を申請", "effect": "`useBizCorporateStore.requestTermChanges(contract, draft, reason, operator)` — 조항 변경을 승인 신청으로 올리고 승인 전까지 「承認待ち」 표시" },
+    { "label": "契約を終了 → 終了を記録", "effect": "`useBizCorporateStore.terminateContract(contractNo, endDate, operator, reason)`" },
+    { "label": "次期の契約を申請 / 一括申請", "effect": "`useBizCorporateStore.requestNextTerms(targets, month, operator)` — 승인 후 다음 기 기간이 붙는다" },
+    { "label": "例外を適用（継続） / 資格終了", "effect": "`useBizCorporateStore.recordDecision({contractNo, childName, kind, by})`. 자격 종료는 청구 조정 입력(`/biz/adjustments?tab=entry`)으로 이동" },
+    { "label": "取消 (判断の記録)", "effect": "`useBizCorporateStore.undoDecision(contractNo, childName, operator)`" },
+    { "label": "リマインドを送る / もう一度送る (未ダウンロード)", "effect": "`ContactComposer`로 메일 작성 후 `useCorpNoticeStore.recordSent([{kind:'download-reminder', contractNo, corpName, month}], operator)`" },
+    { "label": "契約料 편집 → 保存", "effect": "`useCorporateFeeStore.save(draft, operator, editingContract)` + `useBizCorporateStore.recordFeeEdit(contract, draft, operator)`" }
+  ],
+  "notes": [
+    "기본 법인 계약 `buildCorporateContracts()`와 이용 아동 `buildCorporateChildren()`은 목업 고정값이며, 등록·해지·판단·조항 변경 신청은 `useBizCorporateStore`(persist `biz-corporates`)에 쌓여 `resolveCorporateChecks`가 화면 안에서 합성한다. 실제로는 법인 계약·조항 이력·판정 결과 테이블이 필요하다.",
+    "상한 연령·형제 예외·계약 범위 판정은 화면 문구상 「毎日自動で判定」이지만 목업에서는 렌더링 시 `mockNow()` 기준으로 계산한다. 실제 구현 시 일 배치로 판정을 저장해야 한다(추정).",
+    "조항 변경·다음 기 계약·금액 조건은 `useBizApprovalStore.requests`(승인 신청)를 통해서만 반영되며, 승인 전에는 「承認待ち」로 표시된다.",
+    "법인 계약료 안분(`useCorporateFeeStore`, persist `biz-corporate-fees`)은 연간 계약료를 월할 계상하는 데모이며, 회계 연계는 V-one 분개 표시로 대신한다.",
+    "청구서 미다운로드 판정 일수와 송신 기록은 청구·경리 화면의 「法人への通知」와 같은 `useCorpNoticeStore`(persist `corp-notices`)를 공유한다."
+  ]
+}

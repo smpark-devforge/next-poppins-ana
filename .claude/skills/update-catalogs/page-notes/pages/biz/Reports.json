@@ -1,0 +1,89 @@
+{
+  "page": "pages/biz/Reports.tsx",
+  "sourceHash": "91b2ba99af94",
+  "title": "売上速報・確報",
+  "purpose": "대상 월의 서비스 구분별 매출을 속보(営業日2日目, 정정 미포함)와 확보(締日翌々日, 마감 후 정정·오더 외 매출 반영)로 집계해 경리에 보고/제출 기록을 남기고, 사원 이용 할인 인사 보고와 오더 외 매출 대장을 관리하는 화면.",
+  "sections": [
+    {
+      "area": "헤더 「速報／確報の売上合計」",
+      "data": "`reconcileSales(...)` 결과의 `accountingSales` 합계 `total`",
+      "usage": "집계: 선택한 보고 종류(`ReportKind`)·대상 월의 매출 합계를 표시한다."
+    },
+    {
+      "area": "탭 「速報」「確報」 + 「対象月」 + 타이밍 설명",
+      "data": "`REPORT_KIND_LABEL`(preliminary/final), `recentMonths(mockNow())`, `closingTargetMonthIso`",
+      "usage": "필터: 보고 종류와 대상 월을 바꾸면 아래 집계 전체가 다시 계산된다. 속보는 정정 없이, 확보는 정정·오더 외 매출을 반영한다."
+    },
+    {
+      "area": "보고/제출 기록 영역 (「報告済」「提出済」 + 메일 초안 다이얼로그)",
+      "data": "`useBizPeriodStore.reportConfirmations[reportConfirmationKey(month, kind)]` (at, by, totalYen), `buildReportMailDraft({ kind, month, totalYen, invoiceCount, by })` (to, subject, body), `useBizOperatorStore.current`",
+      "usage": "변경: 경리 앞 메일 초안을 보여 주고, 확인 시 연락 송신 기록과 보고 확정을 남긴다. 취소 시 이유(임의)를 받아 확정을 해제한다."
+    },
+    {
+      "area": "매출 정정 원인 「売上訂正の原因」 (확보 탭만)",
+      "data": "`buildSalesCorrections()`(kintone 목업) + `toSalesCorrections(useBizRedBlackStore.pairs, 승인된 useBizApprovalStore.requests)` → `correctionsInMonth` → `correctionsByCause` (counts, rows), `SALES_CORRECTION_CAUSE_LABEL`, `COOSYS_CLIENTS`/`COOSYS_ORDERS`(오더→회원 대응)",
+      "usage": "집계: 4개 원인 구분별 정정 건수를 카드로 보이고, 카드를 누르면 오더·회원(`CooSysClient.nameSei/nameMei`, `mbrno`)·금액·이유·출처 목록을 펼친다."
+    },
+    {
+      "area": "사원 이용 인사 보고 「社員利用（対象科目の半額）の人事報告」",
+      "data": "`buildOrderInvoices(COOSYS_ORDERS, COOSYS_CLIENTS, ...)`, `buildInvoiceLines` → `employeeDiscountTargetYen`, `buildEmployeeDiscountRows` 행(usedOn, odrno, memberNo, memberName, grossYen, targetYen, employeeBurdenYen, groupChargeYen), `summarizeEmployeeDiscount`, `CooSysClient.isEmployeeMember`",
+      "usage": "집계: 사원 회원의 대상 월 이용에서 대상 과목(기본요금·연장·2인 동시) 반액을 그룹 내 청구, 나머지를 본인 부담으로 나눠 건수·합계와 명세를 표시한다."
+    },
+    {
+      "area": "사원 할인 청구서 반영 (명세 행 「請求書」 열)",
+      "data": "`useOrderOverlayStore.overlays[odrno].invoiceAdjustments`, `isOrderInvoiceIssued(..., useBizPeriodStore.locks)`",
+      "usage": "변경: 미발행 청구서에 사원 할인 마이너스 행을 넣거나 취소한다. 발행 후는 「発行済み（赤黒で訂正）」로 표시만 한다."
+    },
+    {
+      "area": "회비 부담 표 「会費の負担（10 回目までは事業部、11 回目からは所属部署）」",
+      "data": "사원 회원 목록, `useOffSystemSalesStore.sales` 중 kind=monthly-fee, `membershipFeeBearer(count)`",
+      "usage": "집계: 사원 회원별 월회비 입금 횟수를 세어 직근 입금의 부담 부서(사업부/소속 부서)를 표시한다."
+    },
+    {
+      "area": "오더 외 매출 대장 「オーダー外の売上台帳」 (요약 카드)",
+      "data": "`summarizeOffSystemSales(일반 오더 외 매출, month)` (recognizedYen, recognizedCount, prepaidYen, excludedYen), `corporateFeeRevenueForMonth(useEffectiveCorporateFees().contracts, month)`",
+      "usage": "집계: 대상 월 계상액(대장+법인 계약료 월할), 익월 이후 선수금, 연계 제외 금액을 표시한다."
+    },
+    {
+      "area": "오더 외 매출 등록 폼 (「売上種別」「会員・法人名」「会員番号」「入金方法」「入金日」「売上計上月」「金額」「会社区分」「計上根拠」)",
+      "data": "`OffSystemSaleInput` (kind, counterparty, memberNo, paidBy, receivedOn, recognitionMonth, amountYen, company, note), `OFF_SYSTEM_SALE_KIND_LABEL`(corporate-contract-fee 제외), `MEMBERSHIP_FEE_KINDS`",
+      "usage": "입력: 오더 외 매출을 입력한다. 회비 종류일 때만 회원 번호·입금 방법(振込/WELBOX)을 받는다."
+    },
+    {
+      "area": "오더 외 매출 대장 표",
+      "data": "`OffSystemSale` (id, kind, counterparty, receivedOn, recognitionMonth, amountYen, note), `isExcludedOffSystemSale`, `isPrepaidOffSystemSale`, 회비 행은 `FeeMemberLink`(회원 입회 상태 `useMemberFunnelStore.transitions`/`COOSYS_CLIENTS.joinStatus`, `useBizMemberRequestStore.received`/`enrollmentFacts`)",
+      "usage": "표시: 대장 행마다 판정(連携除外/当月売上/前受から計上/前受/計上予定)을 붙이고, 회비 행에는 회원 번호·입회 상태와 입금 방법을 보인다."
+    },
+    {
+      "area": "일차 스냅샷 「日次スナップショット」",
+      "data": "화면 내 계산 `snapshots` (`total`, 고정값 1842건, `mockNow()` 기준 7일)",
+      "usage": "표시: 최근 7일의 누계 매출·전일비·가동 건수·추이 막대를 보여 준다."
+    },
+    {
+      "area": "서비스 구분별 매출 표 (「サービス区分」「売上」「支払」「差引」「訂正の反映」)",
+      "data": "`useBillingOrders()` → `salesOrderFacts`, `payoutYenByOrder`, `salesByCategory(invoices, month, ...)`, `mergeOffSystemSales`(확보: 계상 오더 외 매출+법인 계약료+회비 정의 `buildMembershipFeeOffSystemSales(COOSYS_CLIENTS, month, feeDefinitions)` / 속보: `feeSalesForFlashReport`), `reconcileSales`",
+      "usage": "집계: 대상 월 청구서 건수를 근거로 표시하고, 구분별 매출·지급·차인과 정정 반영액, 합계를 보여 준다."
+    }
+  ],
+  "filters": [
+    "보고 종류 탭 「速報／確報」 — URL 쿼리 `kind` (`ReportKind`, 기본 preliminary)",
+    "「対象月」 — URL 쿼리 `month` (기본 당월, 선택지 `recentMonths`, 締め対象月·当月 표시)",
+    "매출 정정 원인 카드 — `SalesCorrectionCause`로 정정 목록을 펼침 (화면 내 상태)"
+  ],
+  "actions": [
+    { "label": "速報を報告 / 確報を提出 (`REPORT_ACTION_LABEL`) → 다이얼로그 확인", "effect": "`useContactLogStore.send(mailDraft, { purpose, targetKey }, operator, at)`로 연락 송신 기록을 남긴 뒤 `useBizPeriodStore.confirmReport(month, kind, operator, total)`. 실제 메일은 보내지 않음" },
+    { "label": "取り消す (보고/제출)", "effect": "`useBizPeriodStore.unconfirmReport(month, kind, operator, reason)` — 확정 해제(감사 로그에 남음, 연락 기록은 유지)" },
+    { "label": "人事報告CSV", "effect": "사원 할인 행을 `EMPLOYEE_DISCOUNT_CSV_COLUMNS`로 `employee-discount-<month>.csv` 다운로드" },
+    { "label": "請求書に反映する / 取り消す (사원 할인)", "effect": "`useOrderOverlayStore.addInvoiceAdjustment(odrno, buildInvoiceAdjustment({ kind: 'discount', label: '社員割引', ... }))` / `removeInvoiceAdjustment(odrno, id, operator, at, reason)`" },
+    { "label": "オーダー外売上を登録 → 台帳へ登録", "effect": "`useOffSystemSalesStore.add(draft, '業務管理チーム')` — 검증 실패 시 오류 표시, 성공 시 대장에 추가되어 확보·경리 출력에 반영" },
+    { "label": "入金済（61）にする (회비 행)", "effect": "`useMemberFunnelStore.advance(memberNo, '61', operator)` — 입회 상태 41/51 회원을 입금 완료(61)로 진행. `activationBlockers`가 있으면 비활성" },
+    { "label": "오더 번호·회원 번호 링크", "effect": "이동: 오더 상세(사원 할인은 청구 탭)·회원 상세 (`OrderNoLink`, `MemberNoLink`)" }
+  ],
+  "notes": [
+    "일차 스냅샷은 실제 저장 데이터가 아니라 현재 합계를 7등분 비율로 만든 화면 내 계산이며 가동 건수 1842는 하드코딩이다. 실제로는 일차 집계 스냅샷 테이블이 필요하다.",
+    "보고/제출은 메일을 보내지 않고 연락 송신 기록과 보고 확정만 남긴다(화면 문구: 배신처 구조가 생긴 뒤 송신).",
+    "오더 외 매출 등록 시 등록자는 '業務管理チーム'로 하드코딩되어 있다(로그인 조작자 `useBizOperatorStore.current`가 아님).",
+    "kintone 정정(`buildSalesCorrections`)과 오더·고객(`COOSYS_ORDERS`/`COOSYS_CLIENTS`)은 목업 상수이며 기준일은 `mockNow()`이다.",
+    "사원 할인 계산용 청구서는 `buildOrderInvoices`로 화면에서 다시 만들고, 서비스 구분별 매출은 `useBillingOrders()`의 청구서를 쓴다(두 경로가 다름)."
+  ]
+}

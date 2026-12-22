@@ -109,7 +109,7 @@
 
 [`AdminNanny`](../../data-catalog/03-order.md#adminnanny) · [`ConsultationCriteria`](../../data-catalog/07-communication.md#consultationcriteria) · [`HoverCardPosition`](../../data-catalog/09-system.md#hovercardposition) · [`NannyRecentPhoto`](../../data-catalog/02-nanny.md#nannyrecentphoto) · [`ThanksMessage`](../../data-catalog/07-communication.md#thanksmessage) · [`ThanksSender`](../../data-catalog/07-communication.md#thankssender)
 
-### 목업 레코드 데이터 25개
+### 목업 레코드 데이터 9개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
@@ -118,26 +118,10 @@
 | `ADMIN_MANAGED_NANNY_BASE` | 7 | [`CooSysNanny`](../../data-catalog/03-order.md#coosysnanny) | 직접 | `lib/mock-data-admin.ts` |
 | `GRADE_LADDER` | 6 | [`GradeStep`](../../data-catalog/02-nanny.md#gradestep) | lib | `lib/worker-grade.ts` |
 | `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `mockAdminClients` | 7 | [`AdminClient`](../../data-catalog/03-order.md#adminclient) | lib | `lib/mock-data-admin.ts` |
-| `mockAdminVoices` | 6 | [`AdminVoice`](../../data-catalog/03-order.md#adminvoice) | lib | `lib/mock-data-admin.ts` |
-| `mockAlerts` | 3 | [`Alert`](../../data-catalog/02-nanny.md#alert) | lib | `lib/mock-data.ts` |
-| `mockApprovedTestimonials` | 4 | [`ApprovedTestimonial`](../../data-catalog/03-order.md#approvedtestimonial) | lib | `lib/mock-data-admin.ts` |
-| `mockCompanyNews` | 4 | [`CompanyNews`](../../data-catalog/02-nanny.md#companynews) | lib | `lib/mock-data.ts` |
-| `mockDonutData` | 4 | [`DonutSegment`](../../data-catalog/02-nanny.md#donutsegment) | lib | `lib/mock-data.ts` |
-| `mockEnrichedVoices` | 9 | [`EnrichedVoice`](../../data-catalog/03-order.md#enrichedvoice) | lib | `lib/mock-data-admin.ts` |
-| `mockKpiData` | 4 | [`KpiData`](../../data-catalog/02-nanny.md#kpidata) | lib | `lib/mock-data.ts` |
-| `mockLetters` | 5 | [`Letter`](../../data-catalog/02-nanny.md#letter) | lib | `lib/mock-data.ts` |
-| `mockOrders` | 8 | [`MatchingOrder`](../../data-catalog/03-order.md#matchingorder) | lib | `lib/mock-data-admin.ts` |
-| `mockPublishedContent` | 4 | [`PublishedContent`](../../data-catalog/03-order.md#publishedcontent) | lib | `lib/mock-data-admin.ts` |
 | `mockThanksMessages` | 24 | [`ThanksMessage`](../../data-catalog/07-communication.md#thanksmessage) | 직접 | `lib/mock-data-thanks.ts` |
-| `mockTrainingCourses` | 5 | [`TrainingCourse`](../../data-catalog/03-order.md#trainingcourse) | lib | `lib/mock-data-admin.ts` |
-| `mockTrainingEnrollments` | 7 | [`TrainingEnrollment`](../../data-catalog/03-order.md#trainingenrollment) | lib | `lib/mock-data-admin.ts` |
 | `mockVoices` | 3 | [`CustomerVoice`](../../data-catalog/02-nanny.md#customervoice) | 직접 | `lib/mock-data.ts` |
-| `mockWeeklyChart` | 12 | [`ChartDataPoint`](../../data-catalog/02-nanny.md#chartdatapoint) | lib | `lib/mock-data.ts` |
 | `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
-| `NANNY_APP_SEED_NG` | 3 | [`NannyNgEntry`](../../data-catalog/02-nanny.md#nannyngentry) | lib | `lib/mock-data-nanny-app.ts` |
 | `PLAN_CONTRACTS` | 11 | [`PlanContract`](../../data-catalog/04-corporate.md#plancontract) | lib | `lib/master/plan-contract.ts` |
-| `PRICE_BOOKS` | 6 | [`PriceBook`](../../data-catalog/06-master.md#pricebook) | lib | `lib/service-catalog.ts` |
 | `SERVICE_CATEGORIES` | 4 | [`ServiceCategoryRow`](../../data-catalog/06-master.md#servicecategoryrow) | lib | `lib/service-catalog.ts` |
 | `THANKS_TEMPLATES` | 9 | [`ThanksTemplate`](../../data-catalog/07-communication.md#thankstemplate) | 직접 | `types/thanks.ts` |
 
@@ -147,11 +131,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 32개, 라벨·표시용 상수 18개</summary>
+<details><summary>마스터·설정 상수 20개, 라벨·표시용 상수 3개</summary>
 
-**마스터·설정 상수**: `CDN_TEAM`¹, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `COOSYS_ORDERS`, `EMPTY_CRITERIA`, `EMPTY_ORDER_NOTES_RECORD`¹, `ENTITLEMENT_SCOPE_VALUES`¹, `ENTRY_PLACE_VALUES`¹, `FINDER_AGE_RANGE`¹, `FINDER_CONSTRAINT_KEYS`¹, `FINDER_GENDER_VALUES`¹, `FINDER_PET_VALUES`¹, `FINDER_RANK_RANGE`¹, `FINDER_VOCAB_MAX`¹, `MASTER_VERSION_FIELDS`¹, `MEMBER_COURSE_PRICE_BOOKS`¹, `MEMBER_NANNY_ROSTER`, `mockAdminNannies`¹, `mockDataByPeriod`¹, `mockProfile`¹, `mockUploadResult`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_APP_SEED_APPROACHES`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `PRODUCT_ROWS`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹
+**마스터·설정 상수**: `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `COOSYS_ORDERS`, `EMPTY_CRITERIA`, `EMPTY_ORDER_NOTES_RECORD`¹, `FINDER_AGE_RANGE`¹, `FINDER_GENDER_VALUES`¹, `FINDER_PET_VALUES`¹, `FINDER_RANK_RANGE`¹, `FINDER_VOCAB_MAX`¹, `MEMBER_NANNY_ROSTER`, `mockAdminNannies`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `NOTE_FIELD_OF`¹, `PRODUCT_ROWS`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹
 
-**라벨·표시용**: `AVAILABLE_SERVICES_PLACEHOLDER`¹, `CHANNEL_LABEL`¹, `COMPATIBILITY_LABEL`¹, `COST_METHOD_LABEL`¹, `DIRECT_SUSPENSION_SCOPE_LABEL`, `ENTITLEMENT_SCOPE_LABEL`¹, `INVOICE_ADJUSTMENT_KIND_LABEL`¹, `MASTER_VERSION_KIND_LABEL`¹, `NANNY_RANK_LABEL`, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `SENDER_TYPE_LABEL`¹, `SENDER_TYPE_TONE`¹, `SERVICE_CATEGORY_LABEL`¹, `SERVICE_TIER_LABEL`¹, `SUBSIDY_PROGRAM_LABEL`¹
+**라벨·표시용**: `AVAILABLE_SERVICES_PLACEHOLDER`¹, `DIRECT_SUSPENSION_SCOPE_LABEL`, `NANNY_RANK_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

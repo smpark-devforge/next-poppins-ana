@@ -1,0 +1,83 @@
+{
+  "page": "pages/biz/Coupons.tsx",
+  "sourceHash": "da8763334c60",
+  "title": "クーポン管理",
+  "purpose": "오더에서 사용된 쿠폰(할인권·이용권)을 오더×권종 단위로 추적해 확정(나니 신고·사진·CDN 확정·전자권 대조)까지 관리하고, 종이 권의 도착 기록, 권 회사별 채권 소비(입금 대사), 발행처 청구서 작성, 권종 마스터 확인까지 처리하는 업무 관리 화면.",
+  "sections": [
+    {
+      "area": "적용 승인한 권 큐 「実績報告から適用承認した券」 (화면 최상단, 항목이 있을 때만)",
+      "data": "`useCouponSettlementStore.items` (code, odrno, issuer, faceValue, settled, revokedAt, source), `useOrderOverlayStore.overlays` (nannyResult)",
+      "usage": "표시: 실적 보고에서 적용 승인된 권을 오더 링크·발행처·코드·액면과 함께 나열하고, 원래 수령 보고가 바뀌었으면 재확인을 요구한다. 행마다 입금 명세 번호를 입력해 정산 기록할 수 있다."
+    },
+    {
+      "area": "헤더 KPI 「未確定」 + 경고 배너",
+      "data": "`useCouponPipeline()` → `CouponPipelineRow[]` (state, reasonKind), `couponPendingCount`, `couponPipelineCounts`",
+      "usage": "집계: 확정 전 건수를 표시하고, 오더 매수가 0으로 덮어써진 의심 행(`reasonKind === 'overwritten-zero'`)과 예정·수령 매수 불일치 행(`discrepancy`) 건수를 경고로 띄운다."
+    },
+    {
+      "area": "탭 「確定前の一覧」 — 전자권 CSV 대조 「電子券の CSV で照合する」",
+      "data": "`FileImportPanel` (fixedKind `electronic-voucher`), `useIntegrationJobStore.jobs`, `useBizCouponStore.voucherObservations`, `buildVoucherCorrections(pipelineRows, voucherObservations)` → `VoucherCorrectionRow`",
+      "usage": "입력: 전자권 CSV를 읽어 미리보기 후 취입하면 권번호(없으면 회원번호·이용일·액면)로 대조해 관측값을 저장한다. 전자권 측 수정이 필요한 행은 CSV로 내보낸다."
+    },
+    {
+      "area": "탭 「確定前の一覧」 — 쿠폰 파이프라인 표",
+      "data": "`CouponPipelineRow` (odrno, useDay, clientName, memberNo, name, medium, origin, declared, received, receiptState, confirmed, confirmedBy, electronicObserved, photos, state, reason), 액면 `couponByName(name).amount`",
+      "usage": "표시: 실제 오더(`COOSYS_ORDERS`+`useOrderOverlayStore.overlays`, `useMemberOrderStore.orders`)에서 오더×권종 행을 만들어 예정·수령·확정 매수, 전자권 대조, 권 사진 유무, 상태와 「次にやること」를 보여 준다. 사진은 다이얼로그로 촬영 일시·나니 주석을 표시한다."
+    },
+    {
+      "area": "탭 「紙の到着」",
+      "data": "`buildPaperArrivalRows(pipelineRows, useBizCouponStore.paperArrivals)` → `PaperArrivalRow` (expected, arrival.receivedCount/arrivedOn/postedOn, state, photoCount, photoReason)",
+      "usage": "입력: 나니가 받은 종이 권의 도착 예정 매수를 보여 주고, 도착 매수·도착일·우송일을 기록하거나 기록을 취소한다. 상태는 未着/到着/不一致."
+    },
+    {
+      "area": "탭 「券会社別債権・消込」 — 권 회사별 합계 카드",
+      "data": "`couponReceivablesOf({overlays, confirmations})` → `CouponReceivable` (couponCode, issuer, couponTypeName, faceValueYen, memberNo, useDay), `useBizCouponStore.payments.clearedCodes`, `receivableTotals`",
+      "usage": "집계: 확정 매수 기준 채권(1장=1코드) 중 이미 소비된 코드를 빼고 권 회사별 미소비 금액·매수를 합산한다."
+    },
+    {
+      "area": "탭 「券会社別債権・消込」 — 입금 「券会社からの入金」",
+      "data": "`useCouponIssuerPaymentStore.payments` (issuer, receivedOn, amountYen, status, diffYen, clearedCodes), 취입 대장 `useIntegrationJobStore.jobs` → `ledgerPaymentOptions`",
+      "usage": "입력: 권 회사·입금일·금액으로 입금을 등록한다. V-one 소비 결과 취입 대장을 고르면 입금액 합계가 금액에 들어간다. 목록에서 입금을 하나 선택한다."
+    },
+    {
+      "area": "탭 「券会社別債権・消込」 — 「受領済みのコード」",
+      "data": "미소비 `CouponReceivable` (선택한 입금의 권 회사로 한정), `selectedFaceYen`",
+      "usage": "변경: 입금에 맞출 코드를 체크하면 선택 코드 수·액면 합계와 입금액과의 차액을 보여 주고, 확정 시 소비 처리한다."
+    },
+    {
+      "area": "탭 「発行元への請求書」",
+      "data": "전체 `CouponReceivable`, `couponIssuerMonths`, `buildCouponIssuerInvoices(receivables, month)` (invoiceNo, issuer, count, totalYen, lines[couponTypeName/faceValueYen/count/subtotalYen]), `ACCOUNTING_COMPANY_LABEL`",
+      "usage": "집계: 이용월을 고르면 발행처마다 청구서 1장(액면 합계)을 만들어 목록·상세로 보여 주고, 인쇄와 제출 코드 일람 CSV 출력을 제공한다."
+    },
+    {
+      "area": "탭 「券種マスタ」",
+      "data": "`COUPON_TYPES` (`CouponType.name`, `cpntypeCode`, `faceValue`, `issuer`, `medium`, `submissionRequired`, `note`), `needsDualUpdate(medium)`",
+      "usage": "표시: 권종별 CPNTYPE 코드(없으면 「マスタ未登録」), 액면, 발행처, 매체(종이/전자/양쪽), 취급(지자체 제출=조성 단가 / 액면을 권 회사에 청구)을 표로 보여 준다."
+    }
+  ],
+  "filters": [
+    "탭 전환: URL 쿼리 `tab` (pipeline / paper / receivables / issuer-invoices / types)",
+    "파이프라인 상태 필터: URL 쿼리 `pstate` — 「確定前」(기본) / 「予定」「申告待ち」「申告済み（写真待ち）」「照合待ち」「確定待ち」「確定」「予定・実績の不一致」 / 「すべて」 (`CouponPipelineRow.state`). 정렬: 「会員」(clientName)・「額面」・「受領」(received), 기본은 useDay 내림차순",
+    "종이 도착 상태 필터: URL 쿼리 `paper` — 「未着」(기본)/「到着」/「予定・実績の不一致」/「すべて」 (`PaperArrivalRow.state`)",
+    "발행처 청구서: 「利用月」 선택 (`CouponReceivable.useDay`의 월)",
+    "입금 선택 시 미소비 코드를 해당 권 회사(`CouponReceivable.issuer`)로 한정"
+  ],
+  "actions": [
+    { "label": "入金確認・精算 (적용 승인 큐)", "effect": "`useCouponSettlementStore.settle(code, reference)` — 입금 명세 번호로 권의 정산을 기록" },
+    { "label": "適用を取り消す (적용 승인 큐)", "effect": "`useCouponSettlementStore.revoke(code)` — 적용 승인을 취소" },
+    { "label": "この内容を取り込む (전자권 CSV)", "effect": "`useIntegrationJobStore.importCsv` 로 취입 대장에 잡을 추가하고, `projectVoucherObservations` 결과를 `useBizCouponStore.applyVoucherObservations` 로 저장 → 파이프라인 행이 「確定（電子券で確認）」 또는 불일치가 된다" },
+    { "label": "電子券側への修正依頼CSV", "effect": "`buildVoucherCorrections` 결과를 `exportToCsv` 로 다운로드(券番号・オーダー番号・会員番号・利用日・券種・電子側変更前枚数・PS確定枚数・修正理由). 데이터 변경 없음" },
+    { "label": "到着を記録 → 記録する", "effect": "`validatePaperArrival` 검증 후 `useBizCouponStore.recordPaperArrival(key, {receivedCount, arrivedOn, postedOn, recordedBy, at})`" },
+    { "label": "記録を取り消す (종이 도착)", "effect": "`useBizCouponStore.undoPaperArrival(key)`" },
+    { "label": "入金を登録", "effect": "`useCouponIssuerPaymentStore.addPayment({issuer, receivedOn, amountYen, by, at})` — 미소비(open) 입금을 추가하고 바로 선택" },
+    { "label": "消込 확정 버튼 (受領済みのコード)", "effect": "`confirmIssuerPayment` → `reconcileCouponPayment` 로 대사 후 `useCouponIssuerPaymentStore.markCleared` (clearedCodes, diffYen)와 `useBizCouponStore.recordPayment` 를 함께 기록. 소비된 코드는 채권 목록에서 빠진다" },
+    { "label": "この請求書を印刷 / 提出コード一覧CSV", "effect": "브라우저 인쇄, `couponIssuerCodeCsvRows` 를 `COUPON_ISSUER_CODE_CSV_COLUMNS` 로 CSV 출력. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "파이프라인·채권은 저장된 목록이 아니라 `COOSYS_ORDERS`·오더 오버레이·회원 오더·적용 확정(`useCouponSettlementStore.confirmations`)·전자권 관측값을 매번 조합해 화면에서 계산한다(`couponPipelineOf`, `couponReceivablesOf`). 실제 구현에서는 오더별 쿠폰 사용 실적 테이블과 상태 관리가 필요하다.",
+    "입금 소비 결과는 `useCouponIssuerPaymentStore`(persist `biz-coupon-issuer-payments`)와 `useBizCouponStore.payments`(persist `biz-coupons`)에 이중 기록되고, 채권 목록의 소비 판정은 후자의 `clearedCodes`를 쓴다.",
+    "발행처 청구서는 화면 문구대로 양식·소비세 취급·마감 단위가 미확정인 임시 형태이며, 청구액은 액면 합계, 발행 회사는 `ACCOUNTING_COMPANY_LABEL['family-care']` 고정.",
+    "권 사진은 메타데이터(촬영 일시)만 있고 실체는 'Storage 접속 후 표시'로 되어 있다. 권종 마스터 `COUPON_TYPES`는 상수이며 CPNTYPE 미등록 권종은 차기 시스템에서 마스터로 들여올 대상으로 안내된다.",
+    "기준일은 `mockNow()`(목업 시계)로, 실제로는 서버 시각이 필요하다."
+  ]
+}

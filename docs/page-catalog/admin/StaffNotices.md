@@ -57,21 +57,11 @@
 
 [`NoticeAttachment`](../../data-catalog/07-communication.md#noticeattachment) · [`PostedNotice`](../../data-catalog/07-communication.md#postednotice)
 
-### 목업 레코드 데이터 1개
-
-실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
-
-| 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
-|---|--:|---|---|---|
-| `CLOSING_STEPS` | 5 | [`ClosingStep`](../../data-catalog/05-billing.md#closingstep) | lib | `lib/closing-progress.ts` |
-
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 1개, 라벨·표시용 상수 4개</summary>
+<details><summary>마스터·설정 상수 1개, 라벨·표시용 상수 0개</summary>
 
 **마스터·설정 상수**: `NANNY_NOTICE_TAB_DEFINITIONS`
-
-**라벨·표시용**: `NOTICE_AUDIENCE_LABEL`¹, `NOTICE_PHASE_LABEL`¹, `STATUS_LABEL`, `STATUS_TONE`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

@@ -71,26 +71,17 @@
 
 [`Inquiry`](../../data-catalog/07-communication.md#inquiry)
 
-### 목업 레코드 데이터 2개
-
-실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
-
-| 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
-|---|--:|---|---|---|
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
-
 ### 코드값 4개
 
 [`InquiryCategory`](../../code-catalog/07-communication.md#inquirycategory) · [`InquirySource`](../../code-catalog/07-communication.md#inquirysource) · [`InquiryStatus`](../../code-catalog/07-communication.md#inquirystatus) · [`RequestChannel`](../../code-catalog/01-member.md#requestchannel)
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 13개, 라벨·표시용 상수 16개</summary>
+<details><summary>마스터·설정 상수 3개, 라벨·표시용 상수 5개</summary>
 
-**마스터·설정 상수**: `CDN_TEAM`¹, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `EXECUTABLE_CHANGE_TYPES`¹, `MEMBER_APP_REQUEST_KINDS`¹, `NANNY_BRANCHES`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `STAFF_REQUEST_CHANGE_TYPES`, `STATION_ADDRESS`¹, `STATIONS`¹
+**마스터·설정 상수**: `CDN_TEAM`¹, `EXECUTABLE_CHANGE_TYPES`¹, `STAFF_REQUEST_CHANGE_TYPES`
 
-**라벨·표시용**: `COMPATIBILITY_LABEL`¹, `MEMBER_FACING_STATUS_LABEL`¹, `MEMBER_REQUEST_STATUS_LABEL`, `MEMBER_REQUEST_TYPE_LABEL`¹, `NANNY_NOTICE_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `REQUEST_CHANNEL_LABEL`, `REQUEST_STATUS_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹, `SOURCE_TONE`, `STATUS_LABEL`, `STATUS_TONE`
+**라벨·표시용**: `MEMBER_REQUEST_STATUS_LABEL`, `REQUEST_CHANNEL_LABEL`, `SOURCE_TONE`, `STATUS_LABEL`, `STATUS_TONE`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

@@ -1,0 +1,74 @@
+{
+  "page": "pages/biz/Closing.tsx",
+  "sourceHash": "3c7a21b8f9ce",
+  "title": "締め処理",
+  "purpose": "대상 월의 마감을 진행하는 화면. 남은 오류(기간 예외)를 해소·다음 달 이월하고 마감을 가확정(기간 잠금)하며, 실적 독촉, 서비스 구분별 매출·지급 스냅숏 확인, 회계 연계(분개 서머리·정정 전표) 상태를 탭으로 보여 준다.",
+  "sections": [
+    {
+      "area": "헤더 (대상 월 「YYYY年M月分」·가확정 버튼 「締め処理仮確定」)",
+      "data": "`closingTargetMonth(mockNow())`, `useClosingSettingsStore.settings` + `useBizApprovalStore.requests` → `applyApprovedClosingSettings` (lockDay, autoLock), `useBizPeriodStore.locks[period]`, `judgeLock(exceptions, deferredIds)`",
+      "usage": "표시·변경: 대상 월과 가확정 예정일·자동 가확정 여부를 표시하고, 차단 오류가 없고 권한이 있을 때 가확정을 실행한다. 버튼 아래에 실행 불가 사유를 표시한다."
+    },
+    {
+      "area": "표시 상태 셀렉트 「表示状態」",
+      "data": "`SCENARIOS` (blocked / other-division / ready / no-permission) → `ClosingScenario`",
+      "usage": "필터: 목업 시나리오(예외 있음·타 사업 구분 예외·예외 없음·권한 없음)를 전환해 화면 상태를 재현한다."
+    },
+    {
+      "area": "KPI 「実績の確定」「請求（システム売上）」「支払」「未対応のエラー」「仮確定」",
+      "data": "`COOSYS_ORDERS` (result 유무), `state.blockers.incompleteOrders`, `salesByCategory(...)` (systemSales, payment), `closing.blockingCount`, 이월 건수, `locks[period].at`",
+      "usage": "집계: 확정 실적/전체, 대상 월 청구서 기준 매출·지급 합계, 차단 오류 수와 이월 수, 가확정 여부·일시를 표시한다."
+    },
+    {
+      "area": "탭 「例外一覧」 — 오류 목록 「エラー一覧」 (「種別」「対象・担当」「内容」「経過」「アクション」)",
+      "data": "`buildClosingExceptions({ scenario, division: 'childcare', paymentMembers, clientOverlays, dataCheckAssignments, methodChangeRequests, memberDebitApplications, couponPending, deferredIds, negativeResolutions, today })` → `PeriodException` (kind, blocking, affectsMoney, odrno, memberNo, targetLabel, owner, detail, ageDays), `useBizPeriodStore.nudges`",
+      "usage": "표시·변경: 이월되지 않은 예외를 종류·차단 여부와 함께 보여 주고, 행마다 독촉·관련 화면 이동·다음 달 이월 버튼을 둔다. 오더/회원번호는 링크로 이동한다."
+    },
+    {
+      "area": "탭 「例外一覧」 — 0엔 미만 청구/지급 처리",
+      "data": "`negativeAmountItems(state.warnings, negativeResolutions)` (`NegativeAmountItem` id, side, targetNo, name, amountYen), `useBizPeriodStore.negativeResolutions`",
+      "usage": "변경: 마이너스 금액 항목을 환불 의뢰 생성 또는 다음 달 상계로 해소하고, 해소 완료 내역을 표시한다."
+    },
+    {
+      "area": "탭 「例外一覧」 — 이월 목록 「翌月送りにした例外」",
+      "data": "`useBizPeriodStore.deferrals[id]` (at, by)",
+      "usage": "변경: 이월한 예외와 이월 일시·조작자를 보여 주고 「戻す」로 이번 달 대상으로 되돌린다."
+    },
+    {
+      "area": "탭 「実績督促」",
+      "data": "`ResultReminderPanel`: `pendingInvoiceOrders`/`withOverlays` (`useOrderOverlayStore.overlays`, `useClientOverlayStore.overlays`), `useBizCorporateStore.registered`, `useContactLogStore.records`",
+      "usage": "변경: 실적 미보고 오더를 나니별·법인 청구 담당별로 묶어 경과·최근 연락을 보여 주고, `ContactComposer`로 연락을 보내 `useContactLogStore.send`에 기록한다."
+    },
+    {
+      "area": "탭 「スナップショット」 — 「サービス区分別の売上・支払」",
+      "data": "`useBillingOrders()` (orders, invoices, masters, clients) → `salesByCategory(invoices, periodMonth, payoutYenByOrder(...), salesOrderFacts(...))`, `useBizPeriodStore.snapshotConfirmations[period]`",
+      "usage": "집계: 대상 월 청구서에서 서비스 구분별 매출·지급·구성비를 집계하고, 가확정 후 합계를 확인 완료로 기록한다."
+    },
+    {
+      "area": "탭 「会計連携」 — 「仕訳サマリーの送信」·「締め後の訂正（訂正伝票）」",
+      "data": "`locks[period]` (송신 여부·일시), `correctionsInMonth([...buildSalesCorrections(), ...toSalesCorrections(useBizRedBlackStore.pairs, approvedIds)], periodMonth)` (category, amount, reason, source)",
+      "usage": "표시: 가확정 여부로 분개 서머리 송신 상태를 보여 주고, 대상 월의 kintone 정정과 승인된 PS 적흑 정정 금액·이유를 나열한다."
+    }
+  ],
+  "filters": [
+    "탭: URL 쿼리 `tab` (exceptions / reminders / snapshot / accounting)",
+    "「表示状態」: URL 쿼리 `scenario` (blocked / other-division / ready / no-permission)",
+    "「すべて」/「請求・支払に効くもの」: URL 쿼리 `focus` (all / money) — money면 `moneyOnly`로 금액 영향 예외만 표시"
+  ],
+  "actions": [
+    { "label": "締め処理仮確定", "effect": "`useBizPeriodStore.lockPeriod(period, operator, deferredCount)` + `useSaveMonthRosters()(period)` → `useCorporateRosterSnapshotStore.saveMonth` — 기간 잠금 기록과 법인 계약별 월 명부 스냅숏 저장" },
+    { "label": "催促を送る", "effect": "`useBizPeriodStore.nudge(id, operator)` — 담당 부서 독촉 기록(횟수 표시)" },
+    { "label": "翌月送り / 戻す", "effect": "`useBizPeriodStore.defer(id, period, operator)` / `undefer(id)` — 가확정 판정에서 제외·복귀" },
+    { "label": "返金依頼を作る", "effect": "`useBizReceivablesStore.createRefundRequest({ memberNo, amountYen, cause: 'overbilling', ... })` 후 `resolveNegative(id, 'refund', operator, refundId)`" },
+    { "label": "翌月の請求/支払と相殺", "effect": "`useBizPeriodStore.resolveNegative(id, 'offset', operator)`" },
+    { "label": "確認済みにする", "effect": "`useBizPeriodStore.confirmSnapshot(period, operator, { salesYen, paymentYen })` — 가확정 후·권한 있을 때만, 감사 로그에 남음" },
+    { "label": "突合へ / 回収方法の変更へ / 料金表へ / 修正へ / 締めの処理設定 / 送信内容を確認する / 訂正伝票を起票する", "effect": "/biz/coupons, /biz/collections?tab=errors, /biz/masters, /biz/data-check, /biz/closing/settings, /biz/accounting, /biz/adjustments?tab=entry로 이동" }
+  ],
+  "notes": [
+    "화면 문구대로 가확정은 기록만 되고 실제 마감(배치·회계 송신)은 실행되지 않는다. 분개 서머리 '송신 완료'도 `locks[period]` 존재 여부로만 표시한다.",
+    "예외 목록은 `buildClosingExceptions`가 시나리오(`scenario`)와 여러 스토어·목업 데이터로 화면에서 매번 계산한다. 「表示状態」 셀렉트는 목업 시연용이며 실제 구현에서는 없애고 권한·사업 구분은 로그인 정보에서 와야 한다.",
+    "사업 구분은 `DIVISION = 'childcare'`로 하드코딩되어 있다.",
+    "기간 잠금·이월·독촉·마이너스 해소·스냅숏 확인은 zustand persist(`biz-period`)로 브라우저에만 저장된다. 실제 구현 시 마감 기간(잠금) 테이블과 예외 처리 이력 테이블이 필요하다.",
+    "기준일과 대상 월은 `mockNow()`와 `closingTargetMonth`로 정해진다."
+  ]
+}

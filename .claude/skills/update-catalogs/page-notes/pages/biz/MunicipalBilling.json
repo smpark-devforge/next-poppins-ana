@@ -1,0 +1,73 @@
+{
+  "page": "pages/biz/MunicipalBilling.tsx",
+  "sourceHash": "672bca451868",
+  "title": "自治体請求",
+  "purpose": "자치체 보조금 대상 오더를 자치체×이용월 단위 청구서 초안으로 자동 집계하고, 제출 서류 확인 → 제출 → 입금 대기 → 소거(消込)까지 상태를 기록하는 업무 관리 화면.",
+  "sections": [
+    {
+      "area": "KPI 「請求書ドラフト」「対象のお子様」「自治体請求合計」「消込済」",
+      "data": "`buildMunicipalDrafts({orders: COOSYS_ORDERS, clients: COOSYS_CLIENTS, overlays, municipalityOverrides, cancelledSubsidySettings, records, masters})` → `MunicipalInvoiceDraft` (status, totalYen, details[].childUsrnos), `useMunicipalInvoiceStore.payments` (unallocatedYen)",
+      "usage": "집계: 필터 적용 후 초안 수·미완료 수, 아동 수(`childUsrnos` 중복 제외), 청구 합계, 소거 완료 수와 미배분 선수금(前受け) 합계를 표시한다."
+    },
+    {
+      "area": "탭 「請求書ドラフト」/「判断待ち」",
+      "data": "`MunicipalInvoiceDraft.status`, `canSubmit`, `municipalPendingCount()`",
+      "usage": "필터: 「判断待ち」는 status가 draft이면서 제출 불가(`canSubmit`=false)인 초안만 보여 주고 그 건수를 배지로 표시한다."
+    },
+    {
+      "area": "필터 바 「請求月」「自治体」",
+      "data": "`MunicipalInvoiceDraft.billingMonth`, `municipalityCode`/`municipalityName`",
+      "usage": "필터: 초안에 존재하는 월·자치체로 선택지를 만들고 목록을 좁힌다. 오더 이용일·실적·계약 구가 바뀌면 자동 재집계된다는 안내를 표시한다."
+    },
+    {
+      "area": "초안 목록 「請求書ドラフト一覧」",
+      "data": "`MunicipalInvoiceDraft.municipalityName`, `billingMonth`, `childCount`, `totalYen`, `status`, `details[].cancelledCompensation`, `attentionReasons`",
+      "usage": "표시: 초안 카드를 나열하고 상태 배지, 캔슬 보상 포함 건수, 요확인 건수를 보여 준다. 클릭하면 상세를 선택한다."
+    },
+    {
+      "area": "초안 상세 헤더 + 상세 KPI 「お子様」「請求合計」「制度」「月額上限の消化」",
+      "data": "`MunicipalInvoiceDraft.addressee`, `department`, `formType`, `submissionMethod`, `updatedAt`/`updatedBy`, `orderCount`, `closeDay`, `memberTypeCodes`, `aggregateCapYen`, `capUsagePercent`",
+      "usage": "표시: 청구처·양식·제출 방법·최종 갱신과, 아동·오더 수, 마감일, 제도(회원 유형) 수, 세대×제도 월 상한 대비 소진율(진행 막대)을 보여 준다."
+    },
+    {
+      "area": "출력 정의 표시",
+      "data": "`municipalExportTemplateOf(formType)`",
+      "usage": "표시: 양식(`formType`)에 대응하는 CSV 출력 정의 ID를 보여 주고, 미등록이면 CSV를 낼 수 없다고 경고한다."
+    },
+    {
+      "area": "입금·소거 「入金・消込」",
+      "data": "`MunicipalInvoiceDraft.paymentCycle`, `paidYen`, `balanceYen`, `paymentAllocations` (`MunicipalInvoicePaymentAllocation` externalId/paidOn/allocatedYen/jobId/recordedBy)",
+      "usage": "표시: 납입 주기로 계산한 입금 예정일, 입금액과 미수/과입금, 입금 배분 내역을 보여 준다."
+    },
+    {
+      "area": "제출 서류 체크 「提出書類チェック」",
+      "data": "`MunicipalInvoiceDraft.attachments` (`MunicipalInvoiceAttachment` label/subject/expiresOn/expiry/received), `attentionReasons`, `claimWarnings`, `submission`",
+      "usage": "입력: 계약 대장·보조권 유래의 첨부 요건을 수령 체크하고(draft이고 유효기간 내일 때만), 제출 불가 사유, 자격·이용 한도 경고, 제출 기록을 보여 준다."
+    },
+    {
+      "area": "명세 표 (「利用日」「お客様・お子様」「オーダー」「実働」「助成単価」「請求額」)",
+      "data": "`MunicipalInvoiceDetail` (useDay, clientName, childNames, memberNo, odrno, usedMinutes, municipalYenPerHour, subsidyRateCode, cancelledCompensation, municipalYen)",
+      "usage": "표시: 오더별 실働 시간·보조 단가(시간당)·청구액과 캔슬 보상 50% 표시, 합계를 보여 준다. 인쇄 시 A4 가로 청구 명세서가 된다."
+    }
+  ],
+  "filters": [
+    "「請求月」 — `MunicipalInvoiceDraft.billingMonth` (화면 state)",
+    "「自治体」 — `MunicipalInvoiceDraft.municipalityCode` (화면 state)",
+    "탭 「判断待ち」 — status=draft && !canSubmit"
+  ],
+  "actions": [
+    { "label": "提出済みにする / 入金待ちにする / 消込済みにする", "effect": "`nextMunicipalInvoiceStatus`로 다음 상태를 정한다. draft에서는 `canSubmit`일 때만 `useMunicipalInvoiceStore.submit({key, municipalityName, billingMonth, method, by, at})`로 제출 기록, 그 외는 `useMunicipalInvoiceStore.setStatus(key, next, operator, at)`. 조작자는 `useBizOperatorStore.current`" },
+    { "label": "제출 서류 체크박스", "effect": "`useMunicipalInvoiceStore.setAttachmentReceived(key, attachmentId, checked, operator, at)` — 첨부 수령 여부 기록" },
+    { "label": "CSV出力", "effect": "`municipalExportColumns`/`municipalExportRows`로 양식별 열 순서의 CSV를 `exportToCsv`로 내려받는다(데이터 변경 없음). 출력 정의가 없으면 비활성" },
+    { "label": "印刷ビュー", "effect": "`window.print()`로 선택 초안의 청구 명세서를 인쇄" },
+    { "label": "自治体・助成単価を確認", "effect": "이동: `/biz/masters?tab=municipality`" },
+    { "label": "오더 번호", "effect": "이동: `/admin/orders/:odrno`" }
+  ],
+  "notes": [
+    "청구서 초안은 저장되지 않고 매번 `COOSYS_ORDERS`·`COOSYS_CLIENTS` 목업과 오더 오버레이(`useOrderOverlayStore.overlays`), 자치체 계약 덮어쓰기(`useMunicipalityContractStore.overrides`·`cancelledSubsidySettings`), 계산 마스터(`useCalcMasters`)로 화면에서 계산된다. 실제 구현 시 서버 측 집계(배치)와 자치체 청구 테이블이 필요하다.",
+    "상태·첨부 체크·제출·입금 배분은 `useMunicipalInvoiceStore.records`(zustand persist `biz-municipal-invoices`, 키는 `municipalityCode:billingMonth`)에만 저장된다.",
+    "입금 예정일은 화면 함수 `expectedPaymentLabel`이 납입 주기(毎月/3か月毎/半期/交付後一括 등)로 계산한다.",
+    "상태 전이는 draft→submitted→awaiting-payment→cleared 단방향이며, 되돌리기 조작은 없다.",
+    "기준 시각은 `mockNow()`이다."
+  ]
+}

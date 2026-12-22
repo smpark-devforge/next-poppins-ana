@@ -1,0 +1,48 @@
+{
+  "page": "pages/dx/Voices.tsx",
+  "sourceHash": "1deed5a9fb31",
+  "title": "お客様の声",
+  "purpose": "CTI·설문·메일·앱 평가에서 모은 고객의 소리를 감정(긍정/중립/개선 기회)별로 보고, 키워드·개선 영역·소스별 내역을 집계하며, 긍정적인 소리에 체험담 게재를 타진하는 화면.",
+  "sections": [
+    {
+      "area": "KPI 「平均評価」「ポジティブ」「改善機会」「今月の総件数」",
+      "data": "`useEnrichedVoices` → `EnrichedVoice.rating`, `sentiment` (`VoiceSentiment`)",
+      "usage": "집계: rating 평균, sentiment=positive 건수·비율, improvement 또는 neutral 건수·비율, 전체 건수를 계산한다."
+    },
+    {
+      "area": "목록 탭 「すべて」「ポジティブ」「改善機会」 + 소리 카드",
+      "data": "`EnrichedVoice.sentiment`, `source` (`VoiceSource`), `rating`, `comment`, `aiSummary`, `improvementArea`, `clientName`, `nannyName`, `date`, `testimonialStatus` (`TestimonialStatus`)",
+      "usage": "필터·표시: 탭으로 감정별로 거르고, 감정 배지·소스·별점·코멘트·AI 요약·개선 영역·고객→나니·날짜를 카드로 보여 준다. 클릭하면 상세 모달을 연다."
+    },
+    {
+      "area": "빈출 키워드 「頻出キーワード」",
+      "data": "`EnrichedVoice.keywords`",
+      "usage": "집계: 전체 소리의 키워드 출현 횟수를 세어 상위 10개를 횟수와 함께 표시한다."
+    },
+    {
+      "area": "개선 기회 요약 「改善機会サマリー」",
+      "data": "`EnrichedVoice.improvementArea`, `nannyName`, `date`, `rating`",
+      "usage": "표시: improvementArea가 있는 소리만 골라 영역·담당 나니·날짜·별점을 나열한다."
+    },
+    {
+      "area": "소스별 내역 「ソース別内訳」",
+      "data": "`EnrichedVoice.source` (cti/survey/email/app)",
+      "usage": "집계: 소스별 건수와 비율 막대를 표시한다."
+    },
+    {
+      "area": "상세 모달 「お客様の声 — 詳細」",
+      "data": "선택한 `EnrichedVoice` (comment, clientName, nannyName, date, keywords, aiSummary, improvementArea)",
+      "usage": "표시: 코멘트 전문·「お客様」「担当ナニー」「日付」「キーワード」·「AI 分析」·「改善が必要な領域」을 보여 준다."
+    }
+  ],
+  "filters": ["탭 「すべて」「ポジティブ」「改善機会」 — `EnrichedVoice.sentiment` (改善機会 = improvement + neutral). 화면 로컬 상태"],
+  "actions": [
+    { "label": "体験談を打診する", "effect": "testimonialStatus가 not_requested이고 rating≥4·positive인 소리에만 표시. 화면 로컬 상태 `statusOverrides`에 해당 id를 'pending'으로 덮어써 버튼을 숨긴다. 영속 저장 없음" },
+    { "label": "소리 카드 클릭", "effect": "상세 모달 열기. 데이터 변경 없음" }
+  ],
+  "notes": [
+    "체험담 타진은 화면 로컬 상태만 바꾸며 새로고침하면 원복된다. 실제로는 고객의 소리의 체험담 상태를 갱신하고 고객에게 타진 연락을 보내는 API가 필요하다(추정).",
+    "감정 분류·키워드·AI 요약·개선 영역은 목업 데이터(`mockEnrichedVoices`)에 미리 들어 있다. 실제 구현 시 CTI 문자 변환·설문·메일·앱 평가를 수집하고 AI 분석 결과를 저장하는 파이프라인이 필요하다.",
+    "KPI 「今月の総件数」는 기간으로 거르지 않고 전체 건수를 표시한다."
+  ]
+}

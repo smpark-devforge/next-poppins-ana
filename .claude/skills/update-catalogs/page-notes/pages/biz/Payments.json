@@ -1,0 +1,58 @@
+{
+  "page": "pages/biz/Payments.tsx",
+  "sourceHash": "6bd2e3e72b85",
+  "title": "入金管理・消込",
+  "purpose": "회원·법인 청구에 대한 입금을 송금 명의·금액으로 대조해 자동 소비(消込)하고, 일치하지 않는 입금만 사람이 전액·차액 남김으로 소비하는 화면. 외부 CSV(V-one·페이젠트·미즈호 팩터·지자체 입금·kintone 결재·전자권) 취입, 페이젠트 결제 실적, 입금 통지 이력, 지자체 채권 목록도 함께 보여 준다.",
+  "sections": [
+    {
+      "area": "KPI 「自動消込件数」「確認待ち件数」「一部入金件数」",
+      "data": "입금 행 `incomingPaymentsWithContractFees(useEffectiveCorporateFees(), mockNow())` → `IncomingPayment`, `matchPayment` → `MatchResult`, `useBizReceivablesStore.clearedPayments`·`differences`·`autoClearUndone`",
+      "usage": "집계: 자동 소비된 건, 자동 소비되지 않고 미정산인 건, 일부 입금(`isPartiallyPaidWith(differences, memberNo)`) 건수를 센다."
+    },
+    {
+      "area": "CSV 취입 「CSVを取込台帳へ追加」 + 「取込ジョブ」",
+      "data": "`FileImportPanel` (종류 `IntegrationKind` 선택), `useIntegrationJobStore.jobs` (`IntegrationJob` id/kind/filename/status/importedCount/duplicateCount/failureCount/importedAt/importedBy), 미리보기 `IntegrationPreview`, `useBizOperatorStore.current`",
+      "usage": "입력: CSV를 골라 미리보기·검증 후 취입하면 취입 대장에 잡이 남고, 종류별로 청구 소비·지자체 입금 배분·결재 반영·결제 소비·전자권 관측값이 갱신된다. 잡 목록에 성공/중복/실패 건수를 표시한다."
+    },
+    {
+      "area": "페이젠트 결제 실적 「ペイジェント決済実績」",
+      "data": "`projectPaygentRows(useIntegrationJobStore.jobs)` (timing, amountYen, result), `paygentMixKpi`, `reconcilePaygentRetries(rows, useBizReceivablesStore.paymentErrorActions)`, `PaygentTiming`",
+      "usage": "집계: 취입된 페이젠트 결과를 16일 일괄·월말 일괄·수시 결제로 나눠 건수·금액·성공/실패와 일괄 집약률, 재결제 결과 대조 건수를 보여 준다."
+    },
+    {
+      "area": "입금 통지 이력 「入金通知の配信履歴」",
+      "data": "`usePaymentNotificationStore.notifications` (jobId, sentAt, deliveries[channel/destination])",
+      "usage": "표시: 입금 취입 시 보낸 통지 최근 6건을 통지처와 함께 보여 주고, 통지처 설정(`/biz/masters?tab=notifications`)으로 이동한다."
+    },
+    {
+      "area": "입금 목록 탭 「確認待ち」「自動消込済」「すべて」 + 표",
+      "data": "`IncomingPayment` (receivedOn, channel, invoiceName, memberNo, corpContractNo, contractFeeLedgerYen, remitterName, invoiceAmount, paidAmount), `MATCH_RESULT_LABEL`, `PAYMENT_CHANNEL_LABEL`, `clearedOfPayment` (mode auto/manual), `differences[memberNo].balanceYen`",
+      "usage": "표시: 입금일·경로·청구처(회원 번호와 청구서 링크, 법인은 연간 계약료·계약번호)·송금 명의와 판정·청구액·입금액·소비 상태를 보여 준다. 금액 불일치는 빨간색, 과입금은 「過払（翌月調整）」로 표시한다."
+    },
+    {
+      "area": "지자체 채권 「自治体債権（居宅・東京都BS・産前産後） — 外部回収」",
+      "data": "`buildMunicipalReceivables({orders: COOSYS_ORDERS+overlays, clients: COOSYS_CLIENTS, municipalityOverrides, includeCancelledByMunicipality, masters})` (odrno, useDay, clientName, memberNo, municipalityName, usedMinutes, municipalYenPerHour, municipalYen, memberYen, corpYen, status), `municipalReceivableTotals`, `useMunicipalityContractStore.overrides`·`cancelledSubsidySettings`, `useCalcMasters()`",
+      "usage": "집계: 지자체 조성 대상 오더마다 조성 단가×실근무 시간으로 지자체 부담을 계산하고 잔액을 회원·법인 부담으로 배분해 보여 주며, 지자체별 합계를 낸다. 회수는 외부 시스템이라 상태는 '외부 회수·입금 미취입'으로 남는다."
+    }
+  ],
+  "filters": [
+    "목록 탭: URL 쿼리 `tab` — pending(「確認待ち」, 기본: 자동 소비 대상이 아닌 행) / done(「自動消込済」, `isAutoClearedRow`) / all(「すべて」)",
+    "정렬: 「入金日」(receivedOn)・「請求先」(invoiceName)・「振込名義・判定」(MatchResult 라벨)・「請求額」(invoiceAmount)・「入金額」(paidAmount). 페이지 크기 5/10/20/50",
+    "URL 쿼리 `member`: 「顧客情報を確認する」로 회원 번호를 설정한다(이 화면 안에서 읽는 곳은 확인되지 않음)"
+  ],
+  "actions": [
+    { "label": "この内容を取り込む (CSV 취입)", "effect": "`useIntegrationJobStore.importCsv` 후 종류별 반영: v-one→`useBizReceivablesStore.importClearing`, paygent·mizuho-factor→성공 회원별 `clearPayment(memberNo, 'auto')`, municipal-payment→`useMunicipalInvoiceStore.importPayments`, kintone-approval→`useBizApprovalStore.applyExternalDecisions`, electronic-voucher→`useBizCouponStore.applyVoucherObservations`" },
+    { "label": "消込する (법인 계약료, 자동 소비 가능 판정)", "effect": "`useBizReceivablesStore.clearPayment(memberNo, 'auto', invoiceAmount)`" },
+    { "label": "消込… → 全額を消込する", "effect": "`clearPayment(memberNo, 'manual', 법인이면 invoiceAmount)` — 수동 대조로 전액 소비" },
+    { "label": "消込… → 差額を残して消込（不足）/ 過払いを残して消込（超過）", "effect": "`useBizReceivablesStore.settleWithDifference(memberNo, invoiceAmount, paidAmount)` — 부족분은 미수로, 초과분은 과입금으로 남긴다" },
+    { "label": "消込… → 顧客情報を確認する", "effect": "URL 쿼리 `member` 에 회원 번호를 넣는다" },
+    { "label": "消込を取り消す / 取り消す", "effect": "차액 기록이 있으면 `undoDifference`, 자동 소비면 `undoAutoClear`(autoClearUndone에 기록), 그 외는 `undoClearPayment`" }
+  ],
+  "notes": [
+    "입금 데이터는 하드코딩 `buildIncomingPayments()`(입금일이 'MM/DD' 문자열)와 법인 연간 계약료 청구(`contractFeeIncomingPayments`)를 합친 것이다. 실제로는 은행·결제 대행사 입금 데이터와 청구 데이터의 대사 테이블이 필요하다.",
+    "명의 대조는 `normalizeRemitterName`으로 카나·반각·법인격 약기를 정규화한 뒤 일치 여부와 금액 차이로 5가지 판정(`MatchResult`)을 낸다. 화면에서 매번 계산하며 판정 자체는 저장되지 않는다.",
+    "소비 상태는 `useBizReceivablesStore`(persist `biz-receivables`)에 회원 번호 키로 저장된다. 회원당 입금 1건을 전제로 한 키 설계라 실제 구현에서는 입금 ID 단위로 바꿔야 한다(추정).",
+    "화면 문구대로 소비 후 영수증 자동 발행과 강제 휴회 자동 해제가 일어난다고 안내되지만, 이 화면과 `clearPayment`는 소비 기록(`clearedPayments`)만 남기고 `issueReceipt`·`reactivateMember`는 호출하지 않는다. 다른 화면이 소비 상태를 보고 도출하는 것으로 보인다(추정). 실제 구현에서는 소비 확정 이벤트로 처리해야 한다.",
+    "지자체 채권은 회수를 도쿄도 전용 시스템·자치체 청구로 하며, 입금 결과를 취입할 때까지 목록에 남는다."
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "page": "pages/biz/BillingSystem.tsx",
+  "sourceHash": "9ec1bfb1f9a5",
+  "title": "請求・経理",
+  "purpose": "개인·법인내 개인·법인·시설의 삼층(+시설) 청구를 집계해 보여 주고, 요금표 마스터·청구서 일람·수신처별 청구서·법인 통지·마감 배치와 OBIC 회계 연계 상황을 탭으로 확인하는 업무 관리 화면.",
+  "sections": [
+    {
+      "area": "헤더 「次回締め」 + 「CSV 一括出力」",
+      "data": "`nextClosingNotice()` (dateLabel), `useBillingOrders().invoices` (`OrderInvoiceRow`), `INVOICE_CSV_COLUMNS`",
+      "usage": "표시: 다음 마감 일시와 청구서 건수를 보여 주고, 전체 청구서 행을 CSV로 내보낸다."
+    },
+    {
+      "area": "탭 「サマリ」 — KPI 「請求書合計（実績確定分）」「個人」「法人内個人」「法人」「施設」",
+      "data": "`summarizeInvoices(invoices)` (totalYen, count, byLayer[layer].yen, shareOf), `OrderInvoiceRow.layer`·`amount`",
+      "usage": "집계: 실적 확정분 청구 합계와 계층(`INVOICE_LAYERS`)별 금액·구성비를 표시한다."
+    },
+    {
+      "area": "탭 「サマリ」 — 액션 카드 「法人への通知」/ 법인 통지 패널",
+      "data": "`useCorpNoticeDue(invoices, masters.corporateBilling)` (due, targets, lockDay), `useCorpNoticeStore.settings`·`sent`, `CORP_NOTICE_LABEL`, `useBizOperatorStore.current`",
+      "usage": "입력: 사전 안내 일수(`preNoticeDaysBefore`)·다운로드 독촉 시작 일수(`reminderStartDaysAfter`)를 설정하고, 오늘 보낼 법인 통지(종류·법인·법인 계약 번호·이용월)와 보낸 기록을 보여 준다. URL `?panel=corp-notices`(구 `?tab=corp-notices`도 이 패널로 연결)."
+    },
+    {
+      "area": "탭 「サマリ」 — 액션 카드 「未確定請求」/ 미확정 청구 패널",
+      "data": "`useBillingOrders().pending` (`pendingInvoiceOrders` → `CooSysOrder` odrno/clientName/orderDate/status), `ORDER_STATUS_LABEL`",
+      "usage": "표시: 실시일이 3일 지났는데 실적 등록이 없는 오더를 실시일 오래된 순으로 최대 4건 보여 준다. URL `?panel=pending`."
+    },
+    {
+      "area": "탭 「サマリ」 — 「J05 / J06 計算サイクル」",
+      "data": "화면 하드코딩 배치 일정(02:00 J05 ①, 10:00 J06_3, 11:00 J06_5, 12:00 J05 ②, 18:00 J05 ③)",
+      "usage": "표시: 청구 계산·확정 통지·법인 리마인드 배치의 하루 일정을 안내한다."
+    },
+    {
+      "area": "탭 「料金表マスタ」 — 「請求に効く単価（料金プランの冊 × 支社）」",
+      "data": "`useMasterVersions()` (priceBooks, priceOverrides) → `effectivePricingRows({priceBooks, overrides, branches: BIZ_BRANCHES})` (branchName, bookLabel, categoryLabel, requnikin, requniextkin, baspaytm, revised), `BILLING_UNIT`, `BILLING_ROUND`, `BILLING_UNIT_MINUTES`",
+      "usage": "표시: 승인된 버전을 겹친 실제 청구 단가(기본·연장 시간 단가, 최저 시간, 청구 단위·반올림)를 지사별로 보여 주고 개정분에 「改定」 배지를 단다."
+    },
+    {
+      "area": "탭 「料金表マスタ」 — 구 요금표 「料金表マスタ（旧運用…）」",
+      "data": "`buildBillingRateRows()` (`BizPricingRow` brancd/branchName/srvkbn/odrcl/requnikin/requniextkin/baspaytm/requnit/reqround/nightDiff/lateNightDiff/earlyMorningDiff), `useBizApprovalStore.requests` → `approvedValueMap(approvals, 'rate-table')`",
+      "usage": "표시: 지사×서비스 구분×오더 종별 단가와 야간·심야·조조 차액을 보여 주고, 승인된 요금 변경 신청 값이 있으면 그 값으로 바꿔 「承認済 改定」으로 표시한다. 실제 청구 단가에는 쓰이지 않는다."
+    },
+    {
+      "area": "탭 「請求書一覧」 — KPI·계층별 건수",
+      "data": "`OrderInvoiceRow` (amount, status, layer), `summarizeInvoices`, `INVOICE_LAYERS`",
+      "usage": "집계: 표시 청구서 건수·총액, 입금 완료·독촉(기한 초과) 금액과 건수, 계층별 청구서 건수를 표시한다."
+    },
+    {
+      "area": "탭 「請求書一覧」 — 오더별 청구서 표",
+      "data": "`OrderInvoiceRow.id`, `odrno`, `issuedAt`, `layer`, `memberNo`, `customer`, `amount`, `due`, `status`(estimated/issued/partial/paid/overdue), `adminTab`",
+      "usage": "표시: 오더 1건=청구서 1행으로 청구서 번호·오더·발행일·계층·회원·청구처·금액·지급 기한·상태를 보여 준다."
+    },
+    {
+      "area": "탭 「請求書一覧」 — 월차 묶음 「月次にまとめる」",
+      "data": "`groupInvoicesByMemberMonth(invoices, carryoverLines)`, `carryoverLinesOf(useBizRedBlackStore.pairs, useBizRedBlackStore.carryovers, 승인된 `useBizApprovalStore.requests` id)`",
+      "usage": "집계: 회원 수신(개인·법인내 개인) 청구서를 회원×청구월로 1장에 묶고, 오더별 명세와 적흑(赤黒) 정정의 이월 행(취소/정정 후 금액)을 함께 표시한다."
+    },
+    {
+      "area": "탭 「宛先ごとの請求書」",
+      "data": "`buildAddresseeInvoices(orderRows, month, masters.corporateBilling, feeCharges)`, `useEffectiveCorporateFees()` → `contractFeeCharges`, `addresseeSubtotalsByFacilityType`, `useCorpInvoiceDownloadStore.downloads` (`latestInvoiceDownload`), `employeeNosByMember(useEnrollmentRequests(), clients)`, `ACCOUNTING_COMPANY_LABEL`",
+      "usage": "표시: 법인·시설 수신 청구를 이용월 기준 수신처별 1장(표지·합계)으로 묶어 목록과 청구서 미리보기(명세, 계약 범위 초과, 연간 계약료, 법인 다운로드 여부)를 보여 준다. 시설 종별 소계도 표시한다."
+    },
+    {
+      "area": "탭 「バッチ・OBIC連携」 — 마감 안내·마감 이력·OBIC 연계",
+      "data": "`nextClosingNotice()`, `buildClosingHistory()` (`ClosingHistoryRow` id/month/closedAt/status/j05Done/j06Done/obicSent/totalAmount/errors), `obicSyncSummary(buildJournalSummary(...), detectControlExceptions(...).length)`, `obicLastSyncAt()`, `useBizReceivablesStore.clearedPayments`, `PS_TARIFF_REGISTRATIONS`",
+      "usage": "집계: 다음 마감 예정과 미확정 청구 건수, 마감 처리 이력(hstclsact), 매출 연계(proceedif)·채무 연계(debtif) 행 수, 최종 동기 시각, 통제 예외 건수를 표시한다."
+    }
+  ],
+  "filters": [
+    "탭 — URL `?tab=` (summary / pricing / invoices / addressee / closing, 구 corp-notices는 summary로 정규화)",
+    "요약 패널 — URL `?panel=` (corp-notices / pending)",
+    "「支社」 — 요금표의 `branchName` (URL `?branch=`, 실효 단가표와 구 요금표 모두)",
+    "「サービス区分」 — 구 요금표의 `srvkbn` (`BILLING_SEGMENTS`에서 선택지, URL `?segment=`)",
+    "「顧客名・請求書番号・オーダー番号・会員番号」 — `customer`·`id`·`odrno`·`memberNo` 부분 일치 (URL `?q=`)",
+    "「区分」 — `OrderInvoiceRow.layer` (URL `?layer=`)",
+    "「ステータス」 — `OrderInvoiceRow.status` 라벨 (URL `?status=`)",
+    "「月次にまとめる」 — 회원×청구월 묶음 표시 (URL `?monthly`)",
+    "「利用月」 — 수신처별 청구서의 대상 월 (`addresseeInvoiceMonthChoices`, 화면 state)"
+  ],
+  "actions": [
+    { "label": "CSV 一括出力（請求書 n 件）", "effect": "`exportToCsv`로 `invoices-YYYYMMDD.csv` 다운로드(데이터 변경 없음)" },
+    { "label": "設定を保存 (법인 통지)", "effect": "`useCorpNoticeStore.saveSettings(draft)` — 통지 일수 설정 저장, 검증 실패 시 오류 표시" },
+    { "label": "送った記録を残す（モック）", "effect": "`useCorpNoticeStore.recordSent(due, operator)` — 오늘 보낼 통지를 발송 기록으로 남긴다(실제 발송 없음)" },
+    { "label": "確認 (미확정 청구)", "effect": "이동: `/biz/closing?tab=exceptions`" },
+    { "label": "改定を申請 / 変更を申請", "effect": "이동: `/biz/masters?tab=price-books` / `/biz/approvals`" },
+    { "label": "詳細 / 오더 번호 / 法人請求明細", "effect": "이동: `/admin/orders/:odrno?tab=invoice|invoice-corp`" },
+    { "label": "この請求書を印刷 / 明細 CSV (수신처별)", "effect": "`window.print()` / `addresseeInvoiceCsvRows(selected, employeeNos)`를 `ADDRESSEE_INVOICE_CSV_COLUMNS`로 CSV 출력" },
+    { "label": "締め処理の実行へ / 会計期間へ / ⚙ 締め処理マスタ", "effect": "이동: `/biz/closing` / `/biz/closing/settings`" }
+  ],
+  "notes": [
+    "청구서 행은 저장되지 않고 `useBillingOrders()`가 `COOSYS_ORDERS`·`COOSYS_CLIENTS`에 오더·회원 오버레이, 소거 결과(`useBizReceivablesStore` clearedPayments/differences/importedClearings), 계산 마스터, 쿠폰(`useBillingCoupons`), 발행 상태(`useInvoiceIssuance`)를 적용해 매번 계산한다(`buildOrderInvoices`). 실제 구현 시 J05 배치가 만든 청구 테이블을 조회해야 한다.",
+    "구 요금표 `buildBillingRateRows()`는 시드 난수 생성, 마감 이력 `buildClosingHistory()`의 시각·확정액·오류 수와 `obicLastSyncAt()`(당일 03:15)은 하드코딩된 목업 값이다.",
+    "법인 통지는 「仮の値」 설정과 발송 기록만 zustand persist(`corp-notices`)에 남기며 메일 발송은 하지 않는다. 수신처 메일 주소는 미정으로 표시된다.",
+    "OBIC 연계 행 수는 화면에서 `buildJournalSummary`로 분개를 계산해 센 값이고, 실제 송신은 하지 않는다. 통제 예외 수는 `detectControlExceptions`(조정·통제 화면과 동일 로직)로 계산한다.",
+    "청구서 미리보기의 발행 회사는 `ACCOUNTING_COMPANY_LABEL['family-care']`로 고정되어 있다. 기준 시각은 `mockNow()`."
+  ]
+}

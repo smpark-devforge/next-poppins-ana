@@ -48,22 +48,13 @@
 |---|---|---|---|
 | [`useDisasterStore`](../../data-catalog/10-stores.md#disasterstate) | `chats`, `checkIns`, `event` | `endEvent`, `recordCheckIn`, `sendChat`, `startEvent` | 화면 본체 |
 
-### 목업 레코드 데이터 10개
+### 목업 레코드 데이터 1개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
-| `ADMIN_MANAGED_NANNY_BASE` | 7 | [`CooSysNanny`](../../data-catalog/03-order.md#coosysnanny) | lib | `lib/mock-data-admin.ts` |
 | `mockAdminClients` | 7 | [`AdminClient`](../../data-catalog/03-order.md#adminclient) | 직접 | `lib/mock-data-admin.ts` |
-| `mockAdminVoices` | 6 | [`AdminVoice`](../../data-catalog/03-order.md#adminvoice) | lib | `lib/mock-data-admin.ts` |
-| `mockApprovedTestimonials` | 4 | [`ApprovedTestimonial`](../../data-catalog/03-order.md#approvedtestimonial) | lib | `lib/mock-data-admin.ts` |
-| `mockEnrichedVoices` | 9 | [`EnrichedVoice`](../../data-catalog/03-order.md#enrichedvoice) | lib | `lib/mock-data-admin.ts` |
-| `mockOrders` | 8 | [`MatchingOrder`](../../data-catalog/03-order.md#matchingorder) | lib | `lib/mock-data-admin.ts` |
-| `mockPublishedContent` | 4 | [`PublishedContent`](../../data-catalog/03-order.md#publishedcontent) | lib | `lib/mock-data-admin.ts` |
-| `mockTrainingCourses` | 5 | [`TrainingCourse`](../../data-catalog/03-order.md#trainingcourse) | lib | `lib/mock-data-admin.ts` |
-| `mockTrainingEnrollments` | 7 | [`TrainingEnrollment`](../../data-catalog/03-order.md#trainingenrollment) | lib | `lib/mock-data-admin.ts` |
-| `NANNY_APP_SEED_NG` | 3 | [`NannyNgEntry`](../../data-catalog/02-nanny.md#nannyngentry) | lib | `lib/mock-data-nanny-app.ts` |
 
 ### 코드값 3개
 
@@ -71,11 +62,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 6개, 라벨·표시용 상수 4개</summary>
+<details><summary>마스터·설정 상수 1개, 라벨·표시용 상수 3개</summary>
 
-**마스터·설정 상수**: `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `mockAdminNannies`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_APP_SEED_APPROACHES`¹
+**마스터·설정 상수**: `COOSYS_NANNIES`¹
 
-**라벨·표시용**: `CHANNEL_LABEL`¹, `DISASTER_CHAT_BLOCK_TEXT`, `DISASTER_STATUS_OPTIONS`, `MEMBER_SAFETY_OPTIONS`
+**라벨·표시용**: `DISASTER_CHAT_BLOCK_TEXT`, `DISASTER_STATUS_OPTIONS`, `MEMBER_SAFETY_OPTIONS`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

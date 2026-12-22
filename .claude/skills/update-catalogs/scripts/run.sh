@@ -38,7 +38,7 @@ node "$HERE/gen-codes.mjs" "$CATALOG_WORK/code-catalog"
 python3 "$HERE/gen-code-xlsx.py" "$CATALOG_WORK/code-catalog/code-catalog.json" "$CATALOG_WORK/code-catalog/code-catalog.xlsx"
 # page catalog: routes -> data used per page (+ hand-written usage notes in page-notes/)
 node "$HERE/extract-pages.mjs" "$SRC_ROOT" "$CATALOG_DATA_JSON" "$CATALOG_WORK/code-catalog/code-catalog.json" "$CATALOG_WORK/pages.json"
-node "$HERE/gen-pages.mjs" "$CATALOG_WORK/pages.json" "$CATALOG_DATA_JSON" "$CATALOG_WORK/code-catalog/code-catalog.json" "$HERE/../page-notes" "$CATALOG_WORK/page-catalog" "${PAGE_APPS:-admin}"
+node "$HERE/gen-pages.mjs" "$CATALOG_WORK/pages.json" "$CATALOG_DATA_JSON" "$CATALOG_WORK/code-catalog/code-catalog.json" "$HERE/../page-notes" "$CATALOG_WORK/page-catalog" "${PAGE_APPS:-admin,biz,dx}"
 
 # replace the generated folders (all fully generated; no hand edits are kept — page notes live in page-notes/)
 for d in data-catalog code-catalog page-catalog; do

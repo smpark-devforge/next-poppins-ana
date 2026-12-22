@@ -117,40 +117,26 @@
 
 [`AdminClient`](../../data-catalog/03-order.md#adminclient) · [`BillingInfo`](../../data-catalog/05-billing.md#billinginfo) · [`CalcMasters`](../../data-catalog/06-master.md#calcmasters) · [`ChatMessage`](../../data-catalog/01-member.md#chatmessage) · [`ChildContract`](../../data-catalog/03-order.md#childcontract) · [`ClientOverlay`](../../data-catalog/01-member.md#clientoverlay) · [`ContactTemplate`](../../data-catalog/07-communication.md#contacttemplate) · [`CooSysChild`](../../data-catalog/03-order.md#coosyschild) · [`CooSysClient`](../../data-catalog/03-order.md#coosysclient) · [`CooSysOrder`](../../data-catalog/03-order.md#coosysorder) · [`DashinStopOverride`](../../data-catalog/02-nanny.md#dashinstopoverride) · [`DiscoverySlot`](../../data-catalog/01-member.md#discoveryslot) · [`FamilyProfile`](../../data-catalog/01-member.md#familyprofile) · [`HoverCardPosition`](../../data-catalog/09-system.md#hovercardposition) · [`Inquiry`](../../data-catalog/07-communication.md#inquiry) · [`NannyNgEntry`](../../data-catalog/02-nanny.md#nannyngentry) · [`OrderLogEntry`](../../data-catalog/03-order.md#orderlogentry) · [`OrderOverlay`](../../data-catalog/03-order.md#orderoverlay) · [`Relationship`](../../data-catalog/01-member.md#relationship) · [`VisitRecord`](../../data-catalog/01-member.md#visitrecord)
 
-### 목업 레코드 데이터 39개
+### 목업 레코드 데이터 24개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
 | `ADMIN_MANAGED_NANNY_BASE` | 7 | [`CooSysNanny`](../../data-catalog/03-order.md#coosysnanny) | 직접 | `lib/mock-data-admin.ts` |
-| `BILLING_SEGMENTS` | 15 | [`BillingSegment`](../../data-catalog/05-billing.md#billingsegment) | lib | `lib/biz-billing.ts` |
 | `CONTACT_TEMPLATES` | 13 | [`ContactTemplate`](../../data-catalog/07-communication.md#contacttemplate) | lib | `lib/customer-contact.ts` |
-| `CONTRACT_FORMS` | 4 | [`ContractFormDef`](../../data-catalog/06-master.md#contractformdef) | lib | `lib/service-hierarchy.ts` |
 | `CONTRACTORS` | 13 | [`Contractor`](../../data-catalog/04-corporate.md#contractor) | lib | `lib/master/contractor.ts` |
 | `DUNNING_RULES` | 5 | [`DunningRule`](../../data-catalog/05-billing.md#dunningrule) | lib | `lib/biz-dunning.ts` |
 | `FEE_DEFINITIONS` | 3 | [`FeeDefinition`](../../data-catalog/05-billing.md#feedefinition) | lib | `lib/membership-fee.ts` |
 | `JOURNAL_MAPPINGS` | 13 | [`JournalMappingRow`](../../data-catalog/05-billing.md#journalmappingrow) | lib | `lib/journal-mapping.ts` |
-| `KYOTAKU_WARD_RULES` | 6 | [`KyotakuWardRule`](../../data-catalog/06-master.md#kyotakuwardrule) | lib | `lib/service-rules.ts` |
 | `LW_TALKS` | 7 | [`LwTalk`](../../data-catalog/07-communication.md#lwtalk) | 직접 | `lib/mock-data-lineworks.ts` |
 | `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
 | `mockAdminClients` | 7 | [`AdminClient`](../../data-catalog/03-order.md#adminclient) | 직접 | `lib/mock-data-admin.ts` |
-| `mockAdminVoices` | 6 | [`AdminVoice`](../../data-catalog/03-order.md#adminvoice) | lib | `lib/mock-data-admin.ts` |
-| `mockApprovedTestimonials` | 4 | [`ApprovedTestimonial`](../../data-catalog/03-order.md#approvedtestimonial) | lib | `lib/mock-data-admin.ts` |
 | `mockClientProfilingOverviews` | 7 | [`ClientProfilingOverview`](../../data-catalog/01-member.md#clientprofilingoverview) | 직접 | `lib/mock-data-ai-agent.ts` |
 | `mockConversations` | 1 | [`Conversation`](../../data-catalog/01-member.md#conversation) | 직접 | `lib/mock-data-ai-agent.ts` |
-| `mockEnrichedVoices` | 9 | [`EnrichedVoice`](../../data-catalog/03-order.md#enrichedvoice) | lib | `lib/mock-data-admin.ts` |
 | `mockFamilyProfiles` | 2 | [`FamilyProfile`](../../data-catalog/01-member.md#familyprofile) | 직접 | `lib/mock-data-ai-agent.ts` |
-| `mockNannyLetters` | 4 | [`NannyLetter`](../../data-catalog/01-member.md#nannyletter) | lib | `lib/mock-data-ai-agent.ts` |
-| `mockOrders` | 8 | [`MatchingOrder`](../../data-catalog/03-order.md#matchingorder) | lib | `lib/mock-data-admin.ts` |
-| `mockPublishedContent` | 4 | [`PublishedContent`](../../data-catalog/03-order.md#publishedcontent) | lib | `lib/mock-data-admin.ts` |
-| `mockRecommendations` | 3 | [`NannyRecommendation`](../../data-catalog/01-member.md#nannyrecommendation) | lib | `lib/mock-data-ai-agent.ts` |
 | `mockServiceRequests` | 11 | [`ServiceRequest`](../../data-catalog/01-member.md#servicerequest) | 직접 | `lib/mock-data-ai-agent.ts` |
-| `mockTrainingCourses` | 5 | [`TrainingCourse`](../../data-catalog/03-order.md#trainingcourse) | lib | `lib/mock-data-admin.ts` |
-| `mockTrainingEnrollments` | 7 | [`TrainingEnrollment`](../../data-catalog/03-order.md#trainingenrollment) | lib | `lib/mock-data-admin.ts` |
-| `mockVisitRecords` | 5 | [`VisitRecord`](../../data-catalog/01-member.md#visitrecord) | lib | `lib/mock-data-ai-agent.ts` |
 | `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
-| `NANNY_APP_SEED_NG` | 3 | [`NannyNgEntry`](../../data-catalog/02-nanny.md#nannyngentry) | lib | `lib/mock-data-nanny-app.ts` |
 | `NON_MEMBER_PERSONS` | 3 | [`NonMemberPerson`](../../data-catalog/01-member.md#nonmemberperson) | 직접 | `lib/mock-data-person.ts` |
 | `PLAN_CONTRACTS` | 11 | [`PlanContract`](../../data-catalog/04-corporate.md#plancontract) | lib | `lib/master/plan-contract.ts` |
 | `PRICE_BOOKS` | 6 | [`PriceBook`](../../data-catalog/06-master.md#pricebook) | lib | `lib/service-catalog.ts` |
@@ -159,7 +145,6 @@
 | `SERVICE_CATEGORIES` | 4 | [`ServiceCategoryRow`](../../data-catalog/06-master.md#servicecategoryrow) | lib | `lib/service-catalog.ts` |
 | `SERVICE_COMPANIES` | 2 | [`ServiceCompany`](../../data-catalog/06-master.md#servicecompany) | lib | `lib/service-hierarchy.ts` |
 | `SERVICE_DIVISIONS` | 2 | [`ServiceDivision`](../../data-catalog/06-master.md#servicedivision) | lib | `lib/service-hierarchy.ts` |
-| `SERVICE_MIDDLE_CATEGORIES` | 8 | [`ServiceMiddleCategory`](../../data-catalog/06-master.md#servicemiddlecategory) | lib | `lib/service-hierarchy.ts` |
 | `SUBSIDY_RATES` | 3 | [`SubsidyRate`](../../data-catalog/04-corporate.md#subsidyrate) | lib | `lib/subsidy-rate.ts` |
 | `WORK_ATTRIBUTES` | 5 | [`WorkAttribute`](../../data-catalog/06-master.md#workattribute) | lib | `lib/work-attribute-master.ts` |
 
@@ -169,11 +154,11 @@
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 54개, 라벨·표시용 상수 45개</summary>
+<details><summary>마스터·설정 상수 25개, 라벨·표시용 상수 19개</summary>
 
-**마스터·설정 상수**: `ADJUSTMENT_REASONS`¹, `ALLERGY_TERMS`¹, `APPROACH_TO_TERMS`¹, `BILLING_INFO_BLANKS`, `BILLING_UNIT_MINUTES`¹, `BIZ_BRANCHES`¹, `CDN_TEAM`¹, `CONTACT_PURPOSES`, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `COOSYS_ORDERS`, `CORP_CONTRACTS`¹, `EMPTY_CRITERIA`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `EMPTY_PREFERENCE`¹, `ENGLISH_TERMS`¹, `ENROLLMENT_CONTACT_PURPOSES`, `ENTITLEMENT_SCOPE_VALUES`¹, `ENTRY_PLACE_VALUES`¹, `EXECUTABLE_CHANGE_TYPES`¹, `FAMILY_CARE_COMPANY`¹, `FUNNEL_STAGES`¹, `MAINLINE_STAGES`¹, `MASTER_VERSION_FIELDS`¹, `MEMBER_APP_REQUEST_KINDS`¹, `MEMBER_COURSE_PRICE_BOOKS`¹, `MEMBER_DIRECT_DEMO_ORDERS`, `MEMBER_ROSTER`¹, `MOCK_MEMBER_VISIT_REPORT_SAMPLE`¹, `mockAdminNannies`, `NANNY_APP_OWN_ORDERS`, `NANNY_APP_SEED_APPROACHES`¹, `NANNY_BRANCHES`¹, `NEARBY_CARE_DEMO_AREAS`, `NOTE_FIELD_OF`¹, `ORDER_CARE_CONTENTS`¹, `ORDER_CATEGORIES`¹, `PRIOR_GUEST_EPISODES`, `PRODUCT_ROWS`¹, `PROFILING_CATEGORIES_TEMPLATE`¹, `REASON_PRIORITY`¹, `RECEIVED_METHODS`¹, `REPORT_PURPOSES`¹, `REPORT_RECIPIENT`¹, `REQUIRED_TAB_STATUSES`¹, `SEED_MEMBER_DIRECT_OVERLAYS`¹, `SERVICE_RULES_BY_CODE`¹, `STAFF_REQUEST_CHANGE_TYPES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹, `TRANSPORT_MODES`¹, `WEEKDAYS`¹
+**마스터·설정 상수**: `BILLING_INFO_BLANKS`, `CDN_TEAM`¹, `CONTACT_PURPOSES`, `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`, `COOSYS_ORDERS`, `CORP_CONTRACTS`¹, `EMPTY_ORDER_NOTES_RECORD`¹, `EMPTY_PREFERENCE`¹, `ENROLLMENT_CONTACT_PURPOSES`, `FAMILY_CARE_COMPANY`¹, `MEMBER_DIRECT_DEMO_ORDERS`, `MEMBER_ROSTER`¹, `mockAdminNannies`, `NANNY_APP_OWN_ORDERS`, `NANNY_BRANCHES`¹, `NEARBY_CARE_DEMO_AREAS`, `NOTE_FIELD_OF`¹, `PRIOR_GUEST_EPISODES`, `PRODUCT_ROWS`¹, `SERVICE_RULES_BY_CODE`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `STORED_ORDER_NOTE_KEYS`¹
 
-**라벨·표시용**: `AGE_BAND_LABELS`¹, `AGE_EVALUATION_BASIS_LABEL`¹, `AVAILABLE_SERVICES_PLACEHOLDER`¹, `BILLING_INFO_FIELD_LABEL`, `CHANNEL_LABEL`¹, `CHILD_CARED_LABEL`¹, `CHILD_DECISION_LABEL`¹, `CLIENT_CATEGORY_FILTER_OPTIONS`, `CLIENT_STATUS_FILTER_OPTIONS`, `COMPATIBILITY_LABEL`¹, `CONTACT_PURPOSE_LABEL`, `CONTRACT_ROLE_LABEL`¹, `CORPORATE_TERM_LABEL`¹, `COST_METHOD_LABEL`¹, `ENROLLMENT_FEE_POLICY_LABEL`, `ENROLLMENT_LIST_CSV_COLUMNS`¹, `ENTITLEMENT_SCOPE_LABEL`, `ENTITLEMENT_UNIT_LABEL`, `INVOICE_ADJUSTMENT_KIND_LABEL`¹, `MASTER_VERSION_KIND_LABEL`¹, `MEMBER_FACING_STATUS_LABEL`¹, `MEMBER_REQUEST_STATUS_LABEL`, `MEMBER_REQUEST_TYPE_LABEL`¹, `MEMBERSHIP_STATUS_LABEL`, `NANNY_NOTICE_KIND_LABEL`¹, `NANNY_RANK_LABEL`¹, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`, `ORDER_TAB_LABEL`¹, `PAYMENT_CHANNEL_LABEL`¹, `PAYMENT_STATUS_LABEL`, `RECEIVABLE_REQUEST_STATUS_LABEL`¹, `RELATIONSHIP_KIND_LABEL`, `REPORT_PURPOSE_LABEL`¹, `REQUEST_CHANNEL_LABEL`¹, `REQUEST_STATUS_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹, `SERVICE_TIER_LABEL`, `SOURCE_TONE`¹, `SPONSOR_KIND_LABEL`, `STATUS_LABEL`, `STATUS_TONE`, `SUBSIDY_PROGRAM_LABEL`¹
+**라벨·표시용**: `AGE_BAND_LABELS`¹, `BILLING_INFO_FIELD_LABEL`, `CLIENT_CATEGORY_FILTER_OPTIONS`, `CLIENT_STATUS_FILTER_OPTIONS`, `CONTACT_PURPOSE_LABEL`, `ENROLLMENT_FEE_POLICY_LABEL`, `ENTITLEMENT_SCOPE_LABEL`, `ENTITLEMENT_UNIT_LABEL`, `MEMBER_REQUEST_STATUS_LABEL`, `MEMBERSHIP_STATUS_LABEL`, `ORDER_STATUS_LABEL`, `PAYMENT_CHANNEL_LABEL`¹, `PAYMENT_STATUS_LABEL`, `RECEIVABLE_REQUEST_STATUS_LABEL`¹, `RELATIONSHIP_KIND_LABEL`, `SERVICE_TIER_LABEL`, `SPONSOR_KIND_LABEL`, `STATUS_LABEL`, `STATUS_TONE`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

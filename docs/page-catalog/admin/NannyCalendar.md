@@ -62,23 +62,21 @@
 | `useNannySchedule` | `hooks/data/useNannySchedule.ts` | 화면 본체 |
 | `useOperationalOrders` | `hooks/data/useOperationalOrders.ts` | 화면 본체 |
 
-### 목업 레코드 데이터 3개
+### 목업 레코드 데이터 1개
 
 실제 구현에서는 API·DB 조회로 바뀌어야 할 견본 데이터입니다.
 
 | 데이터셋 | 건수 | 요소 타입 | 경유 | 정의 파일 |
 |---|--:|---|---|---|
 | `ADMIN_MANAGED_NANNY_BASE` | 7 | [`CooSysNanny`](../../data-catalog/03-order.md#coosysnanny) | lib | `lib/mock-data-admin.ts` |
-| `MEMBER_SERVICE_TYPES` | 18 | [`MemberServiceType`](../../data-catalog/06-master.md#memberservicetype) | lib | `lib/service-hierarchy.ts` |
-| `MUNICIPALITY_MASTER_ROWS` | 7 | [`MunicipalityMasterRow`](../../data-catalog/06-master.md#municipalitymasterrow) | lib | `lib/master/municipality-master.generated.ts` |
 
 ### 상수·설정과 라벨
 
-<details><summary>마스터·설정 상수 11개, 라벨·표시용 상수 7개</summary>
+<details><summary>마스터·설정 상수 2개, 라벨·표시용 상수 1개</summary>
 
-**마스터·설정 상수**: `COOSYS_BRANCHES`¹, `COOSYS_CLIENTS`¹, `COOSYS_NANNIES`¹, `COOSYS_ORDERS`¹, `NANNY_APP_OWN_ORDERS`¹, `NANNY_BRANCHES`¹, `RECEIVED_METHODS`¹, `REQUIRED_TAB_STATUSES`¹, `STATION_ADDRESS`¹, `STATIONS`¹, `WEEKDAYS`¹
+**마스터·설정 상수**: `COOSYS_ORDERS`¹, `NANNY_APP_OWN_ORDERS`¹
 
-**라벨·표시용**: `COMPATIBILITY_LABEL`¹, `NANNY_RANK_LABEL`, `NOMINATE_TYPE_LABEL`¹, `OPERATIONAL_ORDER_KIND_LABEL`¹, `ORDER_STATUS_LABEL`¹, `ORDER_TAB_LABEL`¹, `SERVICE_CATEGORY_LABEL`¹
+**라벨·표시용**: `NANNY_RANK_LABEL`
 
 ¹ 화면이 부르는 lib 모듈 안에서 쓰는 것. 정의는 [목업 데이터셋·상수](../../data-catalog/11-datasets.md) 참고.
 

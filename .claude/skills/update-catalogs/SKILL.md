@@ -77,7 +77,7 @@ description: 포핀즈 목업 소스(poppins-code-and-docs)로부터 docs/data-c
 - **자동 추출**: `extract-pages.mjs`가 `App.tsx` 라우트에서 화면 파일을 찾고, 화면·컴포넌트의 import와 호출을 따라가 store(읽는 상태·액션), 데이터 hook, 엔티티, 목업 데이터셋, 코드값, 업무 로직 모듈, URL 쿼리 키를 모읍니다.
 - **활용 요약**: 화면 개요, 영역별 데이터 활용, 검색·필터 조건, 조작과 데이터 변경, 목업 특이사항은 소스를 읽고 사람이(또는 Claude가) 쓴 `page-notes/<화면 파일 경로>.json`에서 가져옵니다. 예: `pages/admin/Orders.tsx` → `page-notes/pages/admin/Orders.json`. 생성물이 아니므로 재생성해도 남습니다.
 
-대상 앱은 환경변수 `PAGE_APPS`(쉼표 구분, 기본 `admin`)로 정합니다. 예: `PAGE_APPS=admin,nanny run.sh`.
+대상 앱은 환경변수 `PAGE_APPS`(쉼표 구분, 기본 `admin,biz,dx`)로 정합니다. 예: `PAGE_APPS=admin,biz,dx,nanny run.sh`.
 
 요약 JSON에는 작성 당시 화면 소스의 `sourceHash`가 들어 있습니다. 목업이 바뀌어 해시가 달라지면 화면 문서에 ⚠️가 붙고 실행 출력의 「요약 재확인 필요」에 나옵니다. 이때와, 대상 앱을 넓혀 「요약 없음」 화면이 생겼을 때는 다음처럼 합니다.
 
@@ -132,7 +132,7 @@ description: 포핀즈 목업 소스(poppins-code-and-docs)로부터 docs/data-c
 - **필드 논리명 추출 규칙**: `extract.mjs`의 「logical names」 블록(출처 우선순위, `isLabel`, 라벨 맵 판정, DB 사전의 우세 비율 0.6). 개별 필드는 규칙 대신 `field-glossary.json`으로 고칩니다(위 「논리명 바로잡기」).
 - **라벨 맵 판정·DB CHECK 대응 기준**: `gen-codes.mjs`의 `isLabelMap`, Jaccard 기준(0.5)
 - **마스터 코드 테이블 대상**: `extract-codes.mjs`의 `masterTables` 필터(파일 경로·KEY·NAME 정규식)
-- **화면 포함 범위**(어디까지 따라가는가): `extract-pages.mjs`의 `kindOf`, `analyzePage`(다른 라우트 화면에서 멈춤, lib는 한 단계)
+- **화면 포함 범위**(어디까지 따라가는가): `extract-pages.mjs`의 `kindOf`, `analyzePage`(다른 라우트 화면에서 멈춤, import한 이름만 셈, lib·hook은 `reachableIds`로 import한 함수가 참조하는 것만 한 단계)
 - **데이터셋 분류**(레코드 데이터·상수·라벨): `gen-pages.mjs`의 `LABELISH`, `dsClass`
 
 ## 하지 않는 것

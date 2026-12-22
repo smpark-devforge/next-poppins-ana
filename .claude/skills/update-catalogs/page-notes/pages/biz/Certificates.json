@@ -1,0 +1,47 @@
+{
+  "page": "pages/biz/Certificates.tsx",
+  "sourceHash": "8ea4934e3d1c",
+  "title": "証明書発行",
+  "purpose": "회원이 의뢰한 수탁증명서·회원등록증명서·보육료증명서의 의뢰 현황을 보고, 업무 관리 팀이 발행할 증명서를 발행·인쇄하며 발행 기록을 남기는 화면.",
+  "sections": [
+    {
+      "area": "헤더 「未発行の依頼」",
+      "data": "병합된 의뢰 행 `CertificateRequestRow.done`",
+      "usage": "집계: 발행되지 않은 의뢰 건수를 표시한다."
+    },
+    {
+      "area": "의뢰 현황 표 「依頼状況」 (「受付」「受付経路」「会員」「証明書」「状態」「操作」)",
+      "data": "시드 `buildCertificateRequests()` (`CertificateRequest` memberNo/memberName/certificateName/receivedOn/done) + 회원 의뢰 대장 `useBizMemberRequestStore.received`·`tracks` → `certificateRequestsFromLedger`, `mergeCertificateRequests`, 발행 기록 `useDocumentLogStore.certificateIssues` → `withCertificateIssuesByRow`, `REQUEST_CHANNEL_LABEL`",
+      "usage": "표시: 회원 의뢰 대장 중 `requestType`이 certificate이고 취소·반려·삭제가 아닌 건을 최신순으로 시드 앞에 붙이고, 접수일·접수 경로(`channel`)·회원·증명서명(회원 앱 의뢰는 宛先·用途·部数 `detail` 포함)·발행 상태를 보여 준다. 발행 기록이 있으면 발행 완료로 본다."
+    },
+    {
+      "area": "증명서 미리보기 (선택한 발행분)",
+      "data": "선택 행의 `certificateName`, `memberName`, `memberNo`, `CertificateIssueRecord.at`, `ACCOUNTING_COMPANY_LABEL['family-care']`",
+      "usage": "표시: 발행한 증명서를 증명서 서식(발행일·발행 회사명·고정 증명 문구)으로 보여 주고 브라우저 인쇄를 제공한다."
+    },
+    {
+      "area": "발행 기록 「発行の記録」 (「発行日時」「会員」「証明書」「発行者」)",
+      "data": "`useDocumentLogStore.certificateIssues` → `certificateIssueLog()` (`CertificateIssueRecord` at/memberNo/memberName/certificateName/by)",
+      "usage": "표시: 이 화면에서 발행한 증명서를 발행 일시 내림차순으로 나열한다."
+    },
+    {
+      "area": "증명서 종류 「証明書の種類」 (「証明書」「発行者」「依頼の受け方」「備考」)",
+      "data": "`CERTIFICATE_TYPES` (`CertificateType.name`, `issuer`, `requestRoute`, `note`), `CERTIFICATE_ISSUER_LABEL`, `issuedByBizTeam()`",
+      "usage": "표시: 증명서 5종과 발행 주체(업무 관리 팀 / 고객 셀프 인쇄), 의뢰 경로를 보여 주고, 업무 관리가 발행하는 종류 수를 집계한다."
+    }
+  ],
+  "filters": [],
+  "actions": [
+    { "label": "発行", "effect": "`canIssueCertificate`로 업무 관리 발행 대상인 미발행 의뢰에만 표시. 대장 의뢰(`requestId` 있음)는 `useBizMemberRequestStore.transition(requestId, 'done', {by, at, summary})`로 완료 처리하고(실패 시 중단), `useDocumentLogStore.recordCertificateIssue({rowId, memberNo, memberName, certificateName, by, at})`로 발행 기록을 남긴 뒤 미리보기를 연다. 발행자는 `useBizOperatorStore.current`" },
+    { "label": "証明書を見る", "effect": "발행 기록이 있는 행의 증명서 미리보기를 연다(데이터 변경 없음)" },
+    { "label": "この証明書を印刷", "effect": "`window.print()`로 미리보기를 인쇄(데이터 변경 없음)" },
+    { "label": "閉じる", "effect": "미리보기를 닫는다" }
+  ],
+  "notes": [
+    "의뢰 시드 `buildCertificateRequests()`(4건)와 증명서 종류 `CERTIFICATE_TYPES`는 하드코딩이다. 실제 구현 시 증명서 종류 마스터와 증명서 의뢰 테이블(회원 의뢰와 통합)이 필요하다.",
+    "발행 기록은 zustand persist(`biz-document-log`), 회원 의뢰 대장은 `biz-member-requests`로 브라우저에만 저장된다. 실제로는 발행 이력 테이블과 의뢰 상태 전이 API가 필요하다.",
+    "발행 행 식별자는 `certificate:<memberNo>:<certificateName>`(+`:<requestId>`)로 만든 문자열 키(`certificateRowIdOfRow`)다. 시드 행은 같은 회원·같은 증명서를 구분하지 못한다.",
+    "증명서 본문은 고정 문구이고 PDF 생성 없이 브라우저 인쇄만 한다. 발행 회사는 항상 `family-care`로 고정되어 있다.",
+    "기준 시각은 `mockNow()`이다."
+  ]
+}

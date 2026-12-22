@@ -1,0 +1,52 @@
+{
+  "page": "pages/biz/Home.tsx",
+  "sourceHash": "422540651d1c",
+  "title": "ホーム",
+  "purpose": "업무 관리 앱의 대시보드. 승인 대기·입금 소거·실적 확정·통제 예외·판단 대기 큐 건수를 KPI로 모아 보여 주고, 마감 설정에서 파생한 월간 캘린더(오늘 할 일·다음 마감)와 자동 처리 기록을 표시한다.",
+  "sections": [
+    {
+      "area": "헤더 회원 검색 「会員番号 / オーダー番号」",
+      "data": "`COOSYS_ORDERS`, `MEMBER_ROSTER`, `resolveMemberNoFromInput`",
+      "usage": "입력: 회원번호(8자리) 또는 오더번호를 받아 회원번호로 변환하고 URL 쿼리 `member`를 설정해 `BizLayout`의 회원 금전 드로어(`MemberMoneyDrawer`)를 연다."
+    },
+    {
+      "area": "KPI 카드 「承認待ち」「入金通知」「確定済みの実績」「イレギュラー対応」「エラー件数」",
+      "data": "`buildDashboardSummary()` 결과 (`pendingApprovals`, `decidableApprovals`, `importedPayments`, `autoClearRate`, `totalPayments`, `unclearedPayments`, `confirmedResults`, `totalResults`, `daysUntilClosing`, `lockedTargetMonth`, `controlExceptions`, `queue.total`)",
+      "usage": "집계: 여러 스토어(`useBizApprovalStore`, `useBizReceivablesStore`, `useBizPeriodStore`, `useBizDataCheckStore`, `useIntegrationJobStore` 등)를 `getState()`로 읽어 건수·비율을 계산해 표시하고, 카드 클릭 시 각 화면(/biz/approvals, /biz/payments, /biz/closing, /biz/adjustments?tab=exceptions)으로 이동한다. 확정률은 confirmedResults/totalResults로 화면에서 계산."
+    },
+    {
+      "area": "월간 캘린더 「月次カレンダー — 今日やること・次の締切」",
+      "data": "`useClosingSettingsStore.settings` + `useBizApprovalStore.requests` → `applyApprovedClosingSettings`, `buildMonthlyCalendar({ today, settings })` (today[], upcoming[]: label/date/endDate/daysLeft/owner/derivedFrom/adjustedFrom/path)",
+      "usage": "표시: 승인 완료된 마감 설정 변경을 반영한 설정값에서 마감일·기간 잠금일·발행일 등을 산출해 오늘 할 일과 다음 마감 6건(남은 일수)을 보여 준다. 토·일·공휴일은 다음 영업일로 보정된 사실을 표시한다."
+    },
+    {
+      "area": "판단 대기 큐 「エラー一覧（今日の判断待ち）」",
+      "data": "`summary.queue.groups` (kind/label/count/tone/path), `QUEUE_KIND_LABEL`",
+      "usage": "집계: 기간 예외·데이터 정합성 오류·미소거 입금·쿠폰 차이·지급 문제·문서 실패·판단 가능 승인·법인 계약 판단·전화 독촉·회원 신청·자치체 청구·통지 요청 건수를 종류별로 묶어 표시하고, 클릭하면 해당 화면으로 이동한다."
+    },
+    {
+      "area": "자동 처리 기록 「自動で動いたこと」 (직근 24시간)",
+      "data": "`summary.activities` (`buildAutoActivities`: label/at/amount/failed)",
+      "usage": "표시: 실적 확정·청구 명세 생성·입금 취입·자동 소거·영수증 발행·회원 상태 변경·결제수단 반영·분개 송신·다음 독촉 규칙 등의 자동 처리 결과를 나열한다."
+    },
+    {
+      "area": "결제수단 등록부 갱신 (화면 비표시)",
+      "data": "`usePaymentMethodRegister()` (`useBizReceivablesStore.methodChangeRequests`, `useRegisteredClientsStore.clients`, `useClientOverlayStore.overlays`, `useMemberPaymentRegistrationStore.byMember`)",
+      "usage": "집계: 회원별 유효 결제수단 등록부를 계산하는 hook을 호출만 하고 반환값은 화면에서 쓰지 않는다(구독 목적, 추정)."
+    }
+  ],
+  "filters": [
+    "회원 검색: 「会員番号 / オーダー番号」 입력 → URL 쿼리 `member`(회원번호)로 드로어 표시"
+  ],
+  "actions": [
+    { "label": "検索", "effect": "`resolveMemberNoFromInput`로 회원번호를 구해 URL `member`를 설정. 데이터 변경 없음" },
+    { "label": "KPI 카드 클릭", "effect": "해당 화면으로 이동. 「エラー件数」는 판단 대기 큐로 스크롤" },
+    { "label": "큐 행 클릭", "effect": "`group.path`로 이동" }
+  ],
+  "notes": [
+    "모든 KPI는 `buildDashboardSummary()`가 렌더 시점에 각 스토어의 `getState()`와 목업 상수(`COOSYS_ORDERS`, `COOSYS_CLIENTS`, `buildPaymentErrors`, `buildUnpaidMembers` 등)로 계산한다. 실제 구현 시 대시보드 집계 API(또는 집계 뷰)가 필요하다.",
+    "오늘 날짜는 `mockNow()` 고정값이다.",
+    "마감 캘린더는 `useClosingSettingsStore.settings`에 승인된 변경 신청을 덮어쓴 값(`applyApprovedClosingSettings`)을 쓴다. 실제로는 승인 시 설정 테이블이 갱신되는 구조가 바람직하다(추정).",
+    "「エラー件数」 카드는 이동 경로가 /biz지만 실제로는 같은 화면의 큐로 스크롤만 한다."
+  ]
+}
